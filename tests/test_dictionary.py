@@ -122,10 +122,6 @@ def test_whisper_prompt_none_when_empty():
     assert whisper_prompt("toolongterm", [], budget=3) is None
 
 
-@pytest.mark.xfail(strict=False, raises=AssertionError, reason=(
-    "Bug: the self-protection for a target spelling drops its non-word "
-    "characters ('.NET' -> body 'NET'), so a second pass turns '.NET' into "
-    "'..NET' - contradicts 'applying the dictionary twice never doubles up'"))
 def test_target_with_leading_symbol_is_idempotent():
     entries = [entry("dot net", ".NET")]
     once = apply("Wir nutzen dot net", entries)
@@ -133,11 +129,20 @@ def test_target_with_leading_symbol_is_idempotent():
     assert apply(once, entries) == once
 
 
-@pytest.mark.xfail(strict=False, raises=AssertionError, reason=(
-    "Bug: target 'C++' protects the bare word 'C', so 'Vitamin C' becomes "
-    "'Vitamin C++'"))
 def test_target_with_trailing_symbol_does_not_grab_prefix_word():
     assert apply("Vitamin C", [entry("c plus plus", "C++")]) == "Vitamin C"
+
+
+def test_a_target_with_symbols_does_not_chain_into_a_shorter_rule():
+    entries = [entry("c plus plus", "C++"), entry("C", "See")]
+    assert apply("c plus plus", entries) == "C++"
+
+
+@pytest.mark.parametrize("text", ["Mijo (Marketing)", "Node.js", "AT & T", "C++", "ASP.NET"])
+def test_a_target_with_symbols_stays_as_it_is(text):
+    entries = [entry("Mijo", "Mijo (Marketing)"), entry("node js", "Node.js"),
+               entry("at and t", "AT & T"), entry("c plus plus", "C++"), entry("dot net", ".NET")]
+    assert apply(text, entries) == text
 
 
 def test_module_has_no_state_leak_between_calls():

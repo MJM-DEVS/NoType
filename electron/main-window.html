@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NoType</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  /* Petrol, the light world. The same tokens as the settings. */
+  :root {
+    --bg: #eef2f1;
+    --bg-solid: #f7f9f8;
+    --fg: #16211f;
+    --fg-muted: #2a3836;
+    --fg-dim: #566664;
+    --accent: #0e6e6b;
+    --card-bg: #f7f9f8;
+    --card-border: rgba(20, 70, 70, 0.12);
+    --input-bg: #fcfdfd;
+    --input-border: rgba(20, 70, 70, 0.2);
+    --input-border-hover: rgba(20, 70, 70, 0.42);
+    --input-focus: #0e6e6b;
+    --hover-bg: rgba(14, 110, 107, 0.08);
+    --scroll-thumb: rgba(20, 70, 70, 0.24);
+    --scroll-thumb-hover: rgba(20, 70, 70, 0.42);
+    --save-bg: #0e6e6b;
+    --save-bg-hover: #0b5c5a;
+    --save-fg: #f7f9f8;
+    --bar-track: rgba(20, 70, 70, 0.12);
+    --danger: #a63d24;
+    --warn: #8f5418;
+    --shadow: rgba(12, 32, 32, 0.22);
+    /* The one red in the app: it means what the tray dot means, recording. */
+    --rec: #c23a22;
+    /* The shell carries the colour: a solid petrol side, today's bar the same hue. */
+    --side-bg: #0b5c5a;
+    --side-fg: #e9f4f2;
+    --side-dim: #a9d6d1;
+    --side-hover: rgba(255, 255, 255, 0.09);
+    --side-active: rgba(255, 255, 255, 0.16);
+    --side-rec: #ffb4a6;
+    --bar: color-mix(in srgb, var(--fg) 50%, var(--card-bg));
+    --bar-today: var(--accent);
+    --tip-bg: #16211f;
+    --tip-fg: #f7f9f8;
+    --toggle-off: rgba(20, 70, 70, 0.22);
+    --toggle-on: #0e6e6b;
+    --toggle-knob: #fcfdfd;
+  }
+
+  /* Dark, the neon workshop: what is on burns, what is off is cold glass. */
+  [data-theme="dark"] {
+    --gas: #00d4aa;
+    --core: color-mix(in srgb, var(--gas) 45%, #ffffff);
+    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent),
+            0 0 9px color-mix(in srgb, var(--gas) 55%, transparent),
+            0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
+    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
+                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
+    --glass: rgba(241, 235, 225, 0.42);
+    --bg: #0f0e0d;
+    --bg-solid: #171513;
+    --fg: #f1ebe1;
+    --fg-muted: #d6cec1;
+    --fg-dim: #a39a8c;
+    --accent: var(--gas);
+    --card-bg: #171513;
+    --card-border: rgba(241, 235, 225, 0.08);
+    --input-bg: #1d1a17;
+    --input-border: rgba(241, 235, 225, 0.14);
+    --input-border-hover: rgba(241, 235, 225, 0.32);
+    --input-focus: var(--gas);
+    --hover-bg: rgba(241, 235, 225, 0.06);
+    --scroll-thumb: rgba(241, 235, 225, 0.14);
+    --scroll-thumb-hover: rgba(241, 235, 225, 0.30);
+    --bar-track: rgba(241, 235, 225, 0.1);
+    --danger: #ff6b5e;
+    --warn: #ffb547;
+    --shadow: rgba(0, 0, 0, 0.55);
+    --rec: #ff5a4e;
+    --side-bg: #0b0a09;
+    --side-fg: #d6cec1;
+    --side-dim: #a39a8c;
+    --side-hover: rgba(241, 235, 225, 0.06);
+    --side-active: transparent;
+    --side-rec: var(--rec);
+    --bar: rgba(241, 235, 225, 0.38);
+    --bar-today: var(--core);
+    --tip-bg: #1d1a17;
+    --tip-fg: #f1ebe1;
+    --toggle-off: transparent;
+    --toggle-on: var(--gas);
+    --toggle-knob: var(--core);
+  }
+
+  @font-face {
+    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
+    src: url('assets/fonts/quicksand-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
+    src: url('assets/fonts/quicksand-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  body {
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+  ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+  button { font: inherit; }
+  :is(button, select, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+  :is(input, textarea):focus-visible { outline-offset: 1px; }
+
+  /* ── Side: where things are ── */
+  .side {
+    flex: 0 0 184px; min-height: 0;
+    display: flex; flex-direction: column;
+    background: var(--side-bg); color: var(--side-fg);
+  }
+  .side-brand { flex: 0 0 44px; display: flex; align-items: center; padding: 0 18px; -webkit-app-region: drag; }
+  .side-brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--side-dim); }
+  .side-brand h1 .lit { color: #ffffff; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+  .side-nav.low { margin-top: auto; padding-bottom: 4px; }
+  .nav-item {
+    width: 100%; height: 34px; padding: 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    background: none; border: none; border-radius: 8px; cursor: pointer;
+    color: var(--side-fg); font-size: 13px; font-weight: 500; text-align: left;
+    transition: background 0.15s;
+  }
+  .nav-item svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item .ext-mask {
+    flex: 0 0 auto; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  .nav-item:hover { background: var(--side-hover); }
+  .nav-item[aria-current="page"] { background: var(--side-active); font-weight: 650; }
+  .side :focus-visible { outline-color: var(--side-fg); outline-offset: -2px; }
+  .side-version { padding: 2px 18px 12px; font-size: 11px; color: var(--side-dim); font-variant-numeric: tabular-nums; }
+
+  /* ── Stage ── */
+  .stage { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .titlebar {
+    flex: 0 0 44px; display: flex; align-items: center; gap: 14px;
+    padding: 0 8px 0 24px;
+    -webkit-app-region: drag;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .titlebar h2 { font-size: 15px; font-weight: 650; }
+  .status { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-dim); white-space: nowrap; }
+  .status-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--fg-dim); }
+  .status[data-state="ready"] .status-dot { background: var(--accent); }
+  .status[data-state="recording"] .status-dot { background: var(--rec); }
+  .status[data-state="processing"] .status-dot { background: var(--warn); }
+  /* No model could be loaded: says so in red, with "Try again" next to it. */
+  .status[data-state="failed"] { color: var(--danger); }
+  .status[data-state="failed"] .status-dot { background: var(--danger); }
+  .status .btn-sm { -webkit-app-region: no-drag; padding: 4px 10px; font-size: 11.5px; }
+  .status .keys { margin-left: 4px; }
+  .keys { display: inline-flex; gap: 3px; vertical-align: baseline; }
+  kbd {
+    display: inline-block; padding: 3px 6px;
+    font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1;
+    text-align: center; color: var(--fg-muted);
+    background: var(--input-bg);
+    border: 1px solid var(--input-border); border-radius: 5px;
+    box-shadow: inset 0 -1px 0 var(--input-border);
+  }
+  .views { flex: 1 1 auto; min-height: 0; }
+  .view { height: 100%; min-height: 0; }
+  .win { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+  .win-btn {
+    width: 28px; height: 28px; border: none; background: none; cursor: pointer;
+    border-radius: 6px; color: var(--fg-dim);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .win-btn:hover { background: var(--hover-bg); color: var(--fg); }
+
+  .btn-primary {
+    background: var(--save-bg); color: var(--save-fg);
+    border: none; border-radius: 10px; padding: 10px 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+  }
+  .btn-primary:hover { background: var(--save-bg-hover); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+  .btn-sm {
+    padding: 7px 12px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    border-radius: 8px;
+    font-size: 12px; color: var(--fg-muted);
+    cursor: pointer; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .btn-sm:hover { border-color: var(--input-focus); background: var(--hover-bg); }
+  .btn-sm:disabled { opacity: 0.5; cursor: default; border-color: var(--input-border); background: var(--input-bg); }
+  .btn-sm svg, .btn-link svg {
+    width: 14px; height: 14px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .btn-link {
+    border: none; background: none; cursor: pointer; color: var(--accent);
+    font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-link:hover { background: var(--hover-bg); color: var(--save-bg-hover); }
+  .btn-link.danger, .btn-link.danger:hover { color: var(--danger); }
+
+  .search { position: relative; }
+  .search svg {
+    position: absolute; left: 10px; top: 50%; margin-top: -7px; width: 14px; height: 14px;
+    fill: none; stroke: var(--fg-dim); stroke-width: 1.8; stroke-linecap: round; pointer-events: none;
+  }
+  .search input {
+    width: 100%; padding: 8px 12px 8px 31px; font-size: 13px; font-family: inherit;
+    background: var(--input-bg); color: var(--fg);
+    border: 1px solid var(--input-border); border-radius: 8px; outline: none;
+    transition: border-color 0.15s;
+    user-select: text;
+  }
+  .search input:hover { border-color: var(--input-border-hover); }
+  .search input:focus { border-color: var(--input-focus); }
+  .search input::placeholder { color: var(--fg-dim); opacity: 1; }
+  .day { font-size: 11.5px; font-weight: 600; color: var(--fg-dim); padding: 12px 12px 4px; }
+  .dk-list .day { padding-left: 8px; }
+  mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 2px; padding: 0 1px; }
+  .icon-btn {
+    flex: 0 0 auto; width: 26px; height: 26px; border: none; background: none; cursor: pointer;
+    border-radius: 6px; color: var(--fg-dim);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: var(--hover-bg); color: var(--fg); }
+  .icon-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Nothing recorded yet */
+  .empty { margin: auto; padding: 24px; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
+  .empty h2 { font-size: 18px; font-weight: 650; }
+  .empty p { font-size: 13px; line-height: 1.55; color: var(--fg-dim); }
+
+  /* ── Delete: asked once ── */
+  .confirm {
+    margin: auto;
+    width: min(420px, calc(100vw - 48px));
+    padding: 22px 22px 18px;
+    border: 1px solid var(--card-border); border-radius: 14px;
+    background: var(--bg-solid); color: var(--fg);
+    box-shadow: 0 18px 48px var(--shadow);
+  }
+  .confirm::backdrop { background: rgba(12, 32, 32, 0.28); }
+  .confirm h2 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
+  .confirm p { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
+  .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .btn-danger {
+    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+    background: var(--danger); color: #fcfdfd; font-size: 12.5px; font-weight: 600; font-family: inherit;
+    transition: filter 0.15s;
+  }
+  .btn-danger:hover { filter: brightness(0.92); }
+
+  /* ── Start: the numbers, then what you work with ── */
+  .start { overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; container: start / inline-size; }
+  .start > * { flex: 0 0 auto; }
+  .start > .start-grid { flex: 1 0 auto; }
+
+  /* Saved recordings: only here while something waits. */
+  .rescue {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 10px 18px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .rescue-head { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+  .rescue-head strong { margin-right: auto; font-size: 13px; font-weight: 650; color: var(--warn); }
+  .rescue-head .btn-link:last-child { margin-right: -6px; }
+  .rescue-rows { display: flex; flex-direction: column; max-height: 176px; overflow-y: auto; }
+  .rescue-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+  .stats {
+    display: grid; grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
+  }
+  .figs { padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; border-right: 1px solid var(--card-border); }
+  .fig-row { display: grid; grid-template-columns: repeat(3, auto); }
+  .fig { padding: 0 12px; min-width: 0; border-left: 1px solid var(--card-border); }
+  .fig:first-child { padding-left: 0; border-left: none; }
+  .fig:last-child { padding-right: 0; }
+  .fig-label { font-size: 12px; font-weight: 600; color: var(--fg-muted); }
+  .fig-num { margin-top: 6px; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.3px; }
+  /* The comma sits on the second part, left of its edge. When the caption stacks
+     that edge is the line start, so the comma is clipped and nothing dangles. */
+  .fig-sub { display: flex; flex-wrap: wrap; column-gap: 0.5em; overflow: hidden; margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--fg-dim); }
+  .fig-sub .nb { white-space: nowrap; }
+  .fig-sub .nb + .nb { position: relative; }
+  .fig-sub .nb + .nb::before { content: ','; position: absolute; left: -0.5em; }
+  .langs { padding-top: 10px; border-top: 1px solid var(--card-border); font-size: 12px; line-height: 1.4; color: var(--fg-dim); }
+
+  .chart-box { position: relative; min-width: 0; padding: 14px 18px 12px; }
+  .chart-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chart {
+    position: relative; height: 92px; display: flex; align-items: stretch;
+    border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--input-border-hover);
+    cursor: default;
+  }
+  .chart:focus-visible { outline-offset: 4px; border-radius: 2px; }
+  .slot { flex: 1 1 0; min-width: 0; padding: 0 1px; display: flex; align-items: flex-end; justify-content: center; }
+  .slot i {
+    display: block; width: 100%; max-width: 24px; min-height: 2px;
+    height: calc(var(--h, 0) * 100%); border-radius: 4px 4px 0 0;
+    background: var(--bar); transition: background 0.12s;
+  }
+  .slot.none i { display: none; }
+  .slot.today i, .slot.on i { background: var(--bar-today); }
+  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; text-align: center; font-size: 12.5px; color: var(--fg-dim); }
+  .chart-axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .tip {
+    position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+    background: var(--tip-bg); color: var(--tip-fg); border-radius: 6px; padding: 5px 8px;
+    font-size: 12px; box-shadow: 0 4px 14px var(--shadow);
+  }
+
+  .start-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+  /* No extension brought a second one. */
+  .start-grid > .panel:only-child { grid-column: 1 / -1; }
+  .panel { min-width: 0; display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 8px 8px; }
+  .panel > * { flex: 0 0 auto; }
+  /* The rows past the minimum take only what is left, see fitMore. */
+  .panel > .s-more { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; padding: 0 2px 6px 10px; }
+  .panel-head h3 { font-size: 13px; font-weight: 650; }
+  .panel-control { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 10px 10px; }
+  .panel-control:empty { display: none; }
+  /* An empty panel puts its sentence in the middle of the room it has. */
+  .panel > :has(> .panel-empty) { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
+  .panel > .s-more:empty { flex: 0 0 0; }
+  .panel-empty { max-width: 46ch; padding: 8px 10px; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
+  .panel-empty .btn-link { display: flex; margin: 6px auto 0; }
+
+  /* One dictation on Start: two lines at most, the time under them. */
+  .dct { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 7px 4px 7px 10px; border-radius: 8px; transition: background 0.15s; }
+  .dct:hover { background: var(--hover-bg); }
+  .dct-text {
+    font-size: 13px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; user-select: text; cursor: text;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .dct-meta { grid-column: 1; margin-top: 2px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .dct .icon-btn { grid-column: 2; grid-row: 1 / span 2; }
+
+  @container start (max-width: 700px) {
+    .stats { grid-template-columns: minmax(0, 1fr); }
+    .figs { border-right: none; border-bottom: 1px solid var(--card-border); }
+    .start-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ── Dictations ── */
+  .dictations { display: flex; flex-direction: column; }
+  .dk-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--card-border); }
+  .dk-bar .search { flex: 0 1 420px; }
+  .dk-count { margin-left: auto; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; }
+  .dk-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 24px; border-top: 1px solid var(--card-border); font-size: 12px; color: var(--fg-dim); }
+  .dl {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 10px;
+    padding: 7px 8px; border-radius: 8px; transition: background 0.15s;
+    content-visibility: auto; contain-intrinsic-size: auto 44px;
+  }
+  .dl:hover { background: var(--hover-bg); }
+  .dl-time { padding-top: 3px; font-size: 11.5px; color: var(--fg-dim); text-align: right; font-variant-numeric: tabular-nums; }
+  .dl-text { max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--fg); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; cursor: text; }
+  .dl-actions { display: flex; gap: 2px; }
+  .dk-empty { padding: 28px 8px; max-width: 460px; font-size: 13px; line-height: 1.55; color: var(--fg-dim); overflow-wrap: anywhere; }
+
+  /* ── Dictionary ── */
+  .dictionary { overflow-y: auto; padding: 20px 24px 28px; }
+  .dictionary-col { max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
+  .dictionary-lead { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
+  .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; }
+  .card-title { margin-bottom: 4px; font-size: 13px; font-weight: 650; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
+  .field-desc { font-size: 12px; line-height: 1.45; color: var(--fg-dim); margin-top: 2px; }
+  .learn-auto { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border); }
+  .learn-auto > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .toggle input:focus-visible + .slider { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+  .hist-text .tok:focus-visible { outline-offset: 1px; border-radius: 3px; }
+  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle .slider {
+    position: absolute; inset: 0;
+    background: var(--toggle-off);
+    border-radius: 24px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle .slider::before {
+    content: '';
+    position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: var(--toggle-knob); border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 1px 3px var(--shadow);
+  }
+  .toggle input:checked + .slider { background: var(--toggle-on); }
+  .toggle input:checked + .slider::before { transform: translateX(20px); }
+  .vocab-add { display: flex; gap: 8px; margin-bottom: 12px; }
+  .vocab-add input, .hist-edit input {
+    flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px; font-family: inherit;
+    background: var(--input-bg); color: var(--fg);
+    border: 1px solid var(--input-border); border-radius: 8px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .vocab-add input:focus, .hist-edit input:focus { border-color: var(--input-focus); }
+  .vocab-list {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    min-height: 40px; max-height: 300px; overflow-y: auto;
+  }
+  .vocab-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 999px;
+    font-size: 12.5px; color: var(--fg-muted);
+  }
+  .vocab-chip button {
+    border: none; background: none; cursor: pointer;
+    width: 18px; height: 18px; border-radius: 50%;
+    color: var(--fg-dim); font-size: 12px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vocab-chip button:hover { background: var(--hover-bg); color: var(--danger); }
+  .vocab-budget { font-size: 12px; color: var(--fg-dim); margin-top: 10px; scroll-margin-block: 16px; }
+  .x-btn {
+    border: none; background: none; cursor: pointer; flex: 0 0 auto;
+    width: 20px; height: 20px; border-radius: 50%;
+    color: var(--fg-dim); font-size: 12px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .x-btn:hover { background: var(--hover-bg); color: var(--danger); }
+  .btn-sm.primary { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
+  .btn-sm.primary:hover { background: var(--save-bg-hover); }
+  .dict-arrow { align-self: center; display: inline-flex; color: var(--fg-dim); }
+  .btn-add { display: inline-flex; align-items: center; justify-content: center; }
+  .dict-list { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; }
+  .dict-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 4px 7px 0; font-size: 12.5px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .dict-row:last-child { border-bottom: none; }
+  .dict-row .from {
+    color: var(--fg-dim); text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent); overflow-wrap: anywhere;
+  }
+  .dict-row .arrow { display: inline-flex; color: var(--fg-dim); flex: 0 0 auto; }
+  .dict-row .to { flex: 1; min-width: 0; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: no-preference) { .dict-row.flash { animation: dict-flash 1.4s ease-out; } }
+  @media (prefers-reduced-motion: reduce) { .dict-row.flash { background: color-mix(in srgb, var(--accent) 14%, transparent); } }
+  @keyframes dict-flash {
+    from { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  }
+  .dict-empty { font-size: 12px; color: var(--fg-dim); padding: 4px 2px; }
+
+  .hist-list { display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
+  .hist-item { padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+  .hist-item:first-child { padding-top: 0; }
+  .hist-item:last-child { padding-bottom: 0; border-bottom: none; }
+  .hist-time { font-size: 11.5px; color: var(--fg-dim); margin-bottom: 3px; letter-spacing: 0.2px; }
+  .hist-text { font-size: 13px; line-height: 1.8; color: var(--fg-muted); overflow-wrap: anywhere; }
+  .hist-text > span { padding: 2px 0; }
+  .hist-text .tok { cursor: pointer; border-radius: 4px; transition: background 0.12s, color 0.12s; }
+  .hist-text .tok:hover { background: var(--hover-bg); color: var(--fg); }
+  .hist-text .fixed, .hist-text .fixed:hover { color: var(--accent); font-weight: 600; }
+  /* A selected range reads as one continuous highlight, rounded at its ends. */
+  .hist-text .sel, .hist-text .sel:hover {
+    background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 0;
+  }
+  .hist-text .sel-a { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+  .hist-text .sel-b { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+  .hist-edit {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--input-border);
+  }
+  .hist-edit .heard {
+    flex: 0 1 auto; max-width: 38%; font-size: 12.5px; color: var(--fg-dim);
+    text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .vocab-budget.full { color: var(--danger); font-weight: 600; }
+
+  /* ═══ Dark ═══ */
+  [data-theme="dark"] .side { border-right: 1px solid var(--card-border); }
+  [data-theme="dark"] .side-brand h1 { font: 700 18px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.1px; color: var(--side-fg); }
+  [data-theme="dark"] .side-brand h1 .lit { color: var(--core); text-shadow: var(--halo-text); }
+  [data-theme="dark"] .nav-item[aria-current="page"] { color: var(--core); text-shadow: var(--halo-text); }
+  [data-theme="dark"] .nav-item[aria-current="page"] svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gas) 70%, transparent)); }
+  [data-theme="dark"] .nav-item[aria-current="page"] [data-t] { position: relative; }
+  [data-theme="dark"] .nav-item[aria-current="page"] [data-t]::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
+    border-radius: 2px; background: var(--gas); box-shadow: var(--halo);
+  }
+  [data-theme="dark"] .side :focus-visible { outline-color: var(--gas); }
+  [data-theme="dark"] .titlebar h2 { font: 700 17px/1.2 'Quicksand', 'Segoe UI', sans-serif; }
+  [data-theme="dark"] :is(.panel-head h3, .card-title) { font: 700 15px/1.2 'Quicksand', 'Segoe UI', sans-serif; }
+  [data-theme="dark"] .status[data-state="ready"] .status-dot { background: var(--core); box-shadow: var(--halo); }
+  [data-theme="dark"] kbd { background: transparent; border-color: var(--glass); box-shadow: none; }
+  [data-theme="dark"] .fig-num { font-family: 'Quicksand', 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: 0; }
+  [data-theme="dark"] .fig:first-child .fig-num { color: var(--core); text-shadow: var(--halo-text); }
+  /* The columns are cold glass; only today's burns. */
+  [data-theme="dark"] .slot i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
+  [data-theme="dark"] .slot.today i, [data-theme="dark"] .slot.on i {
+    background: var(--bar-today); box-shadow: none;
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gas) 90%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--gas) 55%, transparent));
+  }
+  [data-theme="dark"] .tip { border: 1px solid rgba(241, 235, 225, 0.14); }
+  [data-theme="dark"] .rescue { background: transparent; border: 1.5px dashed var(--warn); }
+  [data-theme="dark"] .btn-link { font-weight: 400; color: var(--fg-muted); }
+  [data-theme="dark"] .btn-link:hover { color: var(--fg); }
+  [data-theme="dark"] .btn-link.danger, [data-theme="dark"] .btn-link.danger:hover { color: var(--danger); }
+  [data-theme="dark"] .panel-empty .btn-link { color: var(--core); }
+  [data-theme="dark"] :is(.vocab-add input, .hist-edit input):focus { box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent); }
+  [data-theme="dark"] .btn-sm.primary {
+    background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
+    text-shadow: var(--halo-text); border-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
+  }
+  [data-theme="dark"] .btn-sm.primary:hover { background: color-mix(in srgb, var(--gas) 20%, transparent); color: var(--core); border-color: transparent; }
+  [data-theme="dark"] .toggle .slider { box-shadow: inset 0 0 0 1.5px var(--glass); }
+  [data-theme="dark"] .toggle .slider::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
+  [data-theme="dark"] .toggle input:checked + .slider {
+    background: color-mix(in srgb, var(--gas) 12%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
+  }
+  [data-theme="dark"] .toggle input:checked + .slider::before { background: var(--core); box-shadow: var(--halo); }
+  [data-theme="dark"] .vocab-budget { position: relative; padding-top: 12px; }
+  [data-theme="dark"] .vocab-budget::before,
+  [data-theme="dark"] .vocab-budget::after {
+    content: ''; position: absolute; left: 0; top: 0; height: 3px; border-radius: 2px;
+  }
+  [data-theme="dark"] .vocab-budget::before { right: 0; background: var(--bar-track); }
+  [data-theme="dark"] .vocab-budget::after {
+    width: calc(var(--fill, 0) * 100%); background: var(--gas); box-shadow: var(--halo);
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-theme="dark"] .vocab-budget.full::after {
+    background: repeating-linear-gradient(90deg, var(--danger) 0 7px, transparent 7px 11px);
+    box-shadow: none;
+  }
+  [data-theme="dark"] .empty h2, [data-theme="dark"] .confirm h2 { font: 700 20px/1.25 'Quicksand', 'Segoe UI', sans-serif; }
+  [data-theme="dark"] .confirm h2 { font-size: 17px; }
+
+  /* What runs burns. A start that nothing has pressed yet is unlit glass, lit
+     only while the pointer or the keyboard is on it. */
+  [data-theme="dark"] .btn-primary {
+    background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
+    text-shadow: var(--halo-text);
+    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
+  }
+  [data-theme="dark"] .btn-primary:hover { background: color-mix(in srgb, var(--gas) 20%, transparent); }
+  [data-theme="dark"] .btn-primary:disabled { background: transparent; color: var(--fg-dim); text-shadow: none; box-shadow: inset 0 0 0 1.5px var(--glass); }
+  [data-theme="dark"] .btn-primary.idle:not(:disabled):not(:hover):not(:focus-visible) {
+    background: transparent; color: var(--fg); text-shadow: none; box-shadow: inset 0 0 0 1.5px var(--glass);
+  }
+  [data-theme="dark"] .btn-primary.idle:not(:disabled):not(:hover):not(:focus-visible) .mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
+  [data-theme="dark"] .btn-primary:disabled .mark { box-shadow: none; }
+  [data-theme="dark"] .btn-sm { background: transparent; }
+  [data-theme="dark"] .btn-sm:hover { border-color: var(--input-border-hover); background: var(--hover-bg); color: var(--fg); }
+  [data-theme="dark"] .btn-sm:disabled { background: transparent; border-color: var(--input-border); color: var(--fg-muted); }
+  [data-theme="dark"] .search input:focus { box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent); }
+  [data-theme="dark"] mark { background: color-mix(in srgb, var(--gas) 22%, transparent); }
+
+  [data-theme="dark"] .confirm { background: #1d1a17; border-color: rgba(241, 235, 225, 0.12); }
+  [data-theme="dark"] .confirm::backdrop { background: rgba(8, 7, 6, 0.6); }
+  [data-theme="dark"] .btn-danger { background: transparent; color: var(--danger); border: 1.5px dashed var(--danger); }
+  [data-theme="dark"] .btn-danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+  @keyframes ignite {
+    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
+    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme="dark"] .ignite { animation: ignite 0.3s steps(1, end); }
+  }
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="side-brand"><h1>No<span class="lit">Type</span></h1></div>
+  <nav class="side-nav" id="sideNav">
+    <button class="nav-item" type="button" data-view="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 9.5V19.5h11V9.5"/></svg><span data-t="navStart"></span></button>
+    <button class="nav-item" type="button" data-view="dictations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h8.5"/></svg><span data-t="navDictations"></span></button>
+  </nav>
+  <nav class="side-nav low" id="sideNavLow">
+    <button class="nav-item" type="button" data-view="dictionary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg><span data-t="navDictionary"></span></button>
+    <button class="nav-item" type="button" id="navSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-t="navSettings"></span></button>
+  </nav>
+  <div class="side-version" id="version"></div>
+</aside>
+
+<div class="stage">
+<header class="titlebar">
+  <h2 id="viewTitle"></h2>
+  <div class="status" id="status" data-state="loading"><span class="status-dot"></span><span id="statusText"></span><span class="keys" id="statusKeys"></span><button class="btn-sm" id="statusRetry" type="button" hidden></button></div>
+  <div class="win">
+    <button class="win-btn" id="minBtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button class="win-btn" id="maxBtn" type="button"></button>
+    <button class="win-btn" id="closeBtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<div class="views">
+<section class="view start" id="viewStart" data-view="start">
+  <div class="rescue" id="rescue" hidden>
+    <div class="rescue-head">
+      <strong id="rescueTitle"></strong>
+      <button class="btn-link" id="rescueOpen" type="button" data-t="rescueOpen"></button>
+      <button class="btn-link danger" id="rescueDelete" type="button" data-t="rescueDelete"></button>
+    </div>
+    <div class="rescue-rows" id="rescueRows"></div>
+  </div>
+
+  <div class="stats">
+    <div class="figs">
+      <div class="fig-row" id="figs"></div>
+      <p class="langs" id="langs" hidden></p>
+    </div>
+    <div class="chart-box" id="chartBox">
+      <div class="chart-head"><span data-t="chartTitle"></span><span id="chartScale"></span></div>
+      <div class="chart" id="chart" tabindex="0" role="group"></div>
+      <div class="chart-axis"><span id="axisFrom"></span><span data-t="today"></span></div>
+      <div class="tip" id="tip" role="status" hidden></div>
+    </div>
+  </div>
+
+  <div class="start-grid">
+    <section class="panel">
+      <div class="panel-head"><h3 data-t="lastDictations"></h3><button class="btn-link" id="sDictationsAll" type="button" data-t="viewAll"></button></div>
+      <div id="sDictations"></div>
+      <div class="s-more" id="sDictationsMore"></div>
+    </section>
+  </div>
+</section>
+
+<section class="view dictations" id="viewDictations" data-view="dictations" hidden>
+  <div class="dk-bar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="dkSearch" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <span class="dk-count" id="dkCount"></span>
+    <button class="btn-sm" id="dkClear" type="button" data-t="dkClear"></button>
+  </div>
+  <div class="dk-list" id="dkList"></div>
+  <div class="dk-foot"><span id="dkNote"></span><button class="btn-link" id="dkChange" type="button" data-t="dkChange"></button></div>
+</section>
+
+<section class="view dictionary" id="viewDictionary" data-view="dictionary" hidden>
+  <div class="dictionary-col">
+    <p class="dictionary-lead" data-t="dictionaryLead"></p>
+      <div class="card">
+        <div class="card-title" data-t="dict.learn.title">Aus letzten Diktaten lernen</div>
+        <div class="field-desc" style="margin-bottom: 14px;" data-t="dict.learn.desc">
+          Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die
+          richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.
+        </div>
+        <div class="hist-list" id="histList"></div>
+        <div class="learn-auto">
+          <div>
+            <div class="field-label" data-t="dict.auto">Korrekturen automatisch vorschlagen</div>
+            <div class="field-desc" data-t="dict.auto.desc">Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="learnToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-t="dict.fix.title">Korrekturen</div>
+        <div class="field-desc" style="margin-bottom: 14px;" data-t="dict.fix.desc">
+          Was die Spracherkennung falsch versteht und wie es stattdessen geschrieben werden soll.
+        </div>
+        <div class="vocab-add">
+          <input type="text" id="dictFrom" maxlength="80"
+                 placeholder="Erkannt als …" data-t-ph="dict.fix.from">
+          <span class="dict-arrow" aria-hidden="true"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <input type="text" id="dictTo" maxlength="80"
+                 placeholder="Richtig geschrieben …" data-t-ph="dict.fix.to">
+          <button class="btn-sm btn-add" id="dictAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="dict-list" id="dictList"></div>
+        <div class="vocab-budget" id="dictCount">0 / 500</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-t="vocab.title">Eigene Begriffe</div>
+        <div class="field-desc" style="margin-bottom: 14px;" data-t="vocab.desc">
+          Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden.
+          Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.
+        </div>
+        <div class="vocab-add">
+          <input type="text" id="vocabInput"
+                 placeholder="z. B. MetricDash, Supabase, Kubernetes …" data-t-ph="vocab.placeholder">
+          <button class="btn-sm btn-add" id="vocabAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="vocab-list" id="vocabList"></div>
+        <div class="vocab-budget" id="vocabBudget" role="status">0 / 850</div>
+      </div>
+  </div>
+</section>
+</div>
+</div>
+
+<dialog class="confirm" id="askDlg" aria-labelledby="askTitle" aria-describedby="askDesc">
+  <h2 id="askTitle"></h2>
+  <p id="askDesc"></p>
+  <div class="confirm-actions">
+    <button class="btn-sm" id="askKeep" type="button" autofocus></button>
+    <button class="btn-danger" id="askGo" type="button"></button>
+  </div>
+</dialog>
+
+<script src="extension-loader.js"></script>
+<script src="keycaps.js"></script>
+<script src="model-catalog.js"></script>
+<script src="lib/model-status.js"></script>
+<script src="lib/phrase-key.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const api = window.notype;
+  const ICON_X = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  const ICON_ARROW = '<svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
+  const ICON_MAX = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.75" y="2.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const ICON_RESTORE = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.25" y="4.25" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 2.25h5.25a1.5 1.5 0 0 1 1.5 1.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+  const I18N = {
+    de: {
+      locale: 'de-DE', dec: ',', minimize: 'Minimieren', close: 'Schließen',
+      today: 'Heute', yesterday: 'Gestern', copy: 'Kopieren', copied: 'Kopiert', remove: 'Löschen', deleteKeep: 'Behalten',
+      navStart: 'Start', navDictations: 'Diktate', navDictionary: 'Wörterbuch', navSettings: 'Einstellungen',
+      maximize: 'Maximieren', restore: 'Verkleinern',
+      stReady: 'Bereit', stLoading: 'Modell lädt', stRecording: 'Hört zu', stProcessing: 'Wandelt um', stPaused: 'Pausiert',
+      stFailed: 'Modell nicht geladen',
+      figToday: 'Heute', fig7: '7 Tage', fig30: '30 Tage',
+      wordOne: 'Wort', wordMany: 'Wörter', dictOne: '1 Diktat', dictMany: '{n} Diktate',
+      langsIn: '{list} (30 Tage)',
+      chartTitle: 'Wörter pro Tag, letzte 30 Tage', chartEmpty: 'Noch nichts diktiert. Jeder Tag bekommt hier seine Säule.',
+      chartNone: 'Keine Diktate', chartSummary: 'Wörter pro Tag in den letzten 30 Tagen, insgesamt {total}. Mit den Pfeiltasten durch die Tage gehen.',
+      rescueOne: '1 Aufnahme wartet auf ihren Text', rescueMany: '{n} Aufnahmen warten auf ihren Text',
+      rescueRun: 'Transkribieren', rescueBusy: 'läuft …', rescueOpen: 'Ordner öffnen', rescueDelete: 'Alle löschen',
+      rescueAskTitle: 'Gespeicherte Aufnahmen löschen?', rescueAskDesc: 'Sie wurden noch nicht in Text umgewandelt und sind danach endgültig weg.',
+      viewAll: 'Alle ansehen', lastDictations: 'Letzte Diktate',
+      sDictEmpty: 'Noch keine Diktate. Drück {hotkey} und sprich.',
+      dkSearch: 'Diktate durchsuchen', dkClear: 'Alle löschen', dkChange: 'Ändern', dkNoResults: 'Nichts gefunden für „{q}“.',
+      dkMatches: '{n} von {total}',
+      dkKeep: 'Diktate bleiben 30 Tage auf diesem PC.', dkOff: 'Aufbewahren ist aus. Diese Liste endet, wenn du NoType schließt.',
+      dkAskTitle: 'Alle Diktate löschen?', dkAskDesc: 'Sie verschwinden endgültig von diesem PC. Die Zahlen auf der Startseite bleiben.',
+      dictionaryLead: 'Namen und Fachwörter, die NoType richtig schreiben soll. Änderungen gelten sofort.',
+      'a11y.close': 'Schließen', 'a11y.add': 'Hinzufügen', 'a11y.remove': '„{item}“ entfernen',
+      'vocab.title': 'Eigene Begriffe',
+      'vocab.desc': 'Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden. Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.',
+      'vocab.placeholder': 'z. B. MetricDash, Supabase, Kubernetes …',
+      'vocab.refused': 'Passt nicht mehr: noch {n} Zeichen frei',
+      'dict.learn.title': 'Aus letzten Diktaten lernen',
+      'dict.learn.desc': 'Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.',
+      'dict.auto': 'Korrekturen automatisch vorschlagen',
+      'dict.auto.desc': 'Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).',
+      'dict.learn.empty': 'Noch keine Diktate. Sobald du diktierst, erscheinen sie hier.',
+      'dict.learn.placeholder': 'Richtige Schreibweise', 'dict.learn.apply': 'Übernehmen',
+      'dict.fix.title': 'Korrekturen',
+      'dict.fix.desc': 'Was die Spracherkennung falsch versteht und wie es stattdessen geschrieben werden soll. Gilt für jedes Diktat, auch ohne KI. Die richtige Schreibweise hilft außerdem der Erkennung.',
+      'dict.fix.from': 'Erkannt als …', 'dict.fix.to': 'Richtig geschrieben …',
+      'dict.fix.empty': 'Noch keine Korrekturen.', 'dict.full': 'Wörterbuch voll',
+    },
+    en: {
+      locale: 'en-US', dec: '.', minimize: 'Minimize', close: 'Close',
+      today: 'Today', yesterday: 'Yesterday', copy: 'Copy', copied: 'Copied', remove: 'Delete', deleteKeep: 'Keep',
+      navStart: 'Start', navDictations: 'Dictations', navDictionary: 'Dictionary', navSettings: 'Settings',
+      maximize: 'Maximize', restore: 'Restore',
+      stReady: 'Ready', stLoading: 'Loading model', stRecording: 'Listening', stProcessing: 'Transcribing', stPaused: 'Paused',
+      stFailed: 'Model not loaded',
+      figToday: 'Today', fig7: '7 days', fig30: '30 days',
+      wordOne: 'word', wordMany: 'words', dictOne: '1 dictation', dictMany: '{n} dictations',
+      langsIn: '{list} (30 days)',
+      chartTitle: 'Words per day, last 30 days', chartEmpty: 'Nothing dictated yet. Every day gets its column here.',
+      chartNone: 'No dictations', chartSummary: 'Words per day over the last 30 days, {total} in total. Use the arrow keys to walk through the days.',
+      rescueOne: '1 recording is waiting for its text', rescueMany: '{n} recordings are waiting for their text',
+      rescueRun: 'Transcribe', rescueBusy: 'running …', rescueOpen: 'Open folder', rescueDelete: 'Delete all',
+      rescueAskTitle: 'Delete saved recordings?', rescueAskDesc: 'They haven’t been turned into text yet and are gone for good afterwards.',
+      viewAll: 'View all', lastDictations: 'Recent dictations',
+      sDictEmpty: 'No dictations yet. Press {hotkey} and speak.',
+      dkSearch: 'Search dictations', dkClear: 'Delete all', dkChange: 'Change', dkNoResults: 'Nothing found for “{q}”.',
+      dkMatches: '{n} of {total}',
+      dkKeep: 'Dictations stay on this PC for 30 days.', dkOff: 'Keeping is off. This list ends when you close NoType.',
+      dkAskTitle: 'Delete all dictations?', dkAskDesc: 'They are gone from this PC for good. The numbers on Start stay.',
+      dictionaryLead: 'Names and jargon NoType should spell right. Changes apply right away.',
+      'a11y.close': 'Close', 'a11y.add': 'Add', 'a11y.remove': 'Remove “{item}”',
+      'vocab.title': 'Custom Vocabulary',
+      'vocab.desc': 'Company, product or personal names so they are spelled correctly. One term per entry, add with Enter or “+”.',
+      'vocab.placeholder': 'e.g. MetricDash, Supabase, Kubernetes …',
+      'vocab.refused': 'Doesn’t fit. Characters left: {n}',
+      'dict.learn.title': 'Learn from recent dictations',
+      'dict.learn.desc': 'Click a misrecognized word or drag across several, then type the correct spelling. From then on NoType fixes it automatically.',
+      'dict.auto': 'Suggest corrections automatically',
+      'dict.auto.desc': 'When you fix a dictated word right afterwards, NoType asks whether to learn it. It briefly reads the text field for that (locally only, never password fields).',
+      'dict.learn.empty': 'No dictations yet. They show up here as soon as you dictate.',
+      'dict.learn.placeholder': 'Correct spelling', 'dict.learn.apply': 'Apply',
+      'dict.fix.title': 'Corrections',
+      'dict.fix.desc': 'What speech recognition gets wrong, and how it should be written instead. Applies to every dictation, even without AI. The correct spelling also helps recognition.',
+      'dict.fix.from': 'Heard as …', 'dict.fix.to': 'Correct spelling …',
+      'dict.fix.empty': 'No corrections yet.', 'dict.full': 'Dictionary full',
+    },
+  };
+
+  // An extension's part of the window hears what changes here.
+  const listeners = [];
+  const tell = (what) => {
+    for (const [name, run] of listeners) {
+      if (name !== what) continue;
+      try { run(); } catch (e) { console.error(e); }
+    }
+  };
+
+  let L = I18N.de;
+  const t = (key) => (key in L ? L[key] : key);
+  const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function fmtClock(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+  }
+  function fmtTime(sec) {
+    // 20:18 and 09:05 in German, 8:18 PM rather than 08:18 PM in English.
+    const hour = L.locale === 'en-US' ? 'numeric' : '2-digit';
+    return new Date(sec * 1000).toLocaleTimeString(L.locale, { hour, minute: '2-digit' });
+  }
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  function dayLabel(sec) {
+    const d = new Date(sec * 1000), now = new Date();
+    const days = Math.round((dayStart(now) - dayStart(d)) / 86400000);
+    if (days === 0) return L.today;
+    if (days === 1) return L.yesterday;
+    const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString(L.locale, opts);
+  }
+  // ── State ──
+  let view = 'start';             // what the window shows
+  // What the main process holds: see mainSnapshot there.
+  const S = {
+    status: 'loading', model: null, failure: null, hotkey: '', keep: true, maximized: false,
+    rescue: { items: [], running: null }, history: [], stats: {},
+  };
+
+  $('minBtn').onclick = () => api.mainWindow('minimize');
+  $('maxBtn').onclick = () => api.mainWindow('maximize');
+  $('closeBtn').onclick = () => api.mainWindow('close');
+
+  // ── Views ──
+  // title: a key of the texts, search: the id of the field Ctrl+F goes to and
+  // Escape clears, key: every other key, shown: runs whenever the view comes up.
+  const VIEWS = {
+    start: { title: 'navStart' },
+    dictations: {
+      title: 'navDictations', search: 'dkSearch', shown: () => renderDictations(),
+      clear: () => { $('dkSearch').value = ''; renderDictations(); },
+    },
+    dictionary: { title: 'navDictionary' },
+  };
+  function renderViewTitle() {
+    const name = L[VIEWS[view].title];
+    $('viewTitle').textContent = name;
+    document.title = view === 'start' ? 'NoType' : `NoType · ${name}`;
+  }
+  // A hidden view keeps all it has: the audio plays on, a half-typed note stays.
+  function showView(next) {
+    view = Object.hasOwn(VIEWS, next) ? next : 'start';
+    document.querySelectorAll('.view').forEach(v => { v.hidden = v.dataset.view !== view; });
+    document.querySelectorAll('.nav-item[data-view]').forEach(b => {
+      if (b.dataset.view === view) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    renderViewTitle();
+    if (VIEWS[view].shown) VIEWS[view].shown();
+  }
+  const navTo = (b) => { b.onclick = () => showView(b.dataset.view); };
+  document.querySelectorAll('.nav-item[data-view]').forEach(navTo);
+  $('navSettings').onclick = () => api.openSettings();
+  $('sDictationsAll').onclick = () => showView('dictations');
+
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
+    const { clear, key } = VIEWS[view];
+    const search = $(VIEWS[view].search);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      if (!search) return;
+      e.preventDefault();
+      search.focus();
+      search.select();
+    } else if (e.key === 'Escape' && search && search.value) {
+      e.preventDefault();
+      clear();
+    } else if (key) {
+      key(e);
+    }
+  });
+
+  // Asked once, for what can't be taken back.
+  let askGo = null;
+  function ask(title, desc, go) {
+    $('askTitle').textContent = title;
+    $('askDesc').textContent = desc;
+    askGo = go;
+    $('askDlg').showModal();
+  }
+  $('askKeep').onclick = () => $('askDlg').close();
+  $('askGo').onclick = () => {
+    $('askDlg').close();
+    if (askGo) askGo();
+    askGo = null;
+  };
+
+  // ── Status ──
+  let shownFailed = false;
+  function renderStatus() {
+    const labels = { ready: L.stReady, loading: L.stLoading, recording: L.stRecording, processing: L.stProcessing, paused: L.stPaused, failed: L.stFailed };
+    const nameOf = (id) => (window.NoTypeModels ? window.NoTypeModels.nameOf(id) : id);
+    let text = labels[S.status] || L.stReady;
+    if (S.model && S.status !== 'loading') {
+      text += ` · ${nameOf(S.model.model)} · ${String(S.model.device || '').split(' (')[0]}`;
+    }
+    // No model could be loaded: which one, why (on hover) and "Try again";
+    // the hotkey can't dictate then, so its keys step aside.
+    const failed = S.status === 'failed';
+    const why = failed && window.NoTypeModelStatus
+      ? window.NoTypeModelStatus.failureText(S.failure, document.documentElement.lang) : null;
+    if (failed && S.failure && S.failure.model) text += ` · ${nameOf(S.failure.model)}`;
+    $('status').dataset.state = S.status;
+    $('status').title = why ? why.hint : '';
+    $('statusText').textContent = text;
+    $('statusKeys').hidden = failed;
+    $('statusRetry').hidden = !why || !api.retryModel;
+    if (why) $('statusRetry').textContent = why.retry;
+    window.NoTypeKeys.render($('statusKeys'), S.hotkey, document.documentElement.lang);
+    if (failed !== shownFailed) {
+      shownFailed = failed;
+      // A new failure (the last try ended quickly) can be tried again at once.
+      $('statusRetry').disabled = false;
+    }
+    tell('status');
+  }
+  // The answer is model_loading (status "loading"); until then one press.
+  $('statusRetry').onclick = () => {
+    $('statusRetry').disabled = true;
+    setTimeout(() => { $('statusRetry').disabled = false; }, 10000);   // no answer came
+    api.retryModel();
+  };
+
+  // ── Numbers ──
+  const fmtNum = (n) => Number(n || 0).toLocaleString(L.locale);
+  const wordsText = (n) => `${fmtNum(n)} ${n === 1 ? L.wordOne : L.wordMany}`;
+  const dictText = (n) => (n === 1 ? L.dictOne : fill(L.dictMany, { n: fmtNum(n) }));
+  let chartDays = [], chartMax = 0, chartActive = -1;
+  let shownDay = new Date().toDateString();
+
+  function last30() {
+    const now = new Date();
+    return Array.from({ length: 30 }, (_, i) => {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29 + i);
+      const b = S.stats[date.toDateString()] || {};
+      return { date, words: b.words || 0, count: b.count || 0, langs: b.langs || null };
+    });
+  }
+  // The top of the scale: the next round number, close enough that the
+  // tallest bar nearly fills the plot.
+  function niceMax(v) {
+    if (v <= 0) return 0;
+    const size = Math.pow(10, Math.floor(Math.log10(v)));
+    return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(step => v / size <= step) * size;
+  }
+
+  function renderStats() {
+    const days = last30();
+    const box = $('figs');
+    box.textContent = '';
+    for (const [label, n] of [[L.figToday, 1], [L.fig7, 7], [L.fig30, 30]]) {
+      const span = days.slice(-n);
+      const words = span.reduce((a, d) => a + d.words, 0);
+      const count = span.reduce((a, d) => a + d.count, 0);
+      const fig = el('div', 'fig');
+      const sub = el('div', 'fig-sub');
+      sub.append(el('span', 'nb', words === 1 ? L.wordOne : L.wordMany), ' ', el('span', 'nb', dictText(count)));
+      fig.append(el('div', 'fig-label', label), el('div', 'fig-num', fmtNum(words)), sub);
+      box.append(fig);
+    }
+    renderLangs(days);
+    renderChart(days);
+  }
+
+  // Measured, not configured: how many words each language really got.
+  function renderLangs(days) {
+    const totals = {};
+    for (const d of days) {
+      for (const [code, words] of Object.entries(d.langs || {})) totals[code] = (totals[code] || 0) + words;
+    }
+    const all = Object.values(totals).reduce((a, b) => a + b, 0);
+    const top = Object.entries(totals)
+      .filter(([, words]) => words / all >= 0.01)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4);
+    $('langs').hidden = top.length < 2;
+    if (top.length < 2) return;
+    const names = new Intl.DisplayNames([L.locale], { type: 'language' });
+    const pct = new Intl.NumberFormat(L.locale, { style: 'percent' });
+    const name = (code) => { try { return names.of(code); } catch (e) { return code; } };
+    $('langs').textContent = fill(L.langsIn, { list: top.map(([code, words]) => `${name(code)} ${pct.format(words / all)}`).join(', ') });
+  }
+
+  function renderChart(days) {
+    const box = $('chart');
+    chartDays = days;
+    chartMax = niceMax(Math.max(0, ...days.map(d => d.words)));
+    box.textContent = '';
+    days.forEach((d, i) => {
+      const slot = el('div', 'slot' + (i === days.length - 1 ? ' today' : '') + (d.words ? '' : ' none'));
+      const bar = el('i');
+      if (chartMax) bar.style.setProperty('--h', d.words / chartMax);
+      slot.append(bar);
+      box.append(slot);
+    });
+    if (!chartMax) box.append(el('div', 'chart-empty', L.chartEmpty));
+    $('chartScale').textContent = chartMax ? fmtNum(chartMax) : '';
+    $('axisFrom').textContent = days[0].date.toLocaleDateString(L.locale, { day: 'numeric', month: 'short' });
+    const total = days.reduce((a, d) => a + d.words, 0);
+    box.setAttribute('aria-label', fill(L.chartSummary, { total: fmtNum(total) }));
+    hideTip();
+  }
+
+  function showTip(i) {
+    if (!chartMax) return;
+    const slots = $('chart').querySelectorAll('.slot');
+    chartActive = Math.max(0, Math.min(chartDays.length - 1, i));
+    slots.forEach((s, k) => s.classList.toggle('on', k === chartActive));
+    const d = chartDays[chartActive];
+    const day = d.date.toLocaleDateString(L.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    const tip = $('tip');
+    tip.textContent = d.words ? `${day}: ${wordsText(d.words)}, ${dictText(d.count)}` : `${day}: ${L.chartNone}`;
+    tip.hidden = false;
+    const box = $('chartBox').getBoundingClientRect();
+    const slot = slots[chartActive].getBoundingClientRect();
+    const top = d.words ? slots[chartActive].firstChild.getBoundingClientRect().top : slot.bottom;
+    const x = Math.max(6, Math.min(box.width - tip.offsetWidth - 6, slot.left - box.left + slot.width / 2 - tip.offsetWidth / 2));
+    const y = Math.max(4, top - box.top - tip.offsetHeight - 6);
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+  function hideTip() {
+    chartActive = -1;
+    $('tip').hidden = true;
+    $('chart').querySelectorAll('.slot.on').forEach(s => s.classList.remove('on'));
+  }
+  $('chart').addEventListener('pointermove', (e) => {
+    const r = $('chart').getBoundingClientRect();
+    showTip(Math.floor((e.clientX - r.left) / r.width * chartDays.length));
+  });
+  $('chart').addEventListener('pointerleave', () => { if (document.activeElement !== $('chart')) hideTip(); });
+  $('chart').addEventListener('focus', () => { if ($('chart').matches(':focus-visible')) showTip(chartDays.length - 1); });
+  $('chart').addEventListener('blur', hideTip);
+  $('chart').addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (step) { e.preventDefault(); showTip((chartActive < 0 ? chartDays.length - 1 : chartActive) + step); }
+    else if (e.key === 'Home') { e.preventDefault(); showTip(0); }
+    else if (e.key === 'End') { e.preventDefault(); showTip(chartDays.length - 1); }
+  });
+
+  // ── Saved recordings ──
+  function renderRescue() {
+    const { items: waiting, running } = S.rescue;
+    $('rescue').hidden = !waiting.length;
+    if (!waiting.length) return;
+    $('rescueTitle').textContent = waiting.length === 1 ? L.rescueOne : fill(L.rescueMany, { n: waiting.length });
+    const rows = $('rescueRows');
+    rows.textContent = '';
+    for (const item of [...waiting].reverse()) {
+      const s = Math.round(item.seconds);
+      const row = el('div', 'rescue-row');
+      row.append(el('span', '', `${dayLabel(item.started)} · ${fmtTime(item.started)} · ${s < 60 ? `${s} s` : `${fmtClock(s)} min`}`));
+      const go = el('button', 'btn-sm', item.id === running ? L.rescueBusy : L.rescueRun);
+      go.type = 'button';
+      go.disabled = !!running;
+      go.onclick = () => api.rescueAction('run', item.id);
+      row.append(go);
+      rows.append(row);
+    }
+  }
+  $('rescueOpen').onclick = () => api.rescueAction('open');
+  $('rescueDelete').onclick = () => ask(L.rescueAskTitle, L.rescueAskDesc, () => api.rescueAction('delete'));
+
+  // Start shows at least five dictations. More join them in whole rows as far
+  // as the panel has room; below the minimum the page scrolls.
+  function fitMore(box) {
+    const limit = box.getBoundingClientRect().bottom;
+    let full = false;
+    for (const row of box.children) {
+      row.hidden = false;
+      full = full || row.getBoundingClientRect().bottom > limit;
+      row.hidden = full;
+    }
+  }
+  const moreFit = new ResizeObserver((entries) => entries.forEach((e) => fitMore(e.target)));
+  moreFit.observe($('sDictationsMore'));
+
+  // ── Dictations ──
+  function dictationTime(ms) {
+    const sec = ms / 1000;
+    return `${dayLabel(sec)} · ${fmtTime(sec)}`;
+  }
+  function iconButton(icon, label, onclick) {
+    const b = el('button', 'icon-btn');
+    b.type = 'button';
+    b.innerHTML = icon;
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.onclick = onclick;
+    return b;
+  }
+  function copyButton(entry) {
+    const b = iconButton(ICON_COPY, L.copy, () => {
+      api.dictation('copy', entry.time);
+      b.innerHTML = ICON_CHECK;
+      b.title = L.copied;
+      b.setAttribute('aria-label', L.copied);
+      setTimeout(() => {
+        b.innerHTML = ICON_COPY;
+        b.title = L.copy;
+        b.setAttribute('aria-label', L.copy);
+      }, 1200);
+    });
+    return b;
+  }
+  function emptyDictations(box) {
+    const lang = document.documentElement.lang;
+    window.NoTypeKeys.fill(box, L.sDictEmpty, { '{hotkey}': S.hotkey }, lang);
+  }
+
+  function startDictation(entry) {
+    const row = el('div', 'dct');
+    row.append(
+      el('div', 'dct-text', entry.text),
+      copyButton(entry),
+      el('div', 'dct-meta', dictationTime(entry.time)),
+    );
+    return row;
+  }
+
+  function renderStartDictations() {
+    const box = $('sDictations');
+    const more = $('sDictationsMore');
+    box.textContent = '';
+    more.textContent = '';
+    if (!S.history.length) {
+      const empty = el('div', 'panel-empty');
+      emptyDictations(empty);
+      box.append(empty);
+      return;
+    }
+    for (const entry of S.history.slice(0, 5)) box.append(startDictation(entry));
+    for (const entry of S.history.slice(5, 29)) more.append(startDictation(entry));
+    fitMore(more);
+  }
+
+  function markedText(text, query) {
+    const box = el('div', 'dl-text');
+    if (!query) { box.textContent = text; return box; }
+    const hay = text.toLowerCase(), needle = query.toLowerCase();
+    let from = 0;
+    for (;;) {
+      const at = hay.indexOf(needle, from);
+      if (at < 0) break;
+      if (at > from) box.append(text.slice(from, at));
+      box.append(el('mark', '', text.slice(at, at + needle.length)));
+      from = at + needle.length;
+    }
+    if (from < text.length) box.append(text.slice(from));
+    return box;
+  }
+
+  function renderDictations() {
+    const list = $('dkList');
+    const query = $('dkSearch').value.trim();
+    const shown = query ? S.history.filter(e => e.text.toLowerCase().includes(query.toLowerCase())) : S.history;
+    list.textContent = '';
+    let lastDay = null;
+    for (const entry of shown) {
+      const sec = entry.time / 1000;
+      const day = dayStart(new Date(entry.time));
+      if (day !== lastDay) {
+        lastDay = day;
+        list.append(el('div', 'day', dayLabel(sec)));
+      }
+      const row = el('div', 'dl');
+      const actions = el('div', 'dl-actions');
+      actions.append(copyButton(entry), iconButton(ICON_TRASH, L.remove, () => api.dictation('delete', entry.time)));
+      row.append(el('div', 'dl-time', fmtTime(sec)), markedText(entry.text, query), actions);
+      list.append(row);
+    }
+    if (!shown.length) {
+      const empty = el('div', 'dk-empty');
+      if (query) empty.textContent = fill(L.dkNoResults, { q: query });
+      else emptyDictations(empty);
+      list.append(empty);
+    }
+    $('dkCount').textContent = query
+      ? fill(L.dkMatches, { n: fmtNum(shown.length), total: fmtNum(S.history.length) })
+      : (S.history.length ? dictText(S.history.length) : '');
+    $('dkClear').disabled = !S.history.length;
+    $('dkNote').textContent = S.keep ? L.dkKeep : L.dkOff;
+  }
+  let dkTimer = null;
+  $('dkSearch').addEventListener('input', () => {
+    clearTimeout(dkTimer);
+    dkTimer = setTimeout(renderDictations, 120);
+  });
+  $('dkClear').onclick = () => ask(L.dkAskTitle, L.dkAskDesc, () => api.dictation('clear'));
+  $('dkChange').onclick = () => api.openSettings('system');
+
+  // ── Vocabulary (chip table) ──
+  const VOCAB_BUDGET = 850;  // Whisper's 224-token initial-prompt budget
+  let vocabTerms = [];
+
+  function vocabJoined() { return vocabTerms.join(', '); }
+
+  // What no longer fits stays in the field, and the counter says why.
+  let vocabRefused = false;
+  function paintVocabBudget() {
+    const used = vocabJoined().length;
+    const budget = $('vocabBudget');
+    const count = `${used} / ${VOCAB_BUDGET}`;
+    const free = Math.max(0, VOCAB_BUDGET - used - (vocabTerms.length ? 2 : 0));
+    budget.textContent = vocabRefused ? `${t('vocab.refused').replace('{n}', free)} · ${count}` : count;
+    budget.style.setProperty('--fill', Math.min(1, used / VOCAB_BUDGET));
+    budget.classList.toggle('full', vocabRefused || used > VOCAB_BUDGET - 40);
+  }
+
+  function renderVocab() {
+    const list = $('vocabList');
+    list.innerHTML = '';
+    vocabTerms.forEach((term, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'vocab-chip';
+      const label = document.createElement('span');
+      label.textContent = term;
+      const del = document.createElement('button');
+      del.innerHTML = ICON_X;
+      del.setAttribute('aria-label', t('a11y.remove').replace('{item}', term));
+      del.onclick = () => { vocabTerms.splice(i, 1); vocabRefused = false; renderVocab(); saveDictionary(); };
+      chip.appendChild(label);
+      chip.appendChild(del);
+      list.appendChild(chip);
+    });
+    paintVocabBudget();
+  }
+
+  function addVocabTerm() {
+    const terms = $('vocabInput').value.split(',').map(x => x.trim()).filter(Boolean);
+    const rest = [];
+    let added = false;
+    for (const term of terms) {
+      if (rest.length) { rest.push(term); continue; }
+      if (vocabTerms.some(v => v.toLowerCase() === term.toLowerCase())) continue;
+      if (vocabTerms.concat(term).join(', ').length > VOCAB_BUDGET) { rest.push(term); continue; }
+      vocabTerms.push(term);
+      added = true;
+    }
+    $('vocabInput').value = rest.join(', ');
+    vocabRefused = rest.length > 0;
+    if (added) { renderVocab(); saveDictionary(); } else paintVocabBudget();
+    // The reason sits below the chips, a small window may not show it yet.
+    if (vocabRefused) $('vocabBudget').scrollIntoView({ block: 'nearest' });
+  }
+
+  $('vocabAddBtn').onclick = addVocabTerm;
+  $('vocabInput').addEventListener('input', () => {
+    if (vocabRefused) { vocabRefused = false; paintVocabBudget(); }
+  });
+  $('vocabInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addVocabTerm(); }
+  });
+
+  // ── Dictionary: learned corrections ("heard" → "meant") ──
+  // Applied by the backend (dictionary.py) to every dictation; the correct
+  // spellings also bias Whisper and the AI cleanup.
+  const DICT_MAX = 500;
+  let dictEntries = [];   // [{from, to}], oldest first
+  // Same tokens as the backend: "Kuber-Netis" and "kuber netis" are one
+  // mistake, "C#" and "C" are two (lib/phrase-key.js).
+  const phraseKey = window.NoTypePhraseKey;
+
+  function renderDict(flashNewest = false) {
+    const list = $('dictList');
+    list.innerHTML = '';
+    if (!dictEntries.length) {
+      const empty = document.createElement('div');
+      empty.className = 'dict-empty';
+      empty.textContent = t('dict.fix.empty');
+      list.appendChild(empty);
+    }
+    // Newest on top: that's the one the user just taught.
+    for (let i = dictEntries.length - 1; i >= 0; i--) {
+      const e = dictEntries[i];
+      const row = document.createElement('div');
+      row.className = 'dict-row' + (flashNewest && i === dictEntries.length - 1 ? ' flash' : '');
+      const from = document.createElement('span'); from.className = 'from'; from.textContent = e.from;
+      const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.innerHTML = ICON_ARROW;
+      const to = document.createElement('span'); to.className = 'to'; to.textContent = e.to;
+      const del = document.createElement('button'); del.className = 'x-btn'; del.innerHTML = ICON_X;
+      del.setAttribute('aria-label', t('a11y.remove').replace('{item}', `${e.from} → ${e.to}`));
+      del.onclick = () => { dictEntries.splice(i, 1); renderDict(); saveDictionary(); };
+      row.append(from, arrow, to, del);
+      list.appendChild(row);
+    }
+    const count = $('dictCount');
+    count.textContent = dictEntries.length >= DICT_MAX
+      ? `${t('dict.full')} · ${DICT_MAX} / ${DICT_MAX}` : `${dictEntries.length} / ${DICT_MAX}`;
+    count.classList.toggle('full', dictEntries.length >= DICT_MAX);
+    count.style.setProperty('--fill', Math.min(1, dictEntries.length / DICT_MAX));
+  }
+
+  function addDictEntry(from, to) {
+    from = from.trim(); to = to.trim();
+    const fk = phraseKey(from), tk = phraseKey(to);
+    if (!fk || !tk || from === to) return false;
+    // Teaching the same mistake again replaces the old spelling; the exact
+    // reverse of an existing pair would flip back and forth, so it goes too.
+    const kept = dictEntries.filter(e =>
+      phraseKey(e.from) !== fk && !(phraseKey(e.from) === tk && phraseKey(e.to) === fk));
+    if (kept.length >= DICT_MAX) { renderDict(); return false; }
+    dictEntries = kept.concat({ from, to });
+    renderDict(true);
+    saveDictionary();
+    return true;
+  }
+
+  function addDictFromInputs() {
+    if (addDictEntry($('dictFrom').value, $('dictTo').value)) {
+      $('dictFrom').value = ''; $('dictTo').value = '';
+      $('dictFrom').focus();
+    }
+  }
+  $('dictAddBtn').onclick = addDictFromInputs;
+  $('dictFrom').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('dictTo').focus(); }
+  });
+  $('dictTo').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addDictFromInputs(); }
+  });
+
+  // ── Learn from recent dictations ──
+  // Each dictation is shown as clickable words. Click one (or drag across a
+  // few), type the correct spelling → a new correction. Corrections made
+  // here are also shown in place, so the list reflects what was taught.
+  const HIST_MAX_WORDS = 8;
+  const WORD_RE = /[\p{L}\p{N}_]+(?:['’\-][\p{L}\p{N}_]+)*/gu;
+  let histItems = [];   // [{time, text, marks: [[start, end]]}], local view
+  let histSel = null;   // {time, anchor, a, b}, the selected word range
+  let histDragging = false;
+
+  function histTime(ms) {
+    return `${dayLabel(ms / 1000)} · ${fmtTime(ms / 1000)}`;
+  }
+
+  function setHistory(list) {
+    const prev = new Map(histItems.map(it => [it.time, it]));
+    histItems = (Array.isArray(list) ? list : [])
+      .filter(h => h && typeof h.text === 'string' && h.text.trim())
+      .map(h => prev.get(h.time) || { time: h.time, text: h.text, marks: [] });
+    if (histSel && !histItems.some(it => it.time === histSel.time)) histSel = null;
+    renderHist();
+  }
+
+  function renderHist() {
+    const box = $('histList');
+    // Keep a half-typed correction across re-renders (a new dictation can
+    // arrive while the editor is open).
+    const pending = box.querySelector('.hist-edit input');
+    const pendingValue = pending ? pending.value : null;
+    box.innerHTML = '';
+    if (!histItems.length) {
+      const empty = document.createElement('div');
+      empty.className = 'dict-empty';
+      empty.textContent = t('dict.learn.empty');
+      box.appendChild(empty);
+      return;
+    }
+    for (const it of histItems) {
+      const item = document.createElement('div');
+      item.className = 'hist-item';
+      item.dataset.time = it.time;
+      const time = document.createElement('div');
+      time.className = 'hist-time';
+      time.textContent = histTime(it.time);
+      const text = document.createElement('div');
+      text.className = 'hist-text';
+      let last = 0, k = 0;
+      const marked = (s, e) => it.marks.some(([a, b]) => s < b && e > a);
+      const sep = (str, after) => {
+        const span = document.createElement('span');
+        span.dataset.after = after;
+        span.textContent = str;
+        text.appendChild(span);
+      };
+      for (const m of it.text.matchAll(WORD_RE)) {
+        if (m.index > last) sep(it.text.slice(last, m.index), k - 1);
+        const end = m.index + m[0].length;
+        const tok = document.createElement('span');
+        tok.className = 'tok' + (marked(m.index, end) ? ' fixed' : '');
+        tok.dataset.k = k++;
+        tok.dataset.s = m.index;
+        tok.dataset.e = end;
+        tok.textContent = m[0];
+        tok.tabIndex = tok.dataset.k === '0' ? 0 : -1;
+        text.appendChild(tok);
+        last = end;
+      }
+      if (last < it.text.length) sep(it.text.slice(last), k - 1);
+      item.append(time, text);
+      box.appendChild(item);
+      if (histSel && histSel.time === it.time) {
+        paintHistSel(item);
+        if (!histDragging) openHistEditor(item, pendingValue);
+      }
+    }
+  }
+
+  function paintHistSel(item) {
+    const sel = histSel && String(histSel.time) === item.dataset.time ? histSel : null;
+    item.querySelectorAll('.hist-text > span').forEach(el => {
+      let on = false;
+      if (sel && el.dataset.k !== undefined) on = +el.dataset.k >= sel.a && +el.dataset.k <= sel.b;
+      else if (sel) on = +el.dataset.after >= sel.a && +el.dataset.after < sel.b;
+      el.classList.toggle('sel', on);
+      el.classList.toggle('sel-a', on && +el.dataset.k === sel.a);
+      el.classList.toggle('sel-b', on && +el.dataset.k === sel.b);
+    });
+  }
+
+  function selRange(item) {
+    const toks = item.querySelectorAll('.hist-text .tok');
+    return [+toks[histSel.a].dataset.s, +toks[histSel.b].dataset.e];
+  }
+
+  function closeHistEditor() {
+    histSel = null;
+    renderHist();
+  }
+
+  function openHistEditor(item, value = null) {
+    const it = histItems.find(h => String(h.time) === item.dataset.time);
+    if (!it || !histSel) return;
+    const [s, e] = selRange(item);
+    const heardText = it.text.slice(s, e);
+    const edit = document.createElement('div');
+    edit.className = 'hist-edit';
+    const heard = document.createElement('span');
+    heard.className = 'heard';
+    heard.textContent = heardText;
+    heard.title = heardText;
+    const arrow = document.createElement('span');
+    arrow.className = 'dict-arrow';
+    arrow.innerHTML = ICON_ARROW;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 80;
+    input.placeholder = t('dict.learn.placeholder');
+    input.value = value ?? heardText;
+    const ok = document.createElement('button');
+    ok.className = 'btn-sm primary';
+    ok.textContent = t('dict.learn.apply');
+    const cancel = document.createElement('button');
+    cancel.className = 'x-btn';
+    cancel.innerHTML = ICON_X;
+    cancel.setAttribute('aria-label', t('a11y.close'));
+    input.setAttribute('aria-label', heardText + ' →');
+    const apply = () => {
+      const to = input.value.trim();
+      if (!to || to === heardText) { closeHistEditor(); return; }
+      if (!addDictEntry(heardText, to)) return;
+      // Show the correction in place and highlight it.
+      const delta = to.length - heardText.length;
+      it.text = it.text.slice(0, s) + to + it.text.slice(e);
+      it.marks = it.marks
+        .filter(([a, b]) => b <= s || a >= e)
+        .map(([a, b]) => (a >= e ? [a + delta, b + delta] : [a, b]))
+        .concat([[s, s + to.length]]);
+      closeHistEditor();
+    };
+    ok.onclick = apply;
+    cancel.onclick = closeHistEditor;
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); apply(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeHistEditor(); }
+    });
+    edit.append(heard, arrow, input, ok, cancel);
+    item.appendChild(edit);
+    input.focus();
+    if (value === null) input.select();
+  }
+
+  $('histList').addEventListener('mousedown', (ev) => {
+    const tok = ev.target.closest('.tok');
+    if (!tok || ev.button !== 0) return;
+    ev.preventDefault();
+    const item = tok.closest('.hist-item');
+    const time = +item.dataset.time, k = +tok.dataset.k;
+    if (ev.shiftKey && histSel && histSel.time === time) {
+      histSel.a = Math.max(Math.min(histSel.anchor, k), histSel.anchor - HIST_MAX_WORDS + 1);
+      histSel.b = Math.min(Math.max(histSel.anchor, k), histSel.anchor + HIST_MAX_WORDS - 1);
+    } else {
+      histSel = { time, anchor: k, a: k, b: k };
+    }
+    histDragging = true;
+    // Selecting in another dictation closes the editor of the previous one.
+    document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
+    document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
+  });
+  $('histList').addEventListener('mouseover', (ev) => {
+    if (!histDragging || !histSel) return;
+    const tok = ev.target.closest('.tok');
+    if (!tok || +tok.closest('.hist-item').dataset.time !== histSel.time) return;
+    const k = +tok.dataset.k;
+    histSel.a = Math.max(Math.min(histSel.anchor, k), histSel.anchor - HIST_MAX_WORDS + 1);
+    histSel.b = Math.min(Math.max(histSel.anchor, k), histSel.anchor + HIST_MAX_WORDS - 1);
+    paintHistSel(tok.closest('.hist-item'));
+  });
+  // Keyboard: arrows walk the words, Shift+arrows widen the pick, Enter or
+  // Space opens the correction for the picked words.
+  $('histList').addEventListener('keydown', (ev) => {
+    const tok = ev.target.closest && ev.target.closest('.tok');
+    if (!tok) return;
+    const item = tok.closest('.hist-item');
+    const toks = [...item.querySelectorAll('.hist-text .tok')];
+    const time = +item.dataset.time, k = +tok.dataset.k;
+    const step = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+    if (step) {
+      ev.preventDefault();
+      const next = toks[Math.max(0, Math.min(toks.length - 1, k + step))];
+      if (ev.shiftKey) {
+        if (!histSel || histSel.time !== time) histSel = { time, anchor: k, a: k, b: k };
+        const nk = +next.dataset.k;
+        histSel.a = Math.max(Math.min(histSel.anchor, nk), histSel.anchor - HIST_MAX_WORDS + 1);
+        histSel.b = Math.min(Math.max(histSel.anchor, nk), histSel.anchor + HIST_MAX_WORDS - 1);
+        document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
+        document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
+      }
+      tok.tabIndex = -1; next.tabIndex = 0; next.focus();
+    } else if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      if (!histSel || histSel.time !== time || k < histSel.a || k > histSel.b) {
+        histSel = { time, anchor: k, a: k, b: k };
+      }
+      document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
+      document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
+      openHistEditor(item);
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!histDragging) return;
+    histDragging = false;
+    const item = histSel && document.querySelector(`#histList .hist-item[data-time="${histSel.time}"]`);
+    if (item) openHistEditor(item);
+  });
+
+  // The dictionary saves itself: nothing here waits for a button.
+  function saveDictionary() {
+    api.saveConfig({ initial_prompt: vocabJoined(), dictionary: dictEntries });
+  }
+  $('learnToggle').addEventListener('change', () => api.saveConfig({ learn_corrections: $('learnToggle').checked }));
+
+  // ── What the main process says ──
+  let dictionaryLoaded = false;
+  function applyMainState(p) {
+    Object.assign(S, p);
+    if ('version' in p) $('version').textContent = `Version ${p.version}`;
+    if ('maximized' in p) renderStatics();
+    if ('status' in p || 'model' in p || 'failure' in p || 'hotkey' in p) renderStatus();
+    if ('rescue' in p) renderRescue();
+    if ('stats' in p) renderStats();
+    if ('history' in p || 'hotkey' in p) renderStartDictations();
+    if (('history' in p || 'keep' in p || 'hotkey' in p) && view === 'dictations') renderDictations();
+    if ('history' in p) setHistory(S.history.slice(0, 10));
+    if ('learn' in p) $('learnToggle').checked = p.learn;
+    if ('vocab' in p) {
+      vocabTerms = String(p.vocab || '').split(',').map(x => x.trim()).filter(Boolean);
+      renderVocab();
+    }
+    if ('dictionary' in p) {
+      const entries = (p.dictionary || []).filter(e => e && e.from && e.to).map(e => ({ from: String(e.from), to: String(e.to) }));
+      const learned = dictionaryLoaded && entries.length > dictEntries.length;
+      dictEntries = entries;
+      dictionaryLoaded = true;
+      renderDict(learned);
+    }
+  }
+
+  // A window left open overnight wakes up with the right days.
+  setInterval(() => {
+    const today = new Date().toDateString();
+    if (today === shownDay) return;
+    shownDay = today;
+    renderStats();
+    renderStartDictations();
+    renderRescue();
+    if (view === 'dictations') renderDictations();
+    tell('day');
+  }, 60000);
+
+  // ── Texts ──
+  function renderStatics() {
+    $('minBtn').setAttribute('aria-label', L.minimize);
+    $('minBtn').title = L.minimize;
+    $('closeBtn').setAttribute('aria-label', L.close);
+    $('closeBtn').title = L.close;
+    const maxLabel = S.maximized ? L.restore : L.maximize;
+    $('maxBtn').innerHTML = S.maximized ? ICON_RESTORE : ICON_MAX;
+    $('maxBtn').title = maxLabel;
+    $('maxBtn').setAttribute('aria-label', maxLabel);
+    document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+    document.querySelectorAll('[data-t-ph]').forEach(n => { n.placeholder = t(n.dataset.tPh); });
+    for (const id of ['dictAddBtn', 'vocabAddBtn']) $(id).setAttribute('aria-label', t('a11y.add'));
+    $('dkSearch').placeholder = L.dkSearch;
+    $('dkSearch').setAttribute('aria-label', L.dkSearch);
+    renderViewTitle();
+    $('askKeep').textContent = L.deleteKeep;
+    $('askGo').textContent = L.remove;
+  }
+
+  function ignite(node) {
+    if (!node) return;
+    node.classList.remove('ignite');
+    void node.offsetWidth;
+    node.classList.add('ignite');
+  }
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName === 'ignite') e.target.classList.remove('ignite');
+  });
+
+  api.onSetTheme((theme, gas) => {
+    document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : '';
+    if (gas) document.documentElement.style.setProperty('--gas', gas);
+  });
+  api.onAppLang((lang) => {
+    L = I18N[lang] || I18N.de;
+    document.documentElement.lang = I18N[lang] ? lang : 'de';
+    renderStatics();
+    tell('language');
+    renderStatus();
+    renderRescue();
+    renderStats();
+    renderStartDictations();
+    if (view === 'dictations') renderDictations();
+    renderVocab();
+    renderDict();
+    renderHist();
+  });
+
+  // ── Extensions ──
+  // What an extension's script gets of this window (docs/extensions.md). It
+  // runs after this script and before the first view is shown.
+  window.NoTypeWindow = {
+    $, el, pad, fill, fmtClock, fmtTime, dayStart, dayLabel, iconButton, ignite, ask, fitMore, showView,
+    icons: { x: ICON_X, check: ICON_CHECK, copy: ICON_COPY, trash: ICON_TRASH },
+    // What the main process says: status, model, failure, hotkey, version …
+    state: S,
+    view: () => view,
+    // The texts in the language on screen, an extension's own included.
+    texts: () => L,
+    addTexts(byLanguage) {
+      for (const lang of Object.keys(I18N)) I18N[lang] = { ...(byLanguage[lang] || byLanguage.en), ...I18N[lang] };
+      L = I18N[document.documentElement.lang] || I18N.de;
+    },
+    // A view of its own with its entry in the side. before: the view it comes in
+    // front of. Without an icon it shows the one of the extension `name`.
+    addView({ name, title, icon, badge = '', markup, before, ...rest }) {
+      const nav = el('button', 'nav-item');
+      nav.type = 'button';
+      nav.dataset.view = name;
+      nav.innerHTML = `${icon || window.NoTypeExtensions.iconOf(name)}<span data-t="${title}"></span>${badge}`;
+      navTo(nav);
+      const next = before && document.querySelector(`#sideNav .nav-item[data-view="${before}"]`);
+      $('sideNav').insertBefore(nav, next || null);
+      const section = el('section', 'view');
+      section.dataset.view = name;
+      section.hidden = true;
+      section.innerHTML = markup;
+      document.querySelector('.views').append(section);
+      VIEWS[name] = { title, ...rest };
+      return section;
+    },
+    // A panel on Start: next to the dictations, or across the page above them.
+    addToStart(markup, { wide = false } = {}) {
+      const panel = el('section', 'panel');
+      panel.innerHTML = markup;
+      if (wide) document.querySelector('.start-grid').before(panel);
+      else document.querySelector('.start-grid').prepend(panel);
+      return panel;
+    },
+    // Shows as many rows of a .s-more box as there is room for, on every resize.
+    keepFitting: (box) => moreFit.observe(box),
+    // 'language' | 'status' | 'day' (a new day began)
+    on(what, run) { listeners.push([what, run]); },
+  };
+
+  window.NoTypeExtensions.load('main').then(() => {
+    renderStatics();
+    showView(new URLSearchParams(location.search).get('view') || 'start');
+    renderStats();
+    api.onShowView(showView);
+    api.onMainState(applyMainState);
+    api.getMainState();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "id": "audio-files",
+  "api": 1,
+  "version": "1.0.0",
+  "name": { "de": "Audiodateien", "en": "Audio files" },
+  "description": {
+    "de": "Verschriftet Sprachnachrichten, Aufnahmen und Videos, die schon als Datei da sind. Neuer Bereich im Hauptfenster, Ergebnis als Text oder Untertitel.",
+    "en": "Transcribes voice messages, recordings and videos you already have as a file. A new section in the main window, saved as text or subtitles."
+  },
+  "icon": "ui/icon.svg",
+  "prefix": "files_",
+  "backend": "backend/audio_files.py",
+  "main": "main.js",
+  "ui": { "main": { "scripts": ["ui/format.js", "ui/view.js"], "styles": ["ui/view.css"] } }
+}

@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { loadHistoryFile, saveHistoryFile, debouncedSave } = require('../lib/history-file');
+const { loadHistoryFile, keepRecent, saveHistoryFile, debouncedSave } = require('../lib/history-file');
 
 const dirs = [];
 test.after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
@@ -31,7 +31,18 @@ test('switched on: dictations and stats are loaded, capped at max', () => {
   const r = loadHistoryFile(tmpHistory(stored()), { enabled: true, max: 1 });
   assert.deepStrictEqual(r.history, [{ text: 'secret dictation', time: 2 }]);
   assert.deepStrictEqual(r.stats[today], { count: 2, words: 4 });
-  assert.strictEqual(r.rewrite, false);
+  assert.strictEqual(r.rewrite, true);   // what fell out leaves the file too
+  assert.strictEqual(loadHistoryFile(tmpHistory(stored()), { enabled: true, max: 10 }).rewrite, false);
+});
+
+test('dictations older than the kept days go, from the file as well', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z'), day = 24 * 3600 * 1000;
+  const old = { text: 'old', time: now - 31 * day }, fresh = { text: 'fresh', time: now - 29 * day };
+  const file = tmpHistory(JSON.stringify({ history: [fresh, old, null, { time: now }], stats: {} }));
+  const r = loadHistoryFile(file, { enabled: true, max: 10, days: 30, now });
+  assert.deepStrictEqual(r.history, [fresh]);
+  assert.strictEqual(r.rewrite, true);
+  assert.deepStrictEqual(keepRecent([fresh, old], { days: 60, now }), [fresh, old]);
 });
 
 test('save with history off writes history: [] and keeps the stats', () => {

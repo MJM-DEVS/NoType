@@ -9,35 +9,35 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* Salbei, the light world: warm paper and olive ink, like the overlays */
+  /* Petrol, the light world: a cool ground and deep petrol ink, like the overlays */
   :root {
-    --bg: #f3f0e6;
-    --bg-solid: #f9f7f0;
-    --fg: #262b1f;
-    --fg-muted: #383e2f;
-    --fg-dim: #5f6652;
-    --accent: #56663a;
-    --card-bg: #f9f7f0;
-    --card-border: rgba(70, 82, 48, 0.12);
-    --input-bg: #fdfcf8;
-    --input-border: rgba(70, 82, 48, 0.2);
-    --input-border-hover: rgba(70, 82, 48, 0.42);
-    --input-focus: #56663a;
-    --hover-bg: rgba(86, 102, 58, 0.08);
-    --toggle-off: rgba(70, 82, 48, 0.22);
-    --toggle-on: #56663a;
-    --toggle-knob: #fdfcf8;
-    --scroll-thumb: rgba(70, 82, 48, 0.24);
-    --scroll-thumb-hover: rgba(70, 82, 48, 0.42);
-    --save-bg: #56663a;
-    --save-bg-hover: #4a5832;
-    --save-fg: #f9f7f0;
-    --bar-track: rgba(70, 82, 48, 0.12);
-    --meter: linear-gradient(90deg, #6b7f45, #93ab78);
-    --ok: #56663a;
+    --bg: #eef2f1;
+    --bg-solid: #f7f9f8;
+    --fg: #16211f;
+    --fg-muted: #2a3836;
+    --fg-dim: #566664;
+    --accent: #0e6e6b;
+    --card-bg: #f7f9f8;
+    --card-border: rgba(20, 70, 70, 0.12);
+    --input-bg: #fcfdfd;
+    --input-border: rgba(20, 70, 70, 0.2);
+    --input-border-hover: rgba(20, 70, 70, 0.42);
+    --input-focus: #0e6e6b;
+    --hover-bg: rgba(14, 110, 107, 0.08);
+    --toggle-off: rgba(20, 70, 70, 0.22);
+    --toggle-on: #0e6e6b;
+    --toggle-knob: #fcfdfd;
+    --scroll-thumb: rgba(20, 70, 70, 0.24);
+    --scroll-thumb-hover: rgba(20, 70, 70, 0.42);
+    --save-bg: #0e6e6b;
+    --save-bg-hover: #0b5c5a;
+    --save-fg: #f7f9f8;
+    --bar-track: rgba(20, 70, 70, 0.12);
+    --meter: linear-gradient(90deg, #1b8a85, #6fb3ae);
+    --ok: #0e6e6b;
     --danger: #a63d24;
     --warn: #8f5418;
-    --shadow: rgba(32, 36, 24, 0.22);
+    --shadow: rgba(12, 32, 32, 0.22);
   }
 
   /* Dark, the neon workshop: a flat soot wall. What is on glows like a tube
@@ -156,13 +156,8 @@
     position: relative;
   }
   .nav-item:hover { background: var(--hover-bg); }
-  .nav-item.active { background: var(--hover-bg); color: var(--fg); }
-  .nav-item.active::before {
-    content: '';
-    position: absolute; left: 0; top: 20%; bottom: 20%;
-    width: 3px; border-radius: 2px;
-    background: var(--accent);
-  }
+  /* As on the main window's rail: a fill and more weight. */
+  .nav-item.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--save-bg-hover); font-weight: 650; }
   .nav-item .nav-ico {
     width: 18px; height: 18px; flex: 0 0 auto; opacity: 0.75;
     display: inline-flex; align-items: center; justify-content: center;
@@ -171,7 +166,12 @@
     width: 16px; height: 16px; fill: none; stroke: currentColor;
     stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
-  .nav-item.active .nav-ico { opacity: 1; color: var(--accent); }
+  .nav-item.active .nav-ico { opacity: 1; }
+  /* An extension's own icon, drawn in the colour of what is around it. */
+  .ext-mask {
+    display: block; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
 
   .panes { flex: 1 1 auto; overflow-y: auto; padding: 20px; }
   .pane { display: none; flex-direction: column; gap: 20px; }
@@ -185,8 +185,8 @@
     padding: 18px;
   }
   .card-title {
-    font-size: 11.5px; font-weight: 700; letter-spacing: 0.9px;
-    text-transform: uppercase; color: var(--fg-dim); margin-bottom: 14px;
+    font-size: 13px; font-weight: 650; line-height: 1.3;
+    color: var(--fg); margin-bottom: 8px;
   }
   .field {
     display: flex; align-items: center; justify-content: space-between;
@@ -194,7 +194,7 @@
     border-bottom: 1px solid var(--card-border);
     gap: 12px;
   }
-  .field:last-child { border-bottom: none; }
+  .field:last-child, .field:has(+ .field[hidden]:last-child) { border-bottom: none; }
   .field > div:first-child { flex: 1 1 auto; min-width: 0; }
   .field-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
   .field-desc {
@@ -214,7 +214,7 @@
     transition: border-color 0.15s;
     max-width: 280px; width: 280px; min-width: 0;
     text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235f6652' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23566664' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
     flex-shrink: 0;
@@ -274,7 +274,6 @@
   /* A hotkey clash is a caution, not an error: amber, as in the setup wizard. */
   .field:has(.hotkey-value) .field-desc.warn { color: var(--warn); }
   .field-desc.hint { color: var(--accent); }
-  .learn-auto { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border); }
   @keyframes hotkey-pulse {
     0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 22%, transparent); }
     50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 12%, transparent); }
@@ -293,35 +292,6 @@
   .btn-sm:hover { border-color: var(--input-focus); background: var(--hover-bg); }
   .btn-sm:disabled { opacity: 0.5; cursor: default; }
 
-  /* ── Vocabulary table ── */
-  .vocab-add { display: flex; gap: 8px; margin-bottom: 12px; }
-  .vocab-add input, .hist-edit input {
-    flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px; font-family: inherit;
-    background: var(--input-bg); color: var(--fg);
-    border: 1px solid var(--input-border); border-radius: 8px; outline: none;
-    transition: border-color 0.15s;
-  }
-  .vocab-add input:focus, .hist-edit input:focus { border-color: var(--input-focus); }
-  .vocab-list {
-    display: flex; flex-wrap: wrap; gap: 8px;
-    min-height: 40px; max-height: 300px; overflow-y: auto;
-  }
-  .vocab-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 8px 6px 12px;
-    background: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: 999px;
-    font-size: 12.5px; color: var(--fg-muted);
-  }
-  .vocab-chip button {
-    border: none; background: none; cursor: pointer;
-    width: 18px; height: 18px; border-radius: 50%;
-    color: var(--fg-dim); font-size: 12px; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .vocab-chip button:hover { background: var(--hover-bg); color: var(--danger); }
-  .vocab-budget { font-size: 12px; color: var(--fg-dim); margin-top: 10px; }
   .cmd-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .cmd-examples span {
     font-size: 12px; color: var(--fg-muted); padding: 5px 10px; border-radius: 999px;
@@ -352,57 +322,48 @@
     display: flex; align-items: center; justify-content: center;
   }
   .x-btn:hover { background: var(--hover-bg); color: var(--danger); }
-  .btn-sm.primary { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
-  .btn-sm.primary:hover { background: var(--save-bg-hover); }
 
-  /* ── Dictionary: corrections + learn from recent dictations ── */
-  .dict-arrow { align-self: center; display: inline-flex; color: var(--fg-dim); }
-  .btn-add { display: inline-flex; align-items: center; justify-content: center; }
-  .dict-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
-  .dict-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 7px 8px 7px 12px; font-size: 12.5px;
-    background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px;
-  }
-  .dict-row .from {
-    color: var(--fg-dim); text-decoration: line-through;
-    text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent); overflow-wrap: anywhere;
-  }
-  .dict-row .arrow { display: inline-flex; color: var(--fg-dim); flex: 0 0 auto; }
-  .dict-row .to { flex: 1; min-width: 0; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
-  .dict-row.flash { animation: dict-flash 1.4s ease-out; }
-  @keyframes dict-flash {
-    from { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  }
-  .dict-empty { font-size: 12px; color: var(--fg-dim); padding: 4px 2px; }
+  .field[hidden] { display: none; }
 
-  .hist-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
-  .hist-item {
-    padding: 10px 12px; border-radius: 10px;
-    background: var(--input-bg); border: 1px solid var(--input-border);
+  /* ── Extensions ── */
+  .ext-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+  .ext-row > .ext-ico { margin-top: 1px; color: var(--fg-dim); }
+  .ext-row.on > .ext-ico { color: var(--accent); }
+  .ext-ico svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ext-row > .ext-actions { align-self: center; }
+  .card-lead { margin: -8px 0 6px; font-size: 12px; line-height: 1.45; color: var(--fg-dim); }
+  [data-theme="dark"] .card-lead { margin-top: -5px; }
+  .link-btn {
+    border: none; background: none; padding: 0; cursor: pointer; font: inherit;
+    color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
   }
-  .hist-time { font-size: 11.5px; color: var(--fg-dim); margin-bottom: 3px; letter-spacing: 0.2px; }
-  .hist-text { font-size: 13px; line-height: 1.8; color: var(--fg-muted); overflow-wrap: anywhere; }
-  .hist-text > span { padding: 2px 0; }
-  .hist-text .tok { cursor: pointer; border-radius: 4px; transition: background 0.12s, color 0.12s; }
-  .hist-text .tok:hover { background: var(--hover-bg); color: var(--fg); }
-  .hist-text .fixed, .hist-text .fixed:hover { color: var(--accent); font-weight: 600; }
-  /* A selected range reads as one continuous highlight, rounded at its ends. */
-  .hist-text .sel, .hist-text .sel:hover {
-    background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 0;
+  .link-btn:hover { text-decoration-thickness: 2px; }
+  .ext-version { margin-left: 6px; font-weight: 400; color: var(--fg-dim); }
+  .ext-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  /* The one step that matters in a row. */
+  .btn-sm.go { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
+  .btn-sm.go:hover { background: var(--save-bg-hover); }
+
+  /* ── A list the user writes: what to say, what happens then ── */
+  .rows { display: grid; gap: 8px; margin-top: 14px; }
+  .rows-head, .rows-row { display: grid; grid-template-columns: var(--rows-cols) 28px; column-gap: 8px; align-items: start; }
+  .rows-head { font-size: 12px; color: var(--fg-dim); }
+  .rows-row .cell { display: flex; gap: 6px; min-width: 0; }
+  .rows-row .text-input { flex: 1 1 auto; width: 100%; max-width: none; min-height: 36px; }
+  .rows-row textarea.text-input { display: block; resize: none; line-height: 1.45; max-height: 180px; field-sizing: content; }
+  .rows-row .text-input.twice { border-color: var(--warn); }
+  .rows-row .x-btn { width: 28px; height: 28px; margin-top: 3px; border-radius: 8px; }
+  .rows-row .btn-sm { padding: 8px 10px; }
+  .rows-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; }
+  .rows-foot .field-desc { margin-top: 0; }
+  .rows-foot .field-desc.warn { color: var(--warn); }
+  #extInstallDesc.warn { color: var(--danger); }
+  .chip-btn {
+    padding: 4px 9px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px;
+    color: var(--fg-muted); background: var(--input-bg); border: 1px solid var(--input-border);
+    transition: border-color 0.15s;
   }
-  .hist-text .sel-a { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-  .hist-text .sel-b { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-  .hist-edit {
-    display: flex; align-items: center; gap: 8px;
-    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--input-border);
-  }
-  .hist-edit .heard {
-    flex: 0 1 auto; max-width: 38%; font-size: 12.5px; color: var(--fg-dim);
-    text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .vocab-budget.full { color: var(--danger); font-weight: 600; }
+  .chip-btn:hover { border-color: var(--input-border-hover); }
 
   /* ── My languages: one row per language with an optional share, the bar
      above shows the mix the backend will actually use ── */
@@ -502,12 +463,18 @@
     background: var(--bg-solid); color: var(--fg);
     box-shadow: 0 18px 48px var(--shadow);
   }
-  .confirm::backdrop { background: rgba(32, 36, 24, 0.28); }
+  .confirm::backdrop { background: rgba(12, 32, 32, 0.28); }
   .confirm h2 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
   .confirm p { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
   .confirm-actions { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
   .confirm-actions .grow { flex: 1; }
   .confirm-actions .btn-save { padding: 8px 18px; }
+  .btn-danger {
+    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+    background: var(--danger); color: #fcfdfd; font-size: 12.5px; font-weight: 600; font-family: inherit;
+    transition: filter 0.15s;
+  }
+  .btn-danger:hover { filter: brightness(0.92); }
 
   /* ── Status badge ── */
   .status-badge {
@@ -519,40 +486,42 @@
     content: ''; width: 10px; height: 10px; background: currentColor;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.4l2.4 2.4L8.5 2.6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  .status-badge.ok { background: rgba(147, 171, 120, 0.28); color: #46552c; }
+  .status-badge.ok { background: rgba(14, 110, 107, 0.14); color: #0b5c5a; }
   .status-badge.loading { background: #f6e6cc; color: #94460a; }
+  .status-badge.error { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 
   /* ── Overlay pane ── */
   /* Live preview: the real overlay.html in demo mode on a desktop-like
-     backdrop, in the chosen world (a light desktop for Salbei). */
+     backdrop, in the chosen world (a light desktop for Petrol). */
   .ovl-stage {
-    position: relative; height: calc(180px * var(--s, 0.9)); border-radius: 14px; overflow: hidden;
+    position: relative; height: calc(214px * var(--s, 0.75)); border-radius: 14px; overflow: hidden;
     border: 1px solid var(--card-border);
     background:
-      radial-gradient(520px 260px at 18% 0%, #e4e8d2 0%, transparent 70%),
-      radial-gradient(480px 300px at 92% 100%, #e9dcc6 0%, transparent 70%),
-      linear-gradient(160deg, #e6e2d3, #dedbcb 55%, #e3dccd);
+      radial-gradient(520px 260px at 18% 0%, #dfeae8 0%, transparent 70%),
+      radial-gradient(480px 300px at 92% 100%, #d3e2e0 0%, transparent 70%),
+      linear-gradient(160deg, #e3e9e8, #d9e0df 55%, #e0e6e5);
   }
   .ovl-stage iframe {
-    position: absolute; left: 50%; top: 0; width: 720px; height: 180px; border: 0;
-    transform-origin: 50% 0; transform: translateX(-50%) scale(var(--s, 0.9));
+    position: absolute; left: 50%; top: 0; width: 860px; height: 214px; border: 0;
+    transform-origin: 50% 0; transform: translateX(-50%) scale(var(--s, 0.75));
     pointer-events: none; background: transparent;
   }
   .ovl-stage .stage-tag {
     position: absolute; left: 12px; top: 10px;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
-    color: rgba(38, 43, 31, 0.74);
+    font-size: 12px; font-weight: 650;
+    color: rgba(22, 33, 31, 0.78);
   }
 
-  /* Thumbnail colors per world; --g1..--g3 (accent or the Salbei palette)
+  /* Thumbnail colors per world; --g1..--g3 (accent or the Petrol palette)
      are set from JS. */
   .style-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-    --t-surf: #f5f2e9; --t-rim: rgba(70, 82, 48, 0.24); --t-sep: rgba(70, 82, 48, 0.2);
-    --t-ink: rgba(43, 49, 35, 0.8); --t-ink2: rgba(100, 107, 85, 0.55);
-    --t-dot: #2b3123; --t-dot0: rgba(43, 49, 35, 0.14);
-    --t-pop: #6f8a43; --t-blob: #8fb069; --t-eye: #c3dc96; --t-echo: #93ab78;
+    --t-surf: #f1f5f4; --t-rim: rgba(20, 70, 70, 0.24); --t-sep: rgba(20, 70, 70, 0.2);
+    --t-ink: rgba(26, 38, 36, 0.8); --t-ink2: rgba(86, 102, 100, 0.55);
+    --t-dot: #1a2624; --t-dot0: rgba(26, 38, 36, 0.14);
+    --t-pop: #14807b; --t-blob: #4fa7a1; --t-eye: #a8dcd6; --t-echo: #6fb3ae;
     --t-fire0: #f3d98f; --t-fire1: #e0a443; --t-fire2: #c06a35; --t-fire3: #8c4a32;
+    --t-plate: #0b4a48; --t-lit1: #6fe3d5; --t-lit2: #b9f7ee;
   }
   [data-theme="dark"] .style-grid {
     --t-surf: #000; --t-rim: rgba(255, 255, 255, 0.16); --t-sep: rgba(255, 255, 255, 0.14);
@@ -560,6 +529,7 @@
     --t-dot: #fff; --t-dot0: rgba(255, 255, 255, 0.16);
     --t-pop: var(--g1); --t-blob: var(--g1); --t-eye: var(--g1); --t-echo: var(--g3);
     --t-fire0: #fff; --t-fire1: var(--g2); --t-fire2: var(--g1); --t-fire3: var(--g3);
+    --t-plate: #0c0a09; --t-lit1: var(--g1); --t-lit2: var(--g3);
   }
   .style-card {
     display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px;
@@ -571,23 +541,29 @@
   .style-card.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .style-card .thumb {
     width: 100%; height: 60px; border-radius: 8px; overflow: hidden;
-    background: linear-gradient(160deg, #e3e2d0, #e4dccb);
+    background: linear-gradient(160deg, #dfe6e5, #e1e7e6);
   }
   .style-card .thumb svg { display: block; width: 100%; height: 100%; }
   .style-card .sc-name { font-size: 12.5px; font-weight: 600; padding: 0 2px; }
   .style-card .sc-desc { font-size: 11.5px; color: var(--fg-dim); line-height: 1.4; padding: 0 2px; }
 
-  .swatches { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .swatches { display: flex; gap: 8px; flex: none; }
   .swatch {
     width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer; padding: 0;
     position: relative; transition: transform 0.12s;
   }
   .swatch:hover { transform: scale(1.1); }
-  /* Salbei brings its own colors; the accent is kept for Dark and can't be
+  /* Petrol brings its own colors; the accent is kept for Dark and can't be
      picked here. */
   .swatches.muted .swatch { opacity: 0.35; cursor: default; box-shadow: none; }
   .swatches.muted .swatch:hover { transform: none; }
   .swatch.active { box-shadow: 0 0 0 2px var(--bg-solid, #fff), 0 0 0 4px var(--fg); }
+  /* A color of one's own: the wheel around the color picked last. */
+  .swatch.own {
+    background: radial-gradient(circle, var(--own, #ff5c8a) 0 8px, var(--card-bg) 8.6px 9.6px, transparent 10.2px),
+      conic-gradient(from 90deg, #ff5a4e, #ffb340, #b8dc3c, #00d4aa, #0a84ff, #bf5af2, #ff4fb4, #ff5a4e);
+  }
+  .swatch.own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; padding: 0; border: 0; }
 
   /* ── Keyboard focus: one visible ring on everything Tab reaches ── */
   :is(button, select, input, textarea, [tabindex]):focus-visible {
@@ -597,7 +573,7 @@
   .toggle input:focus-visible + .slider { outline: 2px solid var(--input-focus); outline-offset: 2px; }
   .nav-item:focus-visible { outline-offset: -2px; }
   .swatch:focus-visible { outline-offset: 5px; }
-  .hist-text .tok:focus-visible { outline-offset: 1px; border-radius: 3px; }
+  .swatch.own:has(input:focus-visible) { outline: 2px solid var(--input-focus); outline-offset: 5px; }
 
   .btn-ico { display: inline-flex; align-items: center; gap: 6px; }
   .btn-ico svg {
@@ -605,22 +581,23 @@
     stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   }
 
-  /* Pane heading: the section name and what it is for (Dark only, Salbei
-     stays as it was). */
-  .pane-head { display: none; }
+  /* Pane heading: the section name and what it is for. */
+  .pane-head { padding: 4px 2px 0; }
+  .pane-head h2 { font-size: 20px; font-weight: 650; line-height: 1.2; letter-spacing: -0.2px; color: var(--fg); }
+  .pane-head p { margin-top: 4px; font-size: 13px; color: var(--fg-dim); }
 
   /* ═══ Dark: the neon workshop ═══ */
-  [data-theme="dark"] .pane-head { display: block; padding: 6px 2px 2px; }
+  [data-theme="dark"] .pane-head { padding: 6px 2px 2px; }
   [data-theme="dark"] .pane-head h2 {
     font: 600 30px/1.1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: -0.4px;
     color: var(--fg);
   }
-  [data-theme="dark"] .pane-head p { margin-top: 6px; font-size: 13px; color: var(--fg-dim); }
+  [data-theme="dark"] .pane-head p { margin-top: 6px; }
   [data-theme="dark"] .titlebar h1 { font: 700 18px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.1px; }
   [data-theme="dark"] .titlebar h1 .lit { color: var(--core); text-shadow: var(--halo-text); }
   [data-theme="dark"] .card-title {
     font: 700 15px/1.2 'Quicksand', 'Segoe UI', sans-serif;
-    letter-spacing: 0; text-transform: none; color: var(--fg); margin-bottom: 8px;
+    letter-spacing: 0; color: var(--fg); margin-bottom: 8px;
   }
   [data-theme="dark"] .confirm h2 { font: 700 17px/1.25 'Quicksand', 'Segoe UI', sans-serif; }
 
@@ -629,7 +606,6 @@
   [data-theme="dark"] .nav-item .nav-ico { opacity: 1; color: rgba(241, 235, 225, 0.5); }
   [data-theme="dark"] .nav-item.active { background: none; color: var(--core); text-shadow: var(--halo-text); }
   [data-theme="dark"] .nav-item.active:hover { background: var(--hover-bg); }
-  [data-theme="dark"] .nav-item.active::before { display: none; }
   [data-theme="dark"] .nav-item.active .nav-ico {
     color: var(--gas); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gas) 80%, transparent));
   }
@@ -654,19 +630,19 @@
   [data-theme="dark"] .btn-sm:hover { border-color: var(--input-border-hover); background: var(--hover-bg); color: var(--fg); }
   [data-theme="dark"] .btn-save { box-shadow: inset 0 0 0 1.5px var(--glass); }
   [data-theme="dark"] .btn-save:hover { color: var(--fg); background: var(--hover-bg); }
-  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.primary) {
+  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.go) {
     background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
     border-color: transparent; text-shadow: var(--halo-text);
     box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
   }
-  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.primary):hover {
+  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.go):hover {
     background: color-mix(in srgb, var(--gas) 20%, transparent);
   }
 
   /* Fields: focus is light too. */
   [data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23a39a8c' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
   [data-theme="dark"] select option, [data-theme="dark"] select optgroup { background: #1d1a17; color: #f1ebe1; }
-  [data-theme="dark"] :is(select, .text-input, .vocab-add input, .hist-edit input, .lang-row .share input):focus {
+  [data-theme="dark"] :is(select, .text-input, .lang-row .share input):focus {
     box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent);
   }
   [data-theme="dark"] kbd { background: transparent; border-color: var(--glass); box-shadow: none; }
@@ -684,26 +660,12 @@
   [data-theme="dark"] #micTestBar {
     filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gas) 90%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--gas) 55%, transparent));
   }
-  [data-theme="dark"] .vocab-budget { position: relative; padding-top: 12px; }
-  [data-theme="dark"] .vocab-budget::before,
-  [data-theme="dark"] .vocab-budget::after {
-    content: ''; position: absolute; left: 0; top: 0; height: 3px; border-radius: 2px;
-  }
-  [data-theme="dark"] .vocab-budget::before { right: 0; background: var(--bar-track); }
-  [data-theme="dark"] .vocab-budget::after {
-    width: calc(var(--fill, 0) * 100%); background: var(--gas); box-shadow: var(--halo);
-    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  [data-theme="dark"] .vocab-budget.full::after {
-    background: repeating-linear-gradient(90deg, var(--danger) 0 7px, transparent 7px 11px);
-    box-shadow: none;
-  }
   [data-theme="dark"] .lang-row .dot { box-shadow: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent); }
 
   /* Overlay pane: a flat wall for the preview; the chosen style and colour burn. */
   [data-theme="dark"] .ovl-stage { background: #24201c; }
   [data-theme="dark"] .ovl-stage .stage-tag {
-    font: 700 13px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.2px; text-transform: none;
+    font: 700 13px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.2px;
     color: var(--fg-muted);
   }
   [data-theme="dark"] .style-card .thumb { background: #24201c; }
@@ -723,8 +685,14 @@
     background: transparent; color: var(--warn); box-shadow: none;
     border: 1.5px dashed var(--warn); padding: 2.5px 8.5px;
   }
+  /* A model that failed to load: an unlit tube with a red rim. */
+  [data-theme="dark"] .status-badge.error {
+    background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
   [data-theme="dark"] .confirm { background: #1d1a17; border-color: rgba(241, 235, 225, 0.12); }
   [data-theme="dark"] .confirm::backdrop { background: rgba(8, 7, 6, 0.6); }
+  [data-theme="dark"] .btn-danger { background: transparent; color: var(--danger); border: 1.5px dashed var(--danger); }
+  [data-theme="dark"] .btn-danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 10%, transparent); }
 
   /* Ignition: a tube that just lit flickers once, then holds. */
   @keyframes ignite {
@@ -749,10 +717,10 @@
     <!-- Inline stroke icons (render identically everywhere, unlike emoji). -->
     <button class="nav-item active" data-pane="general"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><span data-i18n="nav.general">Allgemein</span></button>
     <button class="nav-item" data-pane="speech"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span><span data-i18n="nav.speech">Sprache &amp; Modell</span></button>
-    <button class="nav-item" data-pane="vocab"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg></span><span data-i18n="nav.vocab">Wörterbuch</span></button>
     <button class="nav-item" data-pane="cleanup"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><span data-i18n="nav.cleanup">Text-Bereinigung</span></button>
     <button class="nav-item" data-pane="overlay"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/></svg></span><span data-i18n="nav.overlay">Overlay</span></button>
     <button class="nav-item" data-pane="system"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span data-i18n="nav.system">System</span></button>
+    <button class="nav-item" data-pane="extensions"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 4v6.5M13.5 7.25H20"/></svg></span><span data-i18n="nav.extensions">Erweiterungen</span></button>
   </nav>
 
   <div class="panes">
@@ -800,7 +768,7 @@
           <select id="designSelect">
             <option value="system" data-i18n="general.design.system">Automatisch (wie Windows)</option>
             <option value="dark" data-i18n="general.design.dark">Dark</option>
-            <option value="light" data-i18n="general.design.sage">Salbei</option>
+            <option value="light" data-i18n="general.design.petrol">Petrol</option>
           </select>
         </div>
         <div class="field">
@@ -1010,8 +978,11 @@
         <div class="field">
           <div>
             <div class="field-label" data-i18n="speech.status">Modell-Status</div>
+            <!-- Why the model could not be loaded and what to do (renderModelStatus) -->
+            <div class="field-desc warn" id="modelStatusHint" hidden></div>
           </div>
-          <span class="status-badge loading" id="modelStatus" data-i18n="speech.status.loading">Lädt …</span>
+          <button class="btn-sm" id="modelRetryBtn" type="button" hidden>Erneut versuchen</button>
+          <span class="status-badge loading" id="modelStatus">Lädt …</span>
         </div>
       </div>
 
@@ -1023,7 +994,7 @@
             <div class="field-desc" data-i18n="speech.beam.desc">Auto = dynamisch je nach Länge</div>
           </div>
           <select id="beamSelect">
-            <option value="auto" data-i18n="speech.beam.auto">Auto (Empfohlen)</option>
+            <option value="auto" data-i18n="speech.beam.auto">Auto (empfohlen)</option>
             <option value="1" data-i18n="speech.beam.1">1 · Schnellste</option>
             <option value="3" data-i18n="speech.beam.3">3 · Balanciert</option>
             <option value="5" data-i18n="speech.beam.5">5 · Höchste Qualität</option>
@@ -1032,11 +1003,12 @@
         <div class="field">
           <div>
             <div class="field-label" data-i18n="speech.quant">Quantisierung</div>
-            <div class="field-desc" data-i18n="speech.quant.desc">float16 = sicher überall; int8_float16 nicht auf jeder GPU (autom. Fallback)</div>
+            <div class="field-desc" data-i18n="speech.quant.desc">Auto nimmt float16 auf NVIDIA-Grafikkarten und int8 auf dem Prozessor. float16 und int8_float16 sind nur für NVIDIA-GPUs.</div>
           </div>
           <select id="computeSelect">
-            <option value="float16">float16 (Standard)</option>
-            <option value="int8_float16">int8_float16</option>
+            <option value="auto" data-i18n="speech.quant.auto">Auto (empfohlen)</option>
+            <option value="float16" data-i18n="speech.quant.f16">float16 (NVIDIA-GPU)</option>
+            <option value="int8_float16" data-i18n="speech.quant.i8f16">int8_float16 (NVIDIA-GPU)</option>
             <option value="int8">int8</option>
           </select>
         </div>
@@ -1046,82 +1018,10 @@
               <div class="field-label" data-i18n="speech.vad">VAD-Empfindlichkeit</div>
               <div class="field-desc" data-i18n="speech.vad.desc">Niedrig = aggressiver Stille-Filter</div>
             </div>
-            <span id="vadValue" style="font-size: 12px; color: var(--fg-dim); font-weight: 500;">300ms</span>
+            <span id="vadValue" style="font-size: 12px; color: var(--fg-dim); font-weight: 500;">300 ms</span>
           </div>
           <input type="range" id="vadSlider" min="100" max="500" step="50" value="300" style="width: 100%; accent-color: var(--accent);">
         </div>
-      </div>
-    </section>
-
-    <!-- ═══ Pane: Wörterbuch ═══ -->
-    <section class="pane" id="pane-vocab">
-      <header class="pane-head"><h2 data-i18n="nav.vocab">Wörterbuch</h2><p data-i18n="pane.vocab">Namen und Fachwörter, die NoType richtig schreiben soll.</p></header>
-      <div class="card">
-        <div class="card-title" data-i18n="dict.learn.title">Aus letzten Diktaten lernen</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-i18n="dict.learn.desc">
-          Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die
-          richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.
-        </div>
-        <div class="hist-list" id="histList"></div>
-        <div class="field learn-auto">
-          <div>
-            <div class="field-label" data-i18n="dict.auto">Korrekturen automatisch vorschlagen</div>
-            <div class="field-desc" data-i18n="dict.auto.desc">Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).</div>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" id="learnToggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="field">
-          <div>
-            <div class="field-label" data-i18n="dict.history">Verlauf speichern</div>
-            <div class="field-desc" data-i18n="dict.history.desc">Die letzten 10 Diktate bleiben nach einem Neustart hier (nur auf diesem PC). Aus: nur bis NoType beendet wird.</div>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" id="saveHistoryToggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="field">
-          <div>
-            <div class="field-label" data-i18n="dict.history.clear">Verlauf löschen</div>
-            <div class="field-desc" data-i18n="dict.history.clear.desc">Entfernt die letzten Diktate sofort, auch aus dem Tray-Menü.</div>
-          </div>
-          <button class="btn-sm" id="clearHistoryBtn" data-i18n="dict.history.clear.btn">Löschen</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" data-i18n="dict.fix.title">Korrekturen</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-i18n="dict.fix.desc">
-          Was die Spracherkennung falsch versteht → wie es geschrieben werden soll.
-        </div>
-        <div class="vocab-add">
-          <input type="text" id="dictFrom" maxlength="80"
-                 placeholder="Erkannt als …" data-i18n-placeholder="dict.fix.from">
-          <span class="dict-arrow" aria-hidden="true"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <input type="text" id="dictTo" maxlength="80"
-                 placeholder="Richtig geschrieben …" data-i18n-placeholder="dict.fix.to">
-          <button class="btn-sm btn-add" id="dictAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-        </div>
-        <div class="dict-list" id="dictList"></div>
-        <div class="vocab-budget" id="dictCount">0 / 500</div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" data-i18n="vocab.title">Eigene Begriffe</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-i18n="vocab.desc">
-          Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden.
-          Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.
-        </div>
-        <div class="vocab-add">
-          <input type="text" id="vocabInput" maxlength="80"
-                 placeholder="z. B. MetricDash, Supabase, Kubernetes …" data-i18n-placeholder="vocab.placeholder">
-          <button class="btn-sm btn-add" id="vocabAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-        </div>
-        <div class="vocab-list" id="vocabList"></div>
-        <div class="vocab-budget" id="vocabBudget">0 / 850</div>
       </div>
     </section>
 
@@ -1200,7 +1100,32 @@
             <div class="field-label" data-i18n="overlay.accent">Akzentfarbe</div>
             <div class="field-desc" id="accentName"></div>
           </div>
-          <div class="swatches" id="accentSwatches"></div>
+          <div class="swatches" id="accentSwatches">
+            <label class="swatch own" id="ownSwatch"><input type="color" id="ownColor"></label>
+          </div>
+        </div>
+        <div class="field" id="radioCaseField" hidden>
+          <div>
+            <div class="field-label" data-i18n="overlay.case">Gehäuse</div>
+            <div class="field-desc" data-i18n="overlay.case.desc">Automatisch: Nussbaum in Dark, Weiß in Petrol</div>
+          </div>
+          <select id="radioCaseSelect">
+            <option value="auto" data-i18n="overlay.case.auto">Automatisch</option>
+            <option value="walnut" data-i18n="overlay.case.walnut">Nussbaum</option>
+            <option value="white" data-i18n="overlay.case.white">Weiß</option>
+            <option value="petrol" data-i18n="overlay.case.petrol">Petrol</option>
+          </select>
+        </div>
+        <div class="field">
+          <div>
+            <div class="field-label" data-i18n="overlay.size">Größe</div>
+            <div class="field-desc" data-i18n="overlay.size.desc">Gilt für jeden Stil</div>
+          </div>
+          <select id="overlaySizeSelect">
+            <option value="small" data-i18n="overlay.size.small">Klein</option>
+            <option value="normal" data-i18n="overlay.size.normal">Normal</option>
+            <option value="large" data-i18n="overlay.size.large">Groß</option>
+          </select>
         </div>
         <div class="field">
           <div>
@@ -1264,6 +1189,16 @@
         </div>
         <div class="field">
           <div>
+            <div class="field-label" data-i18n="system.micready">Mikrofon bereithalten</div>
+            <div class="field-desc" data-i18n="system.micready.desc">Aufnahmen starten sofort, kein erstes Wort geht verloren. Aufgenommen wird nur beim Diktieren. Bluetooth-Mikrofone öffnet NoType trotzdem jedes Mal neu.</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="micReadyToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <div>
             <div class="field-label" data-i18n="system.mute">Andere Wiedergabe stummschalten</div>
             <div class="field-desc" data-i18n="system.mute.desc">Musik und Videos sind still, solange du sprichst. Danach ist der Ton sofort wieder da.</div>
           </div>
@@ -1275,10 +1210,20 @@
         <div class="field">
           <div>
             <div class="field-label" data-i18n="system.rescue">Aufnahme zwischenspeichern</div>
-            <div class="field-desc" data-i18n="system.rescue.desc">Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.</div>
+            <div class="field-desc" data-i18n="system.rescue.desc">Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.</div>
           </div>
           <label class="toggle">
             <input type="checkbox" id="rescueToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <div>
+            <div class="field-label" data-i18n="system.keep">Diktate aufbewahren</div>
+            <div class="field-desc" data-i18n="system.keep.desc">Deine Diktate bleiben 30 Tage im Hauptfenster, nur auf diesem PC. Aus: Nichts wird gespeichert, vorhandene Diktate werden gelöscht.</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="keepDictationsToggle">
             <span class="slider"></span>
           </label>
         </div>
@@ -1313,6 +1258,41 @@
       </div>
     </section>
 
+    <!-- ═══ Pane: Erweiterungen ═══ -->
+    <!-- Nothing here is part of the form: it applies at once, not with Save. -->
+    <section class="pane" id="pane-extensions" data-not-a-setting>
+      <header class="pane-head"><h2 data-i18n="nav.extensions">Erweiterungen</h2><p data-i18n="pane.extensions">Was NoType über das Diktieren hinaus kann.</p></header>
+      <div class="card">
+        <div class="card-title" data-i18n="ext.title">Deine Erweiterungen</div>
+        <div id="extList"></div>
+        <div class="field" id="extRestart" role="status" hidden>
+          <div>
+            <div class="field-label" data-i18n="ext.restart">Neustart nötig</div>
+            <div class="field-desc" data-i18n="ext.restart.desc">Deine Änderungen gelten, sobald NoType neu gestartet ist.</div>
+          </div>
+          <button class="btn-sm" id="extRestartBtn" type="button" data-i18n="ext.restart.btn">Jetzt neu starten</button>
+        </div>
+      </div>
+      <div class="card" id="extLibrary">
+        <div class="card-title" data-i18n="ext.library">Library</div>
+        <p class="card-lead" data-i18n="ext.library.desc">Gehört zu NoType und wird mit NoType aktualisiert.</p>
+        <div id="extLibraryList"></div>
+      </div>
+      <div class="card">
+        <div class="field" id="extInstall">
+          <div>
+            <div class="field-label" id="extInstallLabel"></div>
+            <div class="field-desc"><span id="extInstallDesc" aria-live="polite"></span> <button class="link-btn" id="extGuideBtn" type="button" data-i18n="ext.guide">So baust du selbst eine</button></div>
+          </div>
+          <div class="ext-actions">
+            <button class="btn-sm" id="extPickBtn" type="button" data-i18n="ext.file.btn">Datei auswählen</button>
+            <button class="btn-sm" id="extCancelBtn" type="button" data-i18n="ext.cancel" hidden>Abbrechen</button>
+            <button class="btn-sm go" id="extInstallBtn" type="button" data-i18n="ext.install" hidden>Installieren</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 </div>
 
@@ -1331,24 +1311,35 @@
   </div>
 </dialog>
 
+<!-- Switching off keeping dictations deletes what is stored. -->
+<dialog class="confirm" id="keepOffDlg" aria-labelledby="keepOffTitle" aria-describedby="keepOffDesc">
+  <h2 id="keepOffTitle" data-i18n="keepOff.title">Gespeicherte Diktate löschen?</h2>
+  <p id="keepOffDesc"></p>
+  <div class="confirm-actions">
+    <span class="grow"></span>
+    <button class="btn-sm" id="keepOffCancel" type="button" data-i18n="keepOff.keep" autofocus>Behalten</button>
+    <button class="btn-danger" id="keepOffGo" type="button" data-i18n="keepOff.go">Löschen und speichern</button>
+  </div>
+</dialog>
+
 <script src="model-catalog.js"></script>
 <script src="sprites.js"></script>
 <script src="keycaps.js"></script>
-<script src="lib/phrase-key.js"></script>
+<script src="extension-loader.js"></script>
+<script src="lib/model-status.js"></script>
+<script src="lib/overlay-look.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   // Drawn icons for the small row controls (remove, "heard → meant").
   const ICON_X = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
-  const ICON_ARROW = '<svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // ── i18n ─────────────────────────────────────────────────────────
   const I18N = {
     de: {
-      'nav.general': 'Allgemein', 'nav.speech': 'Sprache & Modell', 'nav.vocab': 'Wörterbuch',
+      'nav.general': 'Allgemein', 'nav.speech': 'Sprache & Modell',
       'nav.cleanup': 'Text-Bereinigung', 'nav.overlay': 'Overlay', 'nav.system': 'System',
       'pane.general': 'Wie du NoType startest und was es nebenher kann.',
       'pane.speech': 'Welche Sprachen NoType hört und welches Modell zuhört.',
-      'pane.vocab': 'Namen und Fachwörter, die NoType richtig schreiben soll.',
       'pane.cleanup': 'Was mit dem Text passiert, bevor er erscheint.',
       'pane.overlay': 'So sieht NoType aus, während es zuhört.',
       'pane.system': 'Mikrofon und Texteingabe, dazu ein paar Schalter für Neugierige.',
@@ -1426,29 +1417,13 @@
       'update.dev': 'Updates gibt es nur in der installierten App',
       'speech.status': 'Modell-Status', 'speech.status.loading': 'Lädt …',
       'speech.perf': 'Performance', 'speech.beam.desc': 'Auto = dynamisch je nach Länge',
-      'speech.beam.auto': 'Auto (Empfohlen)', 'speech.beam.1': '1 · Schnellste',
+      'speech.beam.auto': 'Auto (empfohlen)', 'speech.beam.1': '1 · Schnellste',
       'speech.beam.3': '3 · Balanciert', 'speech.beam.5': '5 · Höchste Qualität',
       'speech.quant': 'Quantisierung',
-      'speech.quant.desc': 'float16 = sicher überall; int8_float16 nicht auf jeder GPU (autom. Fallback)',
+      'speech.quant.desc': 'Auto nimmt float16 auf NVIDIA-Grafikkarten und int8 auf dem Prozessor. float16 und int8_float16 sind nur für NVIDIA-GPUs.',
+      'speech.quant.auto': 'Auto (empfohlen)', 'speech.quant.f16': 'float16 (NVIDIA-GPU)',
+      'speech.quant.i8f16': 'int8_float16 (NVIDIA-GPU)',
       'speech.vad': 'VAD-Empfindlichkeit', 'speech.vad.desc': 'Niedrig = aggressiver Stille-Filter',
-      'vocab.title': 'Eigene Begriffe',
-      'vocab.desc': 'Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden. Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.',
-      'vocab.placeholder': 'z. B. MetricDash, Supabase, Kubernetes …',
-      'dict.learn.title': 'Aus letzten Diktaten lernen',
-      'dict.learn.desc': 'Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.',
-      'dict.auto': 'Korrekturen automatisch vorschlagen',
-      'dict.auto.desc': 'Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).',
-      'dict.learn.empty': 'Noch keine Diktate. Sobald du diktierst, erscheinen sie hier.',
-      'dict.history': 'Verlauf speichern',
-      'dict.history.desc': 'Die letzten 10 Diktate bleiben nach einem Neustart hier (nur auf diesem PC). Aus: nur bis NoType beendet wird.',
-      'dict.history.clear': 'Verlauf löschen',
-      'dict.history.clear.desc': 'Entfernt die letzten Diktate sofort, auch aus dem Tray-Menü.',
-      'dict.history.clear.btn': 'Löschen',
-      'dict.learn.placeholder': 'Richtige Schreibweise', 'dict.learn.apply': 'Übernehmen',
-      'dict.fix.title': 'Korrekturen',
-      'dict.fix.desc': 'Was die Spracherkennung falsch versteht → wie es geschrieben werden soll. Gilt für jedes Diktat, auch ohne KI. Die richtige Schreibweise hilft außerdem der Erkennung.',
-      'dict.fix.from': 'Erkannt als …', 'dict.fix.to': 'Richtig geschrieben …',
-      'dict.fix.empty': 'Noch keine Korrekturen.', 'dict.full': 'Wörterbuch voll',
       'cleanup.title': 'Text-Bereinigung', 'cleanup.mode': 'Bereinigungsmodus',
       'cleanup.mode.desc': 'Entfernt Füllwörter & Versprecher nach dem Diktat',
       'cleanup.off': 'Aus · Rohtext', 'cleanup.fast': 'Schnell · Regelbasiert',
@@ -1469,7 +1444,7 @@
       'cleanup.installed.desc': 'Installiert, aber noch nicht einsatzbereit',
       'cleanup.notinstalled.desc': 'Einmaliger Download, danach läuft die KI-Bereinigung komplett lokal',
       'general.design': 'Design', 'general.design.desc': 'Für Overlay, Einstellungen, Hinweise und Einrichtung',
-      'general.design.system': 'Automatisch (wie Windows)', 'general.design.dark': 'Dark', 'general.design.sage': 'Salbei',
+      'general.design.system': 'Automatisch (wie Windows)', 'general.design.dark': 'Dark', 'general.design.petrol': 'Petrol',
       'overlay.preview': 'Live-Vorschau', 'overlay.style': 'Stil', 'overlay.look': 'Darstellung',
       'overlay.accent': 'Akzentfarbe',
       'overlay.pos': 'Position', 'overlay.pos.desc': 'Wo die Anzeige auf dem Bildschirm erscheint',
@@ -1481,28 +1456,70 @@
       'ovl.matrix': 'Dot Matrix', 'ovl.matrix.desc': 'LED-Punkte mit Pixel-Timer im Nothing-Stil',
       'ovl.island': 'Island', 'ovl.island.desc': 'Kompakte Kapsel, die mit dem Text mitwächst',
       'ovl.halo': 'Halo', 'ovl.halo.desc': 'Leuchtender Farbrand, der auf deine Stimme reagiert',
-      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel-Gesicht, das beim Diktieren mitredet und grinst, wenn der Text steht',
+      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel-Gesicht, das mitredet und am Ende grinst',
       'ovl.slime': 'Schleim', 'ovl.slime.desc': 'Wackelt bei jeder Silbe und hüpft, während er nachdenkt',
       'ovl.dragon': 'Drache', 'ovl.dragon.desc': 'Pixel-Drache, dessen Feueratem deiner Stimme folgt',
-      'ovl.mimic': 'Mimic', 'ovl.mimic.desc': 'Lebendige Schatztruhe: Der Deckel redet mit, am Ende fliegt Gold',
+      'ovl.mimic': 'Mimic', 'ovl.mimic.desc': 'Schatztruhe, deren Deckel mitredet, am Ende fliegt Gold',
       'ovl.line': 'Linie', 'ovl.line.desc': 'Deine Stimme als ruhige Linie mit Echo',
+      'ovl.neon': 'Neon', 'ovl.neon.desc': 'Leuchtreklame: Jede Silbe läuft als Licht durch die Röhre',
+      'ovl.radio': 'Radio', 'ovl.radio.desc': 'Röhrenradio mit magischem Auge und Senderskala',
+      'ovl.polly': 'Polly', 'ovl.polly.desc': 'Kakadu, der dir nachplappert und die Haube aufstellt',
+      'overlay.size': 'Größe', 'overlay.size.desc': 'Gilt für jeden Stil',
+      'overlay.size.small': 'Klein', 'overlay.size.normal': 'Normal', 'overlay.size.large': 'Groß',
+      'overlay.case': 'Gehäuse', 'overlay.case.desc': 'Automatisch: Nussbaum in Dark, Weiß in Petrol',
+      'overlay.case.auto': 'Automatisch', 'overlay.case.walnut': 'Nussbaum', 'overlay.case.white': 'Weiß', 'overlay.case.petrol': 'Petrol',
+      'acc.custom': 'Eigene Farbe',
       'acc.mint': 'Mint', 'acc.mono': 'Mono', 'acc.aurora': 'Aurora', 'acc.blue': 'Blau',
       'acc.violet': 'Violett', 'acc.red': 'Rot', 'acc.amber': 'Bernstein',
-      'acc.own': 'In Salbei haben die Overlays eigene Farben. Die Akzentfarbe gilt für Dark, dort färbt sie Overlay und Fenster.',
+      'acc.own': 'In Petrol haben die Overlays eigene Farben. Die Akzentfarbe gilt für Dark, dort färbt sie Overlay und Fenster.',
       'system.audio': 'Audio', 'system.mic': 'Mikrofon', 'system.mic.desc': 'Audioeingangsgerät auswählen',
       'system.mic.default': 'Standard (System)', 'system.mic.defaulttag': ' (Standard)',
       'system.mic.missing': ' (nicht verbunden)',
       'system.mictest': 'Mikrofon-Test', 'system.mictest.desc': 'Prüfe ob dein Mikrofon funktioniert',
       'system.mictest.start': 'Testen', 'system.mictest.stop': 'Stopp',
       'system.mictest.error': 'Kein Zugriff auf das Mikrofon. Prüfe die Windows-Datenschutzeinstellungen für Mikrofone.',
+      'nav.extensions': 'Erweiterungen',
+      'pane.extensions': 'Was NoType über das Diktieren hinaus kann.',
+      'ext.title': 'Deine Erweiterungen',
+      'ext.none': 'Noch keine installiert',
+      'ext.none.desc': 'Zum Diktieren brauchst du keine. Was NoType sonst noch kann, steht unten in der Library.',
+      'ext.library': 'Library', 'ext.library.desc': 'Gehört zu NoType und wird mit NoType aktualisiert.',
+      'ext.setup': 'Einrichten', 'ext.open': 'Öffnen',
+      'ext.file': 'Eigene installieren',
+      'ext.file.desc': 'Nimmt eine Datei mit der Endung .notypeext oder .zip.',
+      'ext.guide': 'So baust du selbst eine',
+      'rows.add': 'Hinzufügen', 'rows.twice': '„{item}“ gibt es zweimal. Es gilt der obere Eintrag.',
+      'ext.file.btn': 'Datei auswählen',
+      'ext.ask': '{name} {version} installieren?',
+      'ext.askUpdate': '{name} {old} durch Version {version} ersetzen?',
+      'ext.trust': 'Eine Erweiterung darf auf diesem PC alles, was NoType darf. Installiere sie nur, wenn du weißt, von wem sie kommt.',
+      'ext.cancel': 'Abbrechen', 'ext.install': 'Installieren',
+      'ext.remove': 'Entfernen', 'ext.keep': 'Behalten',
+      'ext.removeAsk': 'Wirklich entfernen? Was die Erweiterung gespeichert hat, bleibt auf diesem PC.',
+      'ext.next.install': 'Läuft ab dem nächsten Start.', 'ext.next.on': 'Läuft ab dem nächsten Start.',
+      'ext.next.off': 'Läuft noch, bis NoType neu startet.',
+      'ext.next.update': 'Version {version} läuft ab dem nächsten Start.',
+      'ext.next.remove': 'Wird beim nächsten Start entfernt.',
+      'ext.restart': 'Neustart nötig', 'ext.restart.desc': 'Deine Änderungen gelten, sobald NoType neu gestartet ist.',
+      'ext.restart.btn': 'Jetzt neu starten',
+      'ext.err.pack': 'Die Datei ist beschädigt oder keine Erweiterung für NoType.',
+      'ext.err.manifest': 'Die Erweiterung ist beschädigt. Hol dir die Datei neu und installiere sie noch einmal.',
+      'ext.err.api': 'Die Erweiterung passt nicht zu dieser Version von NoType.',
+      'ext.err.library': 'Diese gibt es schon in der Library. Installiere sie von dort.',
+      'ext.err.write': 'Das ließ sich nicht speichern. Prüfe, ob auf dem Laufwerk noch Platz ist, und versuch es noch einmal.',
+      'ext.err.start': 'Konnte nicht starten. Hilft ein Neustart von NoType nicht, installiere die Erweiterung neu.',
+      'a11y.close': 'Schließen', 'a11y.remove': '„{item}“ entfernen',
+      'system.micready': 'Mikrofon bereithalten',
+      'system.micready.desc': 'Aufnahmen starten sofort, kein erstes Wort geht verloren. Aufgenommen wird nur beim Diktieren. Bluetooth-Mikrofone öffnet NoType trotzdem jedes Mal neu.',
       'system.mictest.error.none': 'Kein Mikrofon gefunden. Schließe eins an oder aktiviere es in den Windows-Soundeinstellungen.',
       'system.mictest.error.busy': 'Das Mikrofon lässt sich nicht öffnen. Vielleicht nutzt es gerade eine andere App.',
       'system.mictest.fallback': 'Gewähltes Mikrofon nicht verfügbar, das Standardmikrofon wird getestet.',
-      'a11y.close': 'Schließen', 'a11y.add': 'Hinzufügen', 'a11y.remove': '„{item}“ entfernen',
       'system.mute': 'Andere Wiedergabe stummschalten',
       'system.mute.desc': 'Musik und Videos sind still, solange du sprichst. Danach ist der Ton sofort wieder da.',
       'system.rescue': 'Aufnahme zwischenspeichern',
-      'system.rescue.desc': 'Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.',
+      'system.keep': 'Diktate aufbewahren',
+      'system.keep.desc': 'Deine Diktate bleiben 30 Tage im Hauptfenster, nur auf diesem PC. Aus: Nichts wird gespeichert, vorhandene Diktate werden gelöscht.',
+      'system.rescue.desc': 'Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.',
       'system.insert': 'Texteingabe', 'system.method': 'Einfügemethode',
       'system.method.desc': '„Tippen“ für Terminals und Apps, die Strg+V ignorieren',
       'system.method.auto': 'Automatisch (Strg+V, Fallback Tippen)', 'system.method.type': 'Immer tippen',
@@ -1511,14 +1528,17 @@
       'save': 'Speichern', 'save.done': 'Gespeichert',
       'unsaved.title': 'Änderungen speichern?', 'unsaved.desc': 'Du hast Einstellungen geändert, aber noch nicht gespeichert.',
       'unsaved.discard': 'Verwerfen', 'unsaved.keep': 'Weiter bearbeiten',
+      'keepOff.title': 'Gespeicherte Diktate löschen?',
+      'keepOff.one': '1 Diktat wird endgültig von diesem PC gelöscht. Danach bewahrt NoType keine Diktate mehr auf.',
+      'keepOff.many': '{n} Diktate werden endgültig von diesem PC gelöscht. Danach bewahrt NoType keine Diktate mehr auf.',
+      'keepOff.keep': 'Behalten', 'keepOff.go': 'Löschen und speichern',
       'cleanup.pending': 'Neues KI-Modell gewählt. Nach dem Speichern siehst du hier, ob es noch geladen werden muss.',
     },
     en: {
-      'nav.general': 'General', 'nav.speech': 'Language & Model', 'nav.vocab': 'Dictionary',
+      'nav.general': 'General', 'nav.speech': 'Language & Model',
       'nav.cleanup': 'Text Cleanup', 'nav.overlay': 'Overlay', 'nav.system': 'System',
       'pane.general': 'How you start NoType and what it does on the side.',
       'pane.speech': 'Which languages NoType hears and which model listens.',
-      'pane.vocab': 'Names and jargon NoType should spell right.',
       'pane.cleanup': 'What happens to the text before it appears.',
       'pane.overlay': 'What NoType looks like while it listens.',
       'pane.system': 'Microphone and text input, plus a few switches for the curious.',
@@ -1599,26 +1619,10 @@
       'speech.beam.auto': 'Auto (recommended)', 'speech.beam.1': '1 · fastest',
       'speech.beam.3': '3 · balanced', 'speech.beam.5': '5 · highest quality',
       'speech.quant': 'Quantization',
-      'speech.quant.desc': 'float16 = safe everywhere; int8_float16 not on every GPU (auto fallback)',
+      'speech.quant.desc': 'Auto picks float16 on NVIDIA GPUs and int8 on the processor. float16 and int8_float16 are for NVIDIA GPUs only.',
+      'speech.quant.auto': 'Auto (recommended)', 'speech.quant.f16': 'float16 (NVIDIA GPU)',
+      'speech.quant.i8f16': 'int8_float16 (NVIDIA GPU)',
       'speech.vad': 'VAD sensitivity', 'speech.vad.desc': 'Low = more aggressive silence filter',
-      'vocab.title': 'Custom Vocabulary',
-      'vocab.desc': 'Company, product or personal names so they are spelled correctly. One term per entry, add with Enter or “+”.',
-      'vocab.placeholder': 'e.g. MetricDash, Supabase, Kubernetes …',
-      'dict.learn.title': 'Learn from recent dictations',
-      'dict.learn.desc': 'Click a misrecognized word or drag across several, then type the correct spelling. From then on NoType fixes it automatically.',
-      'dict.auto': 'Suggest corrections automatically',
-      'dict.auto.desc': 'When you fix a dictated word right afterwards, NoType asks whether to learn it. It briefly reads the text field for that (locally only, never password fields).',
-      'dict.learn.empty': 'No dictations yet. They show up here as soon as you dictate.',
-      'dict.history': 'Save history',
-      'dict.history.desc': 'The last 10 dictations stay here after a restart (on this PC only). Off: only until NoType quits.',
-      'dict.history.clear': 'Clear history',
-      'dict.history.clear.desc': 'Removes the recent dictations right away, from the tray menu too.',
-      'dict.history.clear.btn': 'Clear',
-      'dict.learn.placeholder': 'Correct spelling', 'dict.learn.apply': 'Apply',
-      'dict.fix.title': 'Corrections',
-      'dict.fix.desc': 'What speech recognition gets wrong → how it should be written. Applies to every dictation, even without AI. The correct spelling also helps recognition.',
-      'dict.fix.from': 'Heard as …', 'dict.fix.to': 'Correct spelling …',
-      'dict.fix.empty': 'No corrections yet.', 'dict.full': 'Dictionary full',
       'cleanup.title': 'Text Cleanup', 'cleanup.mode': 'Cleanup mode',
       'cleanup.mode.desc': 'Removes filler words & stutters after dictation',
       'cleanup.off': 'Off · raw text', 'cleanup.fast': 'Fast · rule-based',
@@ -1639,7 +1643,7 @@
       'cleanup.installed.desc': 'Installed, but not ready yet',
       'cleanup.notinstalled.desc': 'One-time download, afterwards AI cleanup runs fully locally',
       'general.design': 'Design', 'general.design.desc': 'For the overlay, settings, notifications and setup',
-      'general.design.system': 'Automatic (like Windows)', 'general.design.dark': 'Dark', 'general.design.sage': 'Sage',
+      'general.design.system': 'Automatic (like Windows)', 'general.design.dark': 'Dark', 'general.design.petrol': 'Petrol',
       'overlay.preview': 'Live preview', 'overlay.style': 'Style', 'overlay.look': 'Appearance',
       'overlay.accent': 'Accent color',
       'overlay.pos': 'Position', 'overlay.pos.desc': 'Where the indicator appears on screen',
@@ -1651,28 +1655,70 @@
       'ovl.matrix': 'Dot Matrix', 'ovl.matrix.desc': 'LED dots with a pixel timer, Nothing style',
       'ovl.island': 'Island', 'ovl.island.desc': 'Compact capsule that grows with your text',
       'ovl.halo': 'Halo', 'ovl.halo.desc': 'Glowing color rim that reacts to your voice',
-      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel face that talks along as you dictate and grins when the text lands',
+      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel face that talks along and grins at the end',
       'ovl.slime': 'Slime', 'ovl.slime.desc': 'Jiggles with every syllable and hops while it thinks',
       'ovl.dragon': 'Dragon', 'ovl.dragon.desc': 'Pixel dragon whose fire breath follows your voice',
       'ovl.mimic': 'Mimic', 'ovl.mimic.desc': 'A living treasure chest: the lid talks along, gold flies at the end',
       'ovl.line': 'Line', 'ovl.line.desc': 'Your voice as a calm line with an echo',
+      'ovl.neon': 'Neon', 'ovl.neon.desc': 'A shop sign: every syllable runs through the tube as light',
+      'ovl.radio': 'Radio', 'ovl.radio.desc': 'Tube radio with a magic eye and a station dial',
+      'ovl.polly': 'Polly', 'ovl.polly.desc': 'A cockatoo that parrots you and raises its crest',
+      'overlay.size': 'Size', 'overlay.size.desc': 'Applies to every style',
+      'overlay.size.small': 'Small', 'overlay.size.normal': 'Normal', 'overlay.size.large': 'Large',
+      'overlay.case': 'Case', 'overlay.case.desc': 'Automatic: walnut in Dark, white in Petrol',
+      'overlay.case.auto': 'Automatic', 'overlay.case.walnut': 'Walnut', 'overlay.case.white': 'White', 'overlay.case.petrol': 'Petrol',
+      'acc.custom': 'Your own color',
       'acc.mint': 'Mint', 'acc.mono': 'Mono', 'acc.aurora': 'Aurora', 'acc.blue': 'Blue',
       'acc.violet': 'Violet', 'acc.red': 'Red', 'acc.amber': 'Amber',
-      'acc.own': 'In Sage the overlays bring their own colors. The accent applies to Dark, where it colors the overlay and the windows.',
+      'acc.own': 'In Petrol the overlays bring their own colors. The accent applies to Dark, where it colors the overlay and the windows.',
       'system.audio': 'Audio', 'system.mic': 'Microphone', 'system.mic.desc': 'Select the audio input device',
       'system.mic.default': 'Default (system)', 'system.mic.defaulttag': ' (default)',
       'system.mic.missing': ' (not connected)',
       'system.mictest': 'Microphone test', 'system.mictest.desc': 'Check that your microphone works',
       'system.mictest.start': 'Test', 'system.mictest.stop': 'Stop',
       'system.mictest.error': 'No access to the microphone. Check the Windows privacy settings for microphones.',
+      'nav.extensions': 'Extensions',
+      'pane.extensions': 'What NoType can do beyond dictating.',
+      'ext.title': 'Your extensions',
+      'ext.none': 'None installed yet',
+      'ext.none.desc': 'You don’t need one to dictate. The library below shows what else NoType can do.',
+      'ext.library': 'Library', 'ext.library.desc': 'Part of NoType and updated with it.',
+      'ext.setup': 'Set up', 'ext.open': 'Open',
+      'ext.file': 'Install your own',
+      'ext.file.desc': 'Takes a .notypeext or .zip file.',
+      'ext.guide': 'How to build one',
+      'rows.add': 'Add', 'rows.twice': '“{item}” is there twice. The upper one counts.',
+      'ext.file.btn': 'Choose file',
+      'ext.ask': 'Install {name} {version}?',
+      'ext.askUpdate': 'Replace {name} {old} with version {version}?',
+      'ext.trust': 'An extension may do everything on this PC that NoType may do. Only install it if you know who it comes from.',
+      'ext.cancel': 'Cancel', 'ext.install': 'Install',
+      'ext.remove': 'Remove', 'ext.keep': 'Keep',
+      'ext.removeAsk': 'Really remove it? What the extension has stored stays on this PC.',
+      'ext.next.install': 'Runs from the next start.', 'ext.next.on': 'Runs from the next start.',
+      'ext.next.off': 'Still running until NoType restarts.',
+      'ext.next.update': 'Version {version} runs from the next start.',
+      'ext.next.remove': 'Will be removed at the next start.',
+      'ext.restart': 'Restart needed', 'ext.restart.desc': 'Your changes apply once NoType has restarted.',
+      'ext.restart.btn': 'Restart now',
+      'ext.err.pack': 'The file is damaged or not an extension for NoType.',
+      'ext.err.manifest': 'The extension is damaged. Get the file again and install it once more.',
+      'ext.err.api': 'The extension doesn’t fit this version of NoType.',
+      'ext.err.library': 'This one is already in the library. Install it from there.',
+      'ext.err.write': 'That could not be saved. Check that the drive has space left and try again.',
+      'ext.err.start': 'Could not start. If restarting NoType doesn’t help, install the extension again.',
+      'a11y.close': 'Close', 'a11y.remove': 'Remove “{item}”',
+      'system.micready': 'Keep the microphone ready',
+      'system.micready.desc': 'Recordings start at once, no first word gets lost. NoType only records while you dictate. Bluetooth microphones are still opened anew every time.',
       'system.mictest.error.none': 'No microphone found. Plug one in or enable it in the Windows sound settings.',
       'system.mictest.error.busy': 'The microphone can’t be opened. Another app may be using it.',
       'system.mictest.fallback': 'The chosen microphone is not available, testing the default one.',
-      'a11y.close': 'Close', 'a11y.add': 'Add', 'a11y.remove': 'Remove “{item}”',
       'system.mute': 'Mute other audio while dictating',
       'system.mute.desc': 'Music and videos go quiet while you speak and come back right after.',
       'system.rescue': 'Keep a safety copy of the recording',
-      'system.rescue.desc': 'Your dictation also goes to disk while you speak and is gone once the text is in. If something fails, transcribe it again from the tray menu. NoType deletes leftovers after 7 days.',
+      'system.keep': 'Keep dictations',
+      'system.keep.desc': 'Your dictations stay in the main window for 30 days, on this PC only. Off: nothing is stored and existing dictations are deleted.',
+      'system.rescue.desc': 'Your dictation also goes to disk while you speak and is gone once the text is in. If something fails, transcribe it again in the main window or from the tray menu. NoType deletes leftovers after 7 days.',
       'system.insert': 'Text insertion', 'system.method': 'Insert method',
       'system.method.desc': '“Type” for terminals and apps that ignore Ctrl+V',
       'system.method.auto': 'Automatic (Ctrl+V, typing fallback)', 'system.method.type': 'Always type',
@@ -1681,6 +1727,10 @@
       'save': 'Save', 'save.done': 'Saved',
       'unsaved.title': 'Save changes?', 'unsaved.desc': 'You changed settings but haven’t saved them yet.',
       'unsaved.discard': 'Discard', 'unsaved.keep': 'Keep editing',
+      'keepOff.title': 'Delete saved dictations?',
+      'keepOff.one': '1 dictation is deleted from this PC for good. After that NoType keeps no dictations.',
+      'keepOff.many': '{n} dictations are deleted from this PC for good. After that NoType keeps no dictations.',
+      'keepOff.keep': 'Keep', 'keepOff.go': 'Delete and save',
       'cleanup.pending': 'New AI model picked. After saving, this shows whether it still needs to download.',
     },
   };
@@ -1706,22 +1756,26 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = t(el.dataset.i18nTitle);
+      el.setAttribute('aria-label', el.title);
+    });
     // Key names are translated too (Strg / Ctrl).
     if (recordingHotkey !== 'hotkey') showHotkey('hotkey', hotkeyOf('hotkey'));
     if (recordingHotkey !== 'cmdHotkey') showHotkey('cmdHotkey', hotkeyOf('cmdHotkey'));
     if (recordingHotkey !== 'agentHotkey') showHotkey('agentHotkey', hotkeyOf('agentHotkey'));
     $('agentTestDesc').classList.remove('ok', 'warn');   // its text was just reset
     $('closeBtn').setAttribute('aria-label', t('a11y.close'));
-    for (const id of ['dictAddBtn', 'vocabAddBtn']) $(id).setAttribute('aria-label', t('a11y.add'));
+    renderExtensions();
     renderUpdate();
   }
 
   // Screen readers: every control in a row is named by the row's label and
   // described by its text. Ids are added once; the texts follow the language.
-  (function labelControls() {
-    let n = 0;
-    const idOf = (el) => el.id || (el.id = 'a11y-' + (++n));
-    document.querySelectorAll('.field').forEach(field => {
+  let labelIds = 0;
+  function labelControls(root) {
+    const idOf = (el) => el.id || (el.id = 'a11y-' + (++labelIds));
+    root.querySelectorAll('.field').forEach(field => {
       const label = field.querySelector('.field-label');
       if (!label) return;
       const desc = field.querySelector('.field-desc');
@@ -1732,22 +1786,30 @@
         if (desc) c.setAttribute('aria-describedby', idOf(desc));
       });
     });
-  })();
+  }
+  labelControls(document);
+
+  function showPane(name) {
+    const btn = document.querySelector(`.nav-item[data-pane="${CSS.escape(name)}"]`);
+    if (btn) btn.click();
+  }
 
   // ── Sidebar navigation ──
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.nav-item').forEach(b => {
-        b.classList.toggle('active', b === btn);
-        if (b === btn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-      });
-      document.querySelectorAll('.pane').forEach(p =>
-        p.classList.toggle('active', p.id === 'pane-' + btn.dataset.pane));
-      document.querySelector('.panes').scrollTop = 0;   // a new section starts at its top
-      ignite(btn.querySelector('[data-i18n]'));
-      if (btn.dataset.pane === 'overlay') showPreview();
-      else pushPreview();   // pauses the demo loop
-    };
+  // One listener for all of them, those of extensions included.
+  document.querySelector('.sidebar').addEventListener('click', (e) => {
+    const btn = e.target.closest('.nav-item');
+    if (!btn) return;
+    document.querySelectorAll('.nav-item').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      if (b === btn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.pane').forEach(p =>
+      p.classList.toggle('active', p.id === 'pane-' + btn.dataset.pane));
+    document.querySelector('.panes').scrollTop = 0;   // a new section starts at its top
+    ignite(btn.querySelector('[data-i18n]'));
+    if (btn.dataset.pane === 'overlay') showPreview();
+    else pushPreview();   // pauses the demo loop
+    if (btn.dataset.pane === 'extensions') extDo('list');
   });
 
   // ── State ──
@@ -1756,12 +1818,12 @@
   // restart (which re-pushes the stored `config`) must NOT reset the form –
   // that silently threw away e.g. a freshly picked model right before Save.
   let dirty = false;
+  let dirtyOther = false;  // anything but the keep switch, see the keep dialog
   let configApplied = false;
-  // Typing into an "add" field or the history editor isn't a setting yet;
-  // adding the entry marks the form itself.
-  const NOT_A_SETTING = '#dictFrom, #dictTo, #vocabInput, .hist-edit';
+  // Controls that don't belong to the form, or call markDirty() themselves.
+  const NOT_A_SETTING = '[data-not-a-setting]';
   // Dark's ignition: a tube that just lit flickers once (CSS decides whether
-  // and how; Salbei ignores the class).
+  // and how; Petrol ignores the class).
   function ignite(el) {
     if (!el) return;
     el.classList.remove('ignite');
@@ -1777,6 +1839,7 @@
 
   const markDirty = (e) => {
     if (e && e.target && e.target.closest && e.target.closest(NOT_A_SETTING)) return;
+    if (!e || !e.target || e.target.id !== 'keepDictationsToggle') dirtyOther = true;
     if (!dirty) ignite($('saveBtn'));
     dirty = true; $('saveBtn').classList.add('dirty');
   };
@@ -1791,29 +1854,29 @@
   // (main.js, 'will-prevent-unload').
   const unsavedDlg = $('unsavedDlg');
   let discardOK = false;
-  $('closeBtn').onclick = () => window.notype.closeSettings();
+  const closeWindow = () => window.notype.closeSettings();
+  let leave = closeWindow;   // what the answer leads to
+  function askUnsaved(then) {
+    leave = then;
+    if (!unsavedDlg.open) unsavedDlg.showModal();
+  }
+  $('closeBtn').onclick = closeWindow;
   window.addEventListener('beforeunload', (e) => {
     if (!dirty || discardOK) return;
     e.preventDefault();
     e.returnValue = '';
-    setTimeout(() => { if (!unsavedDlg.open) unsavedDlg.showModal(); }, 0);
+    setTimeout(() => askUnsaved(closeWindow), 0);
   });
   $('unsavedKeep').onclick = () => unsavedDlg.close();
-  $('unsavedDiscard').onclick = () => { discardOK = true; unsavedDlg.close(); window.notype.closeSettings(); };
-  $('unsavedSave').onclick = () => { unsavedDlg.close(); $('saveBtn').click(); window.notype.closeSettings(); };
+  $('unsavedDiscard').onclick = () => { discardOK = true; unsavedDlg.close(); leave(); };
+  $('unsavedSave').onclick = () => { unsavedDlg.close(); requestSave(() => leave()); };
 
   // Keyboard: Esc closes, Ctrl+S saves (not while capturing a hotkey; inside
   // the question, Esc means "keep editing" and is the dialog's own).
   document.addEventListener('keydown', (e) => {
-    if (recordingHotkey || unsavedDlg.open) return;
+    if (recordingHotkey || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { e.preventDefault(); window.notype.closeSettings(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('saveBtn').click(); }
-  });
-
-  // A toast's "open" button lands on its section.
-  if (window.notype.onShowPane) window.notype.onShowPane((pane) => {
-    const btn = document.querySelector(`.nav-item[data-pane="${CSS.escape(pane)}"]`);
-    if (btn) btn.click();
   });
 
   // ── Model cards ──
@@ -1833,6 +1896,42 @@
     });
     window.NoTypeModels.renderHardwareBadge($('hwBadge'), modelsInfo, uiLang);
   }
+
+  // ── Model status ──
+  // loading → ready (model · device) or failed (why, and what to do). Kept
+  // as state, so a language switch or a later config push re-words it
+  // instead of resetting it to "Loading …".
+  let modelState = { state: 'loading', data: null };
+  function renderModelStatus() {
+    const badge = $('modelStatus'), hint = $('modelStatusHint'), retry = $('modelRetryBtn');
+    const { state, data } = modelState;
+    const nameOf = (id) => (window.NoTypeModels ? window.NoTypeModels.nameOf(id) : id);
+    hint.hidden = state !== 'failed';
+    retry.hidden = state !== 'failed';
+    if (state === 'ready') {
+      badge.className = 'status-badge ok';
+      badge.textContent = `${nameOf(data.model)} · ${data.device}`;
+    } else if (state === 'failed' && window.NoTypeModelStatus) {
+      const text = window.NoTypeModelStatus.failureText(data, uiLang);
+      badge.className = 'status-badge error';
+      badge.textContent = data.model ? `${nameOf(data.model)} · ${text.badge}` : text.badge;
+      hint.textContent = text.hint;
+      retry.textContent = text.retry;
+      retry.disabled = false;
+    } else {
+      badge.className = 'status-badge loading';
+      badge.textContent = t('speech.status.loading');
+    }
+  }
+
+  // "Try again": the badge goes to loading once the backend starts it
+  // (model-loading); until then the button just can't be pressed twice.
+  $('modelRetryBtn').onclick = () => {
+    if (!window.notype.retryModel) return;
+    $('modelRetryBtn').disabled = true;
+    setTimeout(() => { $('modelRetryBtn').disabled = false; }, 10000);   // no answer came
+    window.notype.retryModel();
+  };
 
   $('setupBtn').onclick = () => window.notype.openOnboarding();
 
@@ -2209,346 +2308,6 @@
     $('spokenToggle').closest('.card').classList.toggle('off', !$('spokenToggle').checked);
   $('spokenToggle').addEventListener('change', renderSpokenCard);
 
-  // ── Vocabulary (chip table) ──
-  const VOCAB_BUDGET = 850;  // Whisper's 224-token initial-prompt budget
-  let vocabTerms = [];
-
-  function vocabJoined() { return vocabTerms.join(', '); }
-
-  function renderVocab() {
-    const list = $('vocabList');
-    list.innerHTML = '';
-    vocabTerms.forEach((term, i) => {
-      const chip = document.createElement('span');
-      chip.className = 'vocab-chip';
-      const label = document.createElement('span');
-      label.textContent = term;
-      const del = document.createElement('button');
-      del.innerHTML = ICON_X;
-      del.setAttribute('aria-label', t('a11y.remove').replace('{item}', term));
-      del.onclick = () => { vocabTerms.splice(i, 1); renderVocab(); markDirty(); };
-      chip.appendChild(label);
-      chip.appendChild(del);
-      list.appendChild(chip);
-    });
-    const used = vocabJoined().length;
-    const budget = $('vocabBudget');
-    budget.textContent = `${used} / ${VOCAB_BUDGET}`;
-    budget.style.setProperty('--fill', Math.min(1, used / VOCAB_BUDGET));
-    budget.classList.toggle('full', used > VOCAB_BUDGET - 40);
-  }
-
-  function addVocabTerm() {
-    const term = $('vocabInput').value.trim().replace(/,+$/, '');
-    if (!term) return;
-    if (vocabTerms.some(v => v.toLowerCase() === term.toLowerCase())) {
-      $('vocabInput').value = '';
-      return;
-    }
-    const wouldBe = vocabTerms.concat(term).join(', ').length;
-    if (wouldBe > VOCAB_BUDGET) {
-      $('vocabBudget').classList.add('full');
-      return;
-    }
-    vocabTerms.push(term);
-    $('vocabInput').value = '';
-    renderVocab();
-    markDirty();
-  }
-
-  $('vocabAddBtn').onclick = addVocabTerm;
-  $('vocabInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addVocabTerm(); }
-  });
-
-  // ── Dictionary: learned corrections ("heard" → "meant") ──
-  // Applied by the backend (dictionary.py) to every dictation; the correct
-  // spellings also bias Whisper and the AI cleanup.
-  const DICT_MAX = 500;
-  let dictEntries = [];   // [{from, to}], oldest first
-  // Same tokens as the backend: "Kuber-Netis" and "kuber netis" are one
-  // mistake, "C#" and "C" are two (lib/phrase-key.js).
-  const phraseKey = window.NoTypePhraseKey;
-
-  function renderDict(flashNewest = false) {
-    const list = $('dictList');
-    list.innerHTML = '';
-    if (!dictEntries.length) {
-      const empty = document.createElement('div');
-      empty.className = 'dict-empty';
-      empty.textContent = t('dict.fix.empty');
-      list.appendChild(empty);
-    }
-    // Newest on top – that's the one the user just taught.
-    for (let i = dictEntries.length - 1; i >= 0; i--) {
-      const e = dictEntries[i];
-      const row = document.createElement('div');
-      row.className = 'dict-row' + (flashNewest && i === dictEntries.length - 1 ? ' flash' : '');
-      const from = document.createElement('span'); from.className = 'from'; from.textContent = e.from;
-      const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.innerHTML = ICON_ARROW;
-      const to = document.createElement('span'); to.className = 'to'; to.textContent = e.to;
-      const del = document.createElement('button'); del.className = 'x-btn'; del.innerHTML = ICON_X;
-      del.setAttribute('aria-label', t('a11y.remove').replace('{item}', `${e.from} → ${e.to}`));
-      del.onclick = () => { dictEntries.splice(i, 1); renderDict(); markDirty(); };
-      row.append(from, arrow, to, del);
-      list.appendChild(row);
-    }
-    const count = $('dictCount');
-    count.textContent = dictEntries.length >= DICT_MAX
-      ? `${t('dict.full')} · ${DICT_MAX} / ${DICT_MAX}` : `${dictEntries.length} / ${DICT_MAX}`;
-    count.classList.toggle('full', dictEntries.length >= DICT_MAX);
-    count.style.setProperty('--fill', Math.min(1, dictEntries.length / DICT_MAX));
-  }
-
-  function addDictEntry(from, to) {
-    from = from.trim(); to = to.trim();
-    const fk = phraseKey(from), tk = phraseKey(to);
-    if (!fk || !tk || from === to) return false;
-    // Teaching the same mistake again replaces the old spelling; the exact
-    // reverse of an existing pair would flip back and forth, so it goes too.
-    const kept = dictEntries.filter(e =>
-      phraseKey(e.from) !== fk && !(phraseKey(e.from) === tk && phraseKey(e.to) === fk));
-    if (kept.length >= DICT_MAX) { renderDict(); return false; }
-    dictEntries = kept.concat({ from, to });
-    renderDict(true);
-    markDirty();
-    return true;
-  }
-
-  function addDictFromInputs() {
-    if (addDictEntry($('dictFrom').value, $('dictTo').value)) {
-      $('dictFrom').value = ''; $('dictTo').value = '';
-      $('dictFrom').focus();
-    }
-  }
-  $('dictAddBtn').onclick = addDictFromInputs;
-  $('dictFrom').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); $('dictTo').focus(); }
-  });
-  $('dictTo').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); addDictFromInputs(); }
-  });
-
-  // ── Learn from recent dictations ──
-  // Each dictation is shown as clickable words. Click one (or drag across a
-  // few), type the correct spelling → a new correction. Corrections made
-  // here are also shown in place, so the list reflects what was taught.
-  const HIST_MAX_WORDS = 8;
-  const WORD_RE = /[\p{L}\p{N}_]+(?:['’\-][\p{L}\p{N}_]+)*/gu;
-  let histItems = [];   // [{time, text, marks: [[start, end]]}] – local view
-  let histSel = null;   // {time, anchor, a, b} – selected word range
-  let histDragging = false;
-
-  function histTime(ms) {
-    const d = new Date(ms);
-    const hm = d.toLocaleTimeString(uiLang, { hour: '2-digit', minute: '2-digit' });
-    return d.toDateString() === new Date().toDateString()
-      ? hm : `${d.toLocaleDateString(uiLang, { day: '2-digit', month: '2-digit' })} · ${hm}`;
-  }
-
-  function setHistory(list) {
-    const prev = new Map(histItems.map(it => [it.time, it]));
-    histItems = (Array.isArray(list) ? list : [])
-      .filter(h => h && typeof h.text === 'string' && h.text.trim())
-      .map(h => prev.get(h.time) || { time: h.time, text: h.text, marks: [] });
-    if (histSel && !histItems.some(it => it.time === histSel.time)) histSel = null;
-    $('clearHistoryBtn').disabled = !histItems.length;  // also the feedback after clearing
-    renderHist();
-  }
-
-  function renderHist() {
-    const box = $('histList');
-    // Keep a half-typed correction across re-renders (a new dictation can
-    // arrive while the editor is open).
-    const pending = box.querySelector('.hist-edit input');
-    const pendingValue = pending ? pending.value : null;
-    box.innerHTML = '';
-    if (!histItems.length) {
-      const empty = document.createElement('div');
-      empty.className = 'dict-empty';
-      empty.textContent = t('dict.learn.empty');
-      box.appendChild(empty);
-      return;
-    }
-    for (const it of histItems) {
-      const item = document.createElement('div');
-      item.className = 'hist-item';
-      item.dataset.time = it.time;
-      const time = document.createElement('div');
-      time.className = 'hist-time';
-      time.textContent = histTime(it.time);
-      const text = document.createElement('div');
-      text.className = 'hist-text';
-      let last = 0, k = 0;
-      const marked = (s, e) => it.marks.some(([a, b]) => s < b && e > a);
-      const sep = (str, after) => {
-        const span = document.createElement('span');
-        span.dataset.after = after;
-        span.textContent = str;
-        text.appendChild(span);
-      };
-      for (const m of it.text.matchAll(WORD_RE)) {
-        if (m.index > last) sep(it.text.slice(last, m.index), k - 1);
-        const end = m.index + m[0].length;
-        const tok = document.createElement('span');
-        tok.className = 'tok' + (marked(m.index, end) ? ' fixed' : '');
-        tok.dataset.k = k++;
-        tok.dataset.s = m.index;
-        tok.dataset.e = end;
-        tok.textContent = m[0];
-        tok.tabIndex = tok.dataset.k === '0' ? 0 : -1;
-        text.appendChild(tok);
-        last = end;
-      }
-      if (last < it.text.length) sep(it.text.slice(last), k - 1);
-      item.append(time, text);
-      box.appendChild(item);
-      if (histSel && histSel.time === it.time) {
-        paintHistSel(item);
-        if (!histDragging) openHistEditor(item, pendingValue);
-      }
-    }
-  }
-
-  function paintHistSel(item) {
-    const sel = histSel && String(histSel.time) === item.dataset.time ? histSel : null;
-    item.querySelectorAll('.hist-text > span').forEach(el => {
-      let on = false;
-      if (sel && el.dataset.k !== undefined) on = +el.dataset.k >= sel.a && +el.dataset.k <= sel.b;
-      else if (sel) on = +el.dataset.after >= sel.a && +el.dataset.after < sel.b;
-      el.classList.toggle('sel', on);
-      el.classList.toggle('sel-a', on && +el.dataset.k === sel.a);
-      el.classList.toggle('sel-b', on && +el.dataset.k === sel.b);
-    });
-  }
-
-  function selRange(item) {
-    const toks = item.querySelectorAll('.hist-text .tok');
-    return [+toks[histSel.a].dataset.s, +toks[histSel.b].dataset.e];
-  }
-
-  function closeHistEditor() {
-    histSel = null;
-    renderHist();
-  }
-
-  function openHistEditor(item, value = null) {
-    const it = histItems.find(h => String(h.time) === item.dataset.time);
-    if (!it || !histSel) return;
-    const [s, e] = selRange(item);
-    const heardText = it.text.slice(s, e);
-    const edit = document.createElement('div');
-    edit.className = 'hist-edit';
-    const heard = document.createElement('span');
-    heard.className = 'heard';
-    heard.textContent = heardText;
-    heard.title = heardText;
-    const arrow = document.createElement('span');
-    arrow.className = 'dict-arrow';
-    arrow.innerHTML = ICON_ARROW;
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.maxLength = 80;
-    input.placeholder = t('dict.learn.placeholder');
-    input.value = value ?? heardText;
-    const ok = document.createElement('button');
-    ok.className = 'btn-sm primary';
-    ok.textContent = t('dict.learn.apply');
-    const cancel = document.createElement('button');
-    cancel.className = 'x-btn';
-    cancel.innerHTML = ICON_X;
-    cancel.setAttribute('aria-label', t('a11y.close'));
-    input.setAttribute('aria-label', heardText + ' →');
-    const apply = () => {
-      const to = input.value.trim();
-      if (!to || to === heardText) { closeHistEditor(); return; }
-      if (!addDictEntry(heardText, to)) return;
-      // Show the correction in place and highlight it.
-      const delta = to.length - heardText.length;
-      it.text = it.text.slice(0, s) + to + it.text.slice(e);
-      it.marks = it.marks
-        .filter(([a, b]) => b <= s || a >= e)
-        .map(([a, b]) => (a >= e ? [a + delta, b + delta] : [a, b]))
-        .concat([[s, s + to.length]]);
-      closeHistEditor();
-    };
-    ok.onclick = apply;
-    cancel.onclick = closeHistEditor;
-    input.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter') { ev.preventDefault(); apply(); }
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeHistEditor(); }
-    });
-    edit.append(heard, arrow, input, ok, cancel);
-    item.appendChild(edit);
-    input.focus();
-    if (value === null) input.select();
-  }
-
-  $('histList').addEventListener('mousedown', (ev) => {
-    const tok = ev.target.closest('.tok');
-    if (!tok || ev.button !== 0) return;
-    ev.preventDefault();
-    const item = tok.closest('.hist-item');
-    const time = +item.dataset.time, k = +tok.dataset.k;
-    if (ev.shiftKey && histSel && histSel.time === time) {
-      histSel.a = Math.max(Math.min(histSel.anchor, k), histSel.anchor - HIST_MAX_WORDS + 1);
-      histSel.b = Math.min(Math.max(histSel.anchor, k), histSel.anchor + HIST_MAX_WORDS - 1);
-    } else {
-      histSel = { time, anchor: k, a: k, b: k };
-    }
-    histDragging = true;
-    // Selecting in another dictation closes the editor of the previous one.
-    document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
-    document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
-  });
-  $('histList').addEventListener('mouseover', (ev) => {
-    if (!histDragging || !histSel) return;
-    const tok = ev.target.closest('.tok');
-    if (!tok || +tok.closest('.hist-item').dataset.time !== histSel.time) return;
-    const k = +tok.dataset.k;
-    histSel.a = Math.max(Math.min(histSel.anchor, k), histSel.anchor - HIST_MAX_WORDS + 1);
-    histSel.b = Math.min(Math.max(histSel.anchor, k), histSel.anchor + HIST_MAX_WORDS - 1);
-    paintHistSel(tok.closest('.hist-item'));
-  });
-  // Keyboard: arrows walk the words, Shift+arrows widen the pick, Enter or
-  // Space opens the correction for the picked words.
-  $('histList').addEventListener('keydown', (ev) => {
-    const tok = ev.target.closest && ev.target.closest('.tok');
-    if (!tok) return;
-    const item = tok.closest('.hist-item');
-    const toks = [...item.querySelectorAll('.hist-text .tok')];
-    const time = +item.dataset.time, k = +tok.dataset.k;
-    const step = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
-    if (step) {
-      ev.preventDefault();
-      const next = toks[Math.max(0, Math.min(toks.length - 1, k + step))];
-      if (ev.shiftKey) {
-        if (!histSel || histSel.time !== time) histSel = { time, anchor: k, a: k, b: k };
-        const nk = +next.dataset.k;
-        histSel.a = Math.max(Math.min(histSel.anchor, nk), histSel.anchor - HIST_MAX_WORDS + 1);
-        histSel.b = Math.min(Math.max(histSel.anchor, nk), histSel.anchor + HIST_MAX_WORDS - 1);
-        document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
-        document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
-      }
-      tok.tabIndex = -1; next.tabIndex = 0; next.focus();
-    } else if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault();
-      if (!histSel || histSel.time !== time || k < histSel.a || k > histSel.b) {
-        histSel = { time, anchor: k, a: k, b: k };
-      }
-      document.querySelectorAll('#histList .hist-edit').forEach(el => el.remove());
-      document.querySelectorAll('#histList .hist-item').forEach(paintHistSel);
-      openHistEditor(item);
-    }
-  });
-
-  document.addEventListener('mouseup', () => {
-    if (!histDragging) return;
-    histDragging = false;
-    const item = histSel && document.querySelector(`#histList .hist-item[data-time="${histSel.time}"]`);
-    if (item) openHistEditor(item);
-  });
-
   // ── Ollama (KI-Bereinigung) ──
   let ollamaBusy = false;   // true while an in-app setup is running
 
@@ -2616,7 +2375,7 @@
   };
 
   // ── Overlay: style cards, accent swatches, live preview ──
-  const OVL_STYLES = ['amoled', 'matrix', 'island', 'halo', 'line', 'buddy', 'slime', 'dragon', 'mimic'];
+  const OVL_STYLES = ['amoled', 'matrix', 'island', 'halo', 'line', 'neon', 'radio', 'polly', 'buddy', 'slime', 'dragon', 'mimic'];
   // Retired style ids → successor (mirrors main.js LEGACY_OVERLAY_STYLES).
   const OVL_LEGACY = {
     amoled_top: 'amoled', amoled_bottom: 'amoled', amoled_center: 'amoled', amoled_card: 'amoled',
@@ -2638,10 +2397,11 @@
     mint: '#00d4aa', mono: '#f4f1ea', aurora: '#ff4fb4', blue: '#409cff',
     violet: '#bf5af2', red: '#ff5a4e', amber: '#ffb340',
   };
-  // Salbei's own palette (mirrors SAGE_PAL in overlay.html).
-  const OVL_SAGE = ['#56663a', '#6b7f45', '#86a062'];
-  // The overlays follow the design: Dark unless the window shows Salbei.
-  const ovlWorld = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'sage');
+  const Look = window.NoTypeLook;
+  // Petrol's own palette (mirrors PETROL_PAL in overlay.html).
+  const OVL_PETROL = ['#0e6e6b', '#1b8a85', '#3a9e98'];
+  // The overlays follow the design: Dark unless the window shows Petrol.
+  const ovlWorld = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'petrol');
   // Miniature previews (120×52) in the colors of the chosen world: surfaces,
   // ink and dots via --t-* (CSS), accent strokes via --g1..--g3 (JS).
   const svgGrad = (id, x1, x2) =>
@@ -2772,20 +2532,53 @@
       }, 1.55, 8, 10.5);
       return `<svg viewBox="0 0 120 52">${art}${thumbBubble(48)}</svg>`;
     })(),
+    neon: (() => {
+      const tube = 'M17.4 27.2v1.4q0 3 3 3H97', mic = 'M15.6 19.6a1.8 1.8 0 0 1 3.6 0v2.6a1.8 1.8 0 0 1-3.6 0zM13.6 22a3.8 4.2 0 0 0 7.6 0';
+      const glow = (w, o) => `<path d="${tube}${mic}" fill="none" stroke="url(#tgNe)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+      return `<svg viewBox="0 0 120 52"><defs><linearGradient id="tgNe" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="97" y2="0"><stop style="stop-color:var(--t-lit1)"/><stop offset="1" style="stop-color:var(--t-lit2)"/></linearGradient></defs>
+        <rect x="6" y="14" width="108" height="24" rx="6" style="fill:var(--t-plate)"/>
+        ${glow(6, 0.14)}${glow(3.6, 0.3)}${glow(1.5, 1)}
+        <path d="M27 23h52" stroke="rgba(255,255,255,.85)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M101 25.4l2.6 2.6 5-6" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    })(),
+    // The real case, close enough that the wood shows; it runs out of the picture.
+    radio: () => `<svg viewBox="0 0 120 52" style="overflow:visible">
+        <image href="assets/overlay/radio-${Look.radioCase(ovlCase, ovlWorld())}.webp" x="4" y="8" width="305.3" height="36"/>
+        <circle cx="28.7" cy="25.3" r="7.6" style="fill:color-mix(in srgb, var(--t-lit1) 80%, #06201c)"/>
+        <path d="M28.7 25.3l-2.4 7.2a7.6 7.6 0 0 0 4.8 0z" fill="#04120f"/><circle cx="28.7" cy="25.3" r="2.5" fill="#0a0806"/>
+        <path d="M55 22h44" stroke="#f4ead6" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M56 32.6v-2.2M64 32.6v-2.2M72 32.6v-2.2M80 32.6v-2.2M88 32.6v-2.2M104 32.6v-2.2M112 32.6v-2.2" stroke="rgba(244,234,214,.45)" stroke-width=".9"/>
+        <circle cx="96" cy="31" r="7" style="fill:var(--t-lit1)" opacity=".28"/><path d="M96 33v-5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    polly: `<svg viewBox="0 0 120 52"><foreignObject x="4" y="1.5" width="41.9" height="48"><canvas width="192" height="220" style="display:block;width:100%;height:100%"></canvas></foreignObject>${thumbBubble(49)}</svg>`,
   };
-  let ovlStyle = 'amoled', ovlAccent = 'mint';
+  let ovlStyle = 'amoled', ovlAccent = 'mint', ovlColor = Look.DEFAULT_COLOR, ovlCase = 'auto';
+  const ovlBar = () => (ovlAccent === 'custom' ? Look.palette(ovlColor).bar : OVL_ACCENTS[ovlAccent]);
+
+  // Polly's thumbnail is a frame of her own sheet, painted as in the overlay.
+  const pollySheets = ['polly', 'polly-tint'].map((n) => Object.assign(new Image(), { src: `assets/overlay/${n}.webp` }));
+  const POLLY_THUMB = 8;                              // crest up, beak half open
+  function paintPolly() {
+    const c = document.querySelector('#styleGrid canvas');
+    if (!c || !pollySheets.every((i) => i.complete && i.naturalWidth)) return;
+    const x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(Look.pollyFrame(...pollySheets, POLLY_THUMB, { accent: ovlAccent, world: ovlWorld(), bar: ovlBar() }), 0, 0);
+  }
+  for (const i of pollySheets) i.onload = paintPolly;
 
   function renderOverlayPicker() {
     const grid = $('styleGrid');
-    const sage = ovlWorld() === 'sage';
-    (sage ? OVL_SAGE : OVL_ACCENTS[ovlAccent]).forEach((c, i) => grid.style.setProperty('--g' + (i + 1), c));
-    document.documentElement.style.setProperty('--gas', OVL_GAS[ovlAccent]);
+    const petrol = ovlWorld() === 'petrol';
+    (petrol ? OVL_PETROL : ovlBar()).forEach((c, i) => grid.style.setProperty('--g' + (i + 1), c));
+    document.documentElement.style.setProperty('--gas', ovlAccent === 'custom' ? ovlBar()[0] : OVL_GAS[ovlAccent]);
+    $('radioCaseField').hidden = ovlStyle !== 'radio';
     grid.innerHTML = '';
     for (const id of OVL_STYLES) {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'style-card' + (id === ovlStyle ? ' active' : '');
-      card.innerHTML = `<div class="thumb">${OVL_THUMBS[id]}</div><div class="sc-name"></div><div class="sc-desc"></div>`;
+      const thumb = OVL_THUMBS[id];
+      card.innerHTML = `<div class="thumb">${typeof thumb === 'function' ? thumb() : thumb}</div><div class="sc-name"></div><div class="sc-desc"></div>`;
       card.querySelector('.sc-name').textContent = t('ovl.' + id);
       card.querySelector('.sc-desc').textContent = t('ovl.' + id + '.desc');
       card.onclick = () => {
@@ -2795,8 +2588,11 @@
       };
       grid.appendChild(card);
     }
-    const sw = $('accentSwatches');
-    sw.innerHTML = '';
+    paintPolly();
+    // The swatch with the color picker stays: rebuilding it would close the
+    // picker while the user drags through the colors.
+    const sw = $('accentSwatches'), own = $('ownSwatch');
+    sw.querySelectorAll('button').forEach((b) => b.remove());
     for (const [id, c] of Object.entries(OVL_ACCENTS)) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -2806,18 +2602,35 @@
       b.title = t('acc.' + id);
       b.setAttribute('aria-label', t('acc.' + id));
       b.setAttribute('aria-pressed', String(id === ovlAccent));
-      b.disabled = sage;
+      b.disabled = petrol;
       b.onclick = () => {
         if (id === ovlAccent) return;
         ovlAccent = id; markDirty(); renderOverlayPicker(); pushPreview();
         ignite(sw.querySelector('.swatch.active'));
       };
-      sw.appendChild(b);
+      sw.insertBefore(b, own);
     }
-    // Salbei brings its own colors; the accent still saves and applies in Dark.
-    sw.classList.toggle('muted', sage);
-    $('accentName').textContent = sage ? t('acc.own') : t('acc.' + ovlAccent);
+    own.classList.toggle('active', ovlAccent === 'custom');
+    own.style.setProperty('--own', ovlColor);
+    own.title = t('acc.custom');
+    $('ownColor').value = ovlColor;
+    $('ownColor').disabled = petrol;
+    $('ownColor').setAttribute('aria-label', t('acc.custom'));
+    // Petrol brings its own colors; the accent still saves and applies in Dark.
+    sw.classList.toggle('muted', petrol);
+    $('accentName').textContent = petrol ? t('acc.own')
+      : t('acc.' + ovlAccent) + (ovlAccent === 'custom' ? ': ' + ovlColor : '');
   }
+  function pickOwnColor() {
+    const was = ovlAccent;
+    ovlAccent = 'custom'; ovlColor = $('ownColor').value.toLowerCase();
+    markDirty(); renderOverlayPicker(); pushPreview();
+    if (was !== 'custom') ignite($('ownSwatch'));
+  }
+  $('ownColor').addEventListener('click', () => { if (ovlAccent !== 'custom') pickOwnColor(); });
+  $('ownColor').addEventListener('input', pickOwnColor);
+  $('radioCaseSelect').onchange = () => { ovlCase = $('radioCaseSelect').value; markDirty(); renderOverlayPicker(); pushPreview(); };
+  $('overlaySizeSelect').addEventListener('change', pushPreview);
 
   // The preview iframe runs overlay.html in demo mode (no preload there, so
   // it can't touch IPC). Loaded on first visit, paused while hidden.
@@ -2827,13 +2640,15 @@
     const f = $('ovlPreview');
     if (!previewLoaded || !f.contentWindow) return;
     f.contentWindow.postMessage({
-      type: 'notype-demo', style: ovlStyle, accent: ovlAccent, world: ovlWorld(), lang: uiLang,
+      type: 'notype-demo', style: ovlStyle, accent: ovlAccent, color: ovlColor, world: ovlWorld(), lang: uiLang,
+      size: $('overlaySizeSelect').value, radio: ovlCase,
       preview: $('livePreviewToggle').checked, paused: !overlayPaneActive(),
     }, '*');
   }
   function fitStage() {
     const w = $('ovlStage').clientWidth;
-    if (w) $('ovlStage').style.setProperty('--s', Math.min(1, w / 720).toFixed(4));
+    // 860: the widest style at size Large still fits
+    if (w) $('ovlStage').style.setProperty('--s', Math.min(1, w / 860).toFixed(4));
   }
   function showPreview() {
     fitStage();
@@ -2892,12 +2707,11 @@
     if (configApplied && dirty) return;
     currentConfig = cfg;
     applyI18n(cfg.app_language || 'de');
+    renderModelStatus();
     $('appLangSelect').value = I18N[cfg.app_language] ? cfg.app_language : 'de';
     showHotkey('hotkey', cfg.hotkey || 'ctrl+shift+space');
     $('modeSelect').value = cfg.mode || 'hold_to_speak';
     $('cmdToggle').checked = cfg.command_enabled !== false;
-    $('learnToggle').checked = cfg.learn_corrections !== false;
-    $('saveHistoryToggle').checked = cfg.save_history !== false;
     showHotkey('cmdHotkey', cfg.command_hotkey || 'ctrl+alt+space');
     renderCmdCard();
     $('ctxToggle').checked = cfg.ai_context !== false;
@@ -2922,19 +2736,16 @@
     {
       const st = OVL_LEGACY[cfg.overlay_style] || cfg.overlay_style;
       ovlStyle = OVL_STYLES.includes(st) ? st : 'amoled';
-      ovlAccent = OVL_ACCENTS[cfg.overlay_accent] ? cfg.overlay_accent : 'mint';
+      ovlAccent = OVL_ACCENTS[cfg.overlay_accent] || cfg.overlay_accent === 'custom' ? cfg.overlay_accent : 'mint';
+      ovlColor = Look.isColor(cfg.overlay_color) ? cfg.overlay_color.toLowerCase() : Look.DEFAULT_COLOR;
+      ovlCase = Look.RADIO_CASES.includes(cfg.overlay_radio_case) ? cfg.overlay_radio_case : 'auto';
+      $('radioCaseSelect').value = ovlCase;
+      $('overlaySizeSelect').value = cfg.overlay_size in Look.SIZES ? cfg.overlay_size : 'normal';
       $('overlayPositionSelect').value = cfg.overlay_position || OVL_LEGACY_POS[cfg.overlay_style] || 'bottom';
       $('soundsToggle').checked = cfg.overlay_sounds !== false;
       renderOverlayPicker();
     }
     $('gpuSafeModeToggle').checked = !!cfg.gpu_safe_mode;
-    vocabTerms = (cfg.initial_prompt || '')
-      .split(',').map(s => s.trim()).filter(Boolean);
-    renderVocab();
-    dictEntries = (Array.isArray(cfg.dictionary) ? cfg.dictionary : [])
-      .filter(e => e && e.from && e.to)
-      .map(e => ({ from: String(e.from), to: String(e.to) }));
-    renderDict();
     $('cleanupSelect').value = cfg.cleanup_mode || 'fast';
     {
       // Unknown/custom model names from settings.json stay selectable.
@@ -2952,21 +2763,35 @@
     $('autostartToggle').checked = cfg.autostart === true;
     $('updateCheckToggle').checked = cfg.update_check !== false;
     $('insertMethodSelect').value = cfg.insert_method || 'auto';
+    $('micReadyToggle').checked = cfg.mic_keep_ready !== false;
     $('muteToggle').checked = cfg.mute_while_dictating === true;
     $('rescueToggle').checked = cfg.rescue_audio !== false;
+    $('keepDictationsToggle').checked = cfg.keep_dictations !== false;
+    tell('load', cfg);
 
     // Performance
     $('beamSelect').value = cfg.beam_size || 'auto';
-    $('computeSelect').value = cfg.compute_type || 'float16';
+    // Nothing saved means auto, never float16: that only runs on NVIDIA GPUs.
+    // A type set by hand in settings.json (float32 …) stays selectable.
+    {
+      const sel = $('computeSelect');
+      const want = cfg.compute_type || 'auto';
+      if (![...sel.options].some(o => o.value === want)) {
+        const opt = document.createElement('option');
+        opt.value = want; opt.textContent = want;
+        sel.appendChild(opt);
+      }
+      sel.value = want;
+    }
     $('vadSlider').value = cfg.vad_sensitivity || 300;
-    $('vadValue').textContent = ($('vadSlider').value) + 'ms';
+    $('vadValue').textContent = ($('vadSlider').value) + ' ms';
 
     // Load mic devices
     window.notype.listDevices();
     // Refresh Ollama status
     window.notype.ollamaStatus();
     configApplied = true;
-    dirty = false;
+    dirty = false; dirtyOther = false;
     $('saveBtn').classList.remove('dirty');
     pushPreview();
   }
@@ -2974,20 +2799,52 @@
   // Live language switch (before saving)
   $('appLangSelect').onchange = () => {
     applyI18n($('appLangSelect').value);
-    renderModels(); renderOverlayPicker(); pushPreview();
-    renderDict(); renderHist(); renderLangs(); renderSpoken();
+    renderModels(); renderModelStatus(); renderOverlayPicker(); pushPreview();
+    renderLangs(); renderSpoken();
+    if (!ollamaBusy) { if (llmPending()) renderOllamaStatus({}); else window.notype.ollamaStatus(); }
+    tell('language');
   };
 
   // ── Save ──
-  $('saveBtn').onclick = () => {
+  // Switching off keeping dictations deletes what is stored, so it asks first
+  // and names how many. Without any stored there is nothing to ask.
+  let keepOffGo = null;
+  function requestSave(after) {
+    const finish = () => { saveSettings(); if (after) after(); };
+    const turningOff = currentConfig.keep_dictations !== false && !$('keepDictationsToggle').checked;
+    if (!turningOff) { finish(); return; }
+    window.notype.dictationsCount().then((n) => {
+      if (!n) { finish(); return; }
+      if ($('keepOffDlg').open) return;
+      keepOffGo = finish;
+      $('keepOffDesc').textContent = n === 1 ? t('keepOff.one') : t('keepOff.many').replace('{n}', n);
+      $('keepOffDlg').showModal();
+    });
+  }
+  $('keepOffGo').onclick = () => {
+    const go = keepOffGo;
+    keepOffGo = null;
+    $('keepOffDlg').close();
+    if (go) go();
+  };
+  $('keepOffCancel').onclick = () => $('keepOffDlg').close();
+  // Keep, Esc: nothing is saved and the switch goes back on.
+  $('keepOffDlg').addEventListener('close', () => {
+    if (keepOffGo) {
+      $('keepDictationsToggle').checked = true;
+      if (!dirtyOther) { dirty = false; $('saveBtn').classList.remove('dirty'); }
+    }
+    keepOffGo = null;
+  });
+  $('saveBtn').onclick = () => requestSave();
+
+  function saveSettings() {
     const micVal = $('micSelect').value;
     const newConfig = {
       app_language: $('appLangSelect').value,
       hotkey: hotkeyOf('hotkey'),
       mode: $('modeSelect').value,
       command_enabled: $('cmdToggle').checked,
-      learn_corrections: $('learnToggle').checked,
-      save_history: $('saveHistoryToggle').checked,
       command_hotkey: hotkeyOf('cmdHotkey'),
       ai_context: $('ctxToggle').checked,
       agent_enabled: $('agentToggle').checked,
@@ -3003,11 +2860,12 @@
       overlay_theme: $('designSelect').value,
       overlay_style: ovlStyle,
       overlay_accent: ovlAccent,
+      overlay_color: ovlColor,
+      overlay_size: $('overlaySizeSelect').value,
+      overlay_radio_case: ovlCase,
       overlay_position: $('overlayPositionSelect').value,
       overlay_sounds: $('soundsToggle').checked,
       gpu_safe_mode: $('gpuSafeModeToggle').checked,
-      initial_prompt: vocabJoined(),
-      dictionary: dictEntries,
       cleanup_mode: $('cleanupSelect').value,
       llm_model: $('llmModelSelect').value,
       live_preview_enabled: $('livePreviewToggle').checked,
@@ -3019,16 +2877,19 @@
       // plugged in or out. The backend looks the name up per dictation.
       mic_device_name: micVal === '' ? null : micVal,
       mic_device_index: null,
+      mic_keep_ready: $('micReadyToggle').checked,
       mute_while_dictating: $('muteToggle').checked,
       rescue_audio: $('rescueToggle').checked,
+      keep_dictations: $('keepDictationsToggle').checked,
       beam_size: $('beamSelect').value,
       compute_type: $('computeSelect').value,
       vad_sensitivity: parseInt($('vadSlider').value),
       first_run_complete: true,
     };
+    tell('save', newConfig);
     window.notype.saveConfig(newConfig);
     currentConfig = { ...currentConfig, ...newConfig };
-    dirty = false;
+    dirty = false; dirtyOther = false;
     $('saveBtn').classList.remove('dirty');
     // A newly picked AI model: now the status can say whether it's there.
     setTimeout(() => window.notype.ollamaStatus(), 150);
@@ -3041,15 +2902,15 @@
     btn.disabled = true;
     clearTimeout(saveDoneTimer);
     saveDoneTimer = setTimeout(() => { btn.textContent = t('save'); btn.classList.remove('saved'); btn.disabled = false; }, 1600);
-  };
+  }
   let saveDoneTimer = null;
 
   // VAD slider live value
   $('vadSlider').oninput = () => {
-    $('vadValue').textContent = $('vadSlider').value + 'ms';
+    $('vadValue').textContent = $('vadSlider').value + ' ms';
   };
 
-  // ── Design (Dark / Salbei / like Windows) ──
+  // ── Design (Dark / Petrol / like Windows) ──
   // The choice applies right away in this window and the preview; the other
   // windows follow once it's saved (main broadcasts 'set-theme').
   const sysDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -3105,36 +2966,306 @@
     window.notype.updateAction(updStatus && updStatus.state === 'available' ? 'install' : 'check');
   };
 
-  // ── Listen for config ──
+  // ── Extensions: the pane ──
+  // Installing, switching and removing apply at once and take effect at the
+  // next start. `extState` is what the main process says, the names in it come
+  // from the extension: textContent only.
+  let extState = { items: [], restart: false };
+  let extPack = null;      // the chosen file, waiting for a yes
+  let extRemoving = '';    // the one whose removal waits for a yes
+  let extFailed = '';      // why the last step didn't work
+  const fillText = (key, values) => t(key).replace(/\{(\w+)\}/g, (_, k) => values[k] || '');
+  // A name or description is a text or one per language. Chosen here, since
+  // the language can change before it is saved.
+  const extText = (v) => (v && typeof v === 'object' ? v[uiLang] || v.de || v.en : v) || '';
+
+  function extButton(id, key, run, kind = 'btn-sm') {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = id; b.className = kind; b.textContent = t(key); b.onclick = run;
+    return b;
+  }
+  function extRow(x) {
+    const row = document.createElement('div');
+    row.className = 'field ext-row' + (x.state === 'on' ? ' on' : '');
+    row.dataset.extension = x.id;
+    const icon = document.createElement('span');
+    icon.className = 'ext-ico';
+    icon.innerHTML = window.NoTypeExtensions.drawn(x.icon);
+    const words = document.createElement('div');
+    const line = (cls, text) => {
+      const d = document.createElement('div');
+      d.className = cls; d.textContent = text;
+      words.append(d);
+      return d;
+    };
+    const label = line('field-label', extText(x.name) || x.id);
+    if (x.version && !x.library) {   // one from the library has NoType's
+      const v = document.createElement('span');
+      v.className = 'ext-version'; v.textContent = x.version;
+      label.append(' ', v);
+    }
+    if (extText(x.description)) line('field-desc', extText(x.description));
+    if (extRemoving === x.id) line('field-desc warn', t('ext.removeAsk'));
+    else if (x.next) line('field-desc hint', fillText('ext.next.' + x.next, { version: x.nextVersion }));
+    else if (x.state === 'error') line('field-desc warn', t('ext.err.' + (x.error || 'start')));
+
+    const actions = document.createElement('div');
+    actions.className = 'ext-actions';
+    if (extRemoving === x.id) {
+      const answer = (yes) => { extRemoving = ''; if (yes) extDo('remove', x.id); else renderExtensions(); };
+      actions.append(
+        extButton('ext-keep-' + x.id, 'ext.keep', () => answer(false)),
+        extButton('ext-remove-' + x.id, 'ext.remove', () => answer(true), 'btn-danger'));
+    } else if (x.next === 'remove') {
+      actions.append(extButton('ext-keep-' + x.id, 'ext.keep', () => extDo('keep', x.id)));
+    } else if (!x.state) {
+      actions.append(extButton('ext-add-' + x.id, 'ext.install', () => extDo('add', x.id).then(() => $('extRestartBtn').focus())));
+    } else {
+      if (x.state === 'on' && $('pane-' + x.id)) {
+        actions.append(extButton('ext-setup-' + x.id, 'ext.setup', () => showPane(x.id)));
+      } else if (x.view) {
+        actions.append(extButton('ext-open-' + x.id, 'ext.open', () => extDo('open', x.id)));
+      }
+      if (x.installed) {
+        actions.append(extButton('ext-remove-' + x.id, 'ext.remove', () => {
+          extRemoving = x.id;
+          renderExtensions();
+          $('ext-keep-' + x.id).focus();
+        }));
+      }
+      if (!x.error) {
+        const toggle = document.createElement('label');
+        toggle.className = 'toggle';
+        const box = document.createElement('input');
+        box.type = 'checkbox'; box.id = 'ext-on-' + x.id; box.checked = x.wanted;
+        box.onchange = () => extDo(box.checked ? 'on' : 'off', x.id);
+        const slider = document.createElement('span');
+        slider.className = 'slider';
+        toggle.append(box, slider);
+        actions.append(toggle);
+      }
+    }
+    row.append(icon, words, actions);
+    return row;
+  }
+  function renderExtensions() {
+    const focused = document.activeElement && document.activeElement.id;
+    const rows = extState.items.map(extRow);
+    if (!rows.length) {
+      const none = document.createElement('div');
+      none.className = 'field';
+      none.innerHTML = '<div><div class="field-label"></div><div class="field-desc"></div></div>';
+      none.querySelector('.field-label').textContent = t('ext.none');
+      none.querySelector('.field-desc').textContent = t('ext.none.desc');
+      rows.push(none);
+    }
+    $('extList').replaceChildren(...rows);
+    const library = extState.library || [];
+    $('extLibrary').hidden = !library.length;
+    $('extLibraryList').replaceChildren(...library.map(extRow));
+    $('extRestart').hidden = !extState.restart;
+    $('extRestartBtn').classList.toggle('go', !extPack);   // one lit button at a time
+
+    $('extInstallLabel').textContent = extPack ? fillText(extPack.replaces ? 'ext.askUpdate' : 'ext.ask', { name: extText(extPack.name) || extPack.id, version: extPack.version, old: extPack.replaces }) : t('ext.file');
+    const desc = $('extInstallDesc');
+    desc.textContent = extPack ? t('ext.trust') : extFailed ? t('ext.err.' + extFailed) : t('ext.file.desc');
+    desc.classList.toggle('warn', !extPack && !!extFailed);
+    $('extPickBtn').hidden = !!extPack;
+    $('extCancelBtn').hidden = $('extInstallBtn').hidden = !extPack;
+    $('extGuideBtn').hidden = !!extPack;
+    labelControls($('pane-extensions'));
+    // The rows are new: whoever was on one of their controls stays in that row.
+    if (/^ext-(on|keep|remove|add)-/.test(focused || '') && document.activeElement === document.body) {
+      const id = focused.replace(/^ext-[a-z]+-/, '');
+      const next = $(focused) || document.querySelector(`[data-extension="${CSS.escape(id)}"] :is(button, input)`) || $('extPickBtn');
+      next.focus();
+    }
+  }
+  async function extDo(action, id) {
+    const answer = await window.notype.extensions(action, id).catch(() => ({ ...extState, failed: 'write' }));
+    if (!answer) return;   // the file dialog was cancelled
+    extFailed = answer.failed || '';
+    if (action === 'pick' || action === 'install') extPack = answer.pack || null;
+    if (answer.items) extState = answer;
+    renderExtensions();
+    if (answer.pack) $('extCancelBtn').focus();
+  }
+  $('extPickBtn').onclick = () => extDo('pick');
+  $('extGuideBtn').onclick = () => extDo('guide');
+  $('extCancelBtn').onclick = () => { extPack = null; renderExtensions(); $('extPickBtn').focus(); };
+  $('extInstallBtn').onclick = () => extDo('install').then(() => (extState.restart ? $('extRestartBtn') : $('extPickBtn')).focus());
+  $('extRestartBtn').onclick = () => {
+    const restart = () => window.notype.restartApp();
+    if (dirty) askUnsaved(restart); else restart();
+  };
+
+  // A list of entries to write, one row each, in `root`.
+  // columns: [{ key, title, example, lines, width, tool }]; title and example
+  // are keys of texts, lines: more than one line, tool(input): a node next to
+  // it. The first column names the entry. Returns { set(list), get() }.
+  let editors = 0;
+  function listEditor(root, columns) {
+    const n = ++editors;
+    const make = (tag, cls, ...kids) => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.append(...kids);
+      return node;
+    };
+    const name = (value) => (value.match(/[\p{L}\p{N}]+/gu) || []).join('').toLowerCase();
+    const head = make('div', 'rows-head', ...columns.map((c, i) => {
+      const cell = make('span', '');
+      cell.id = `rows-${n}-${i}`;
+      cell.dataset.i18n = c.title;
+      return cell;
+    }));
+    const list = make('div', 'rows', head);
+    list.style.setProperty('--rows-cols', columns.map((c) => c.width || 'minmax(0, 1fr)').join(' '));
+    const add = make('button', 'btn-sm');
+    add.type = 'button';
+    add.dataset.i18n = 'rows.add';
+    const twice = make('div', 'field-desc warn');
+    twice.setAttribute('role', 'status');
+    root.append(list, make('div', 'rows-foot', add, twice));
+
+    const rows = () => [...list.querySelectorAll('.rows-row')];
+    const inputs = (row) => [...row.querySelectorAll('.text-input')];
+    function check() {
+      const seen = new Map();
+      let first = '';
+      for (const row of rows()) {
+        const [input] = inputs(row);
+        const key = name(input.value);
+        const again = !!key && seen.has(key);
+        input.classList.toggle('twice', again);
+        if (again && !first) first = seen.get(key);
+        if (key && !again) seen.set(key, input.value.trim());
+      }
+      twice.textContent = first ? t('rows.twice').replace('{item}', first) : '';
+    }
+    function addRow(entry = {}) {
+      const row = make('div', 'rows-row', ...columns.map((c, i) => {
+        const input = document.createElement(c.lines ? 'textarea' : 'input');
+        input.className = 'text-input';
+        if (c.lines) input.rows = 1; else input.type = 'text';
+        input.spellcheck = !!c.lines;
+        input.autocomplete = 'off';
+        input.value = entry[c.key] || '';
+        input.dataset.key = c.key;
+        if (c.example) input.dataset.i18nPlaceholder = c.example;
+        input.placeholder = c.example ? t(c.example) : '';
+        input.setAttribute('aria-labelledby', `rows-${n}-${i}`);
+        input.addEventListener('input', check);
+        if (!c.lines) {
+          input.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const all = rows().flatMap(inputs);
+            (all[all.indexOf(input) + 1] || inputs(addRow())[0]).focus();
+          });
+        }
+        return make('div', 'cell', input, ...(c.tool ? [c.tool(input)] : []));
+      }));
+      const x = make('button', 'x-btn');
+      x.type = 'button';
+      x.innerHTML = ICON_X;
+      x.dataset.i18nTitle = 'ext.remove';
+      x.title = t('ext.remove');
+      x.setAttribute('aria-label', x.title);
+      x.onclick = () => {
+        const next = row.nextElementSibling || row.previousElementSibling;
+        row.remove();
+        if (!rows().length) addRow();
+        check();
+        markDirty();
+        (next && next.matches('.rows-row') ? inputs(next)[0] : add).focus();
+      };
+      row.append(x);
+      list.append(row);
+      return row;
+    }
+    add.onclick = () => inputs(addRow())[0].focus();
+    const get = () => rows().map((row) => Object.fromEntries(inputs(row).map((i) => [i.dataset.key, i.value.trim()])))
+      .filter((entry) => Object.values(entry).some(Boolean));
+    return {
+      get,
+      set(entries) {
+        rows().forEach((row) => row.remove());
+        (Array.isArray(entries) && entries.length ? entries : [{}]).forEach((entry) => addRow(entry));
+        check();
+      },
+    };
+  }
+
+  // ── What an extension's script may use here ──
+  // Same idea as NoTypeWindow in the main window, see docs/extensions.md.
+  const listeners = { load: [], save: [], language: [] };
+  // One extension that trips must not take the settings with it.
+  function tell(what, ...args) {
+    for (const run of listeners[what]) {
+      try { run(...args); } catch (e) { console.error(`Extension, ${what}:`, e); }
+    }
+  }
+  window.NoTypeSettings = {
+    $, t, markDirty, agentTestText, listEditor,
+    lang: () => uiLang,
+    addTexts(byLanguage) {
+      for (const lang of Object.keys(I18N)) I18N[lang] = { ...(byLanguage[lang] || byLanguage.en), ...I18N[lang] };
+    },
+    // A section of its own with its entry in the side. before: the one it comes
+    // in front of. Without an icon it shows the one of the extension `name`.
+    addPane({ name, title, icon, markup, before }) {
+      const nav = document.createElement('button');
+      nav.className = 'nav-item';
+      nav.dataset.pane = name;
+      nav.innerHTML = `<span class="nav-ico">${icon || window.NoTypeExtensions.iconOf(name)}</span><span data-i18n="${title}"></span>`;
+      const side = document.querySelector('.sidebar');
+      side.insertBefore(nav, (before && side.querySelector(`[data-pane="${before}"]`)) || null);
+      const pane = document.createElement('section');
+      pane.className = 'pane';
+      pane.id = 'pane-' + name;
+      pane.innerHTML = markup;
+      document.querySelector('.panes').append(pane);
+      labelControls(pane);
+      return pane;
+    },
+    // 'load' (cfg): show what is stored; 'save' (out): add your keys to it;
+    // 'language': the texts on screen changed.
+    on: (what, run) => listeners[what].push(run),
+  };
+
+  // ── Start ──
+  // The settings are only filled in once the extensions have their sections.
+  // What arrives before that waits its turn.
+  let ready = false;
+  const waiting = [];
+  const whenReady = (run) => (...args) => { if (ready) run(...args); else waiting.push(() => run(...args)); };
   if (window.notype) {
-    window.notype.onConfig(applyConfig);
-    if (window.notype.onUpdateStatus) {
-      window.notype.onUpdateStatus((st) => { updStatus = st; renderUpdate(); });
-      window.notype.updateAction('status');
-    }
-    if (window.notype.onHistory) {
-      window.notype.onHistory(setHistory);
-      window.notype.getHistory();
-    }
-    // Main answers with the empty list (and drops history.json's dictations).
-    if (window.notype.clearHistory) $('clearHistoryBtn').onclick = () => window.notype.clearHistory();
-    // Learned from a correction suggestion while this window is open – it's
-    // saved already; merge it without discarding unsaved edits here.
-    if (window.notype.onDictionary) {
-      window.notype.onDictionary((entries) => {
-        const have = new Set(dictEntries.map(e => phraseKey(e.from)));
-        const added = (entries || []).filter(e => !have.has(phraseKey(e.from)));
-        if (!added.length) return;
-        dictEntries = dictEntries.concat(added.map(e => ({ from: e.from, to: e.to })));
-        renderDict(true);
-      });
-    }
+    window.notype.onConfig(whenReady(applyConfig));
+    window.notype.onUpdateStatus((s) => { updStatus = s; renderUpdate(); });
+    window.notype.updateAction('status');
+    // A toast's "open" button lands on its section.
+    if (window.notype.onShowPane) window.notype.onShowPane(whenReady(showPane));
     window.notype.onModelReady((data) => {
-      $('modelStatus').textContent = `${window.NoTypeModels ? window.NoTypeModels.nameOf(data.model) : data.model} · ${data.device}`;
-      $('modelStatus').className = 'status-badge ok';
+      modelState = { state: 'ready', data };
+      renderModelStatus();
       activeModel = data.model;
       renderModels();
     });
+    if (window.notype.onModelFailed) {
+      window.notype.onModelFailed((data) => {
+        modelState = { state: 'failed', data };
+        renderModelStatus();
+        activeModel = null;   // no model card is running
+        renderModels();
+      });
+    }
+    if (window.notype.onModelLoading) {
+      window.notype.onModelLoading(() => {
+        modelState = { state: 'loading', data: null };
+        renderModelStatus();
+      });
+    }
     if (window.notype.onModels) {
       window.notype.onModels((info) => { modelsInfo = info; renderModels(); });
     }
@@ -3191,6 +3322,11 @@
     });
     window.notype.getConfig();
   }
+  window.NoTypeExtensions.load('settings').then(() => {
+    ready = true;
+    renderExtensions();
+    waiting.splice(0).forEach((run) => run());
+  });
 
   // ── Mic Test ──
   // The backend names devices the way PortAudio does, the browser has its

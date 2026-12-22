@@ -31,6 +31,22 @@ def _body(phrase: str) -> str | None:
     return r"[\s\-]*".join(re.escape(w) for w in words)
 
 
+def _exact_body(phrase: str) -> str | None:
+    """Like _body(), but the symbols of the phrase have to be there: "C++"
+    is not "C", and ".NET" keeps its dot."""
+    if not _WORD_RE.search(phrase):
+        return None
+    out = []
+    for part in re.findall(r"\w+|[^\w]+", phrase.strip()):
+        if _WORD_RE.match(part):
+            out.append(re.escape(part))
+        elif part.strip(" \t\r\n-") == "":
+            out.append(r"[\s\-]*")
+        else:
+            out.append(re.sub(r"\s+|\S+", lambda m: r"\s*" if m[0].isspace() else re.escape(m[0]), part))
+    return "".join(out)
+
+
 def _normalize(entries) -> tuple:
     pairs = []
     for e in (entries or [])[:MAX_ENTRIES]:
@@ -53,7 +69,7 @@ def _resolve(key) -> list:
     def final(meant: str) -> str:
         seen = set()
         while True:
-            b = (_body(meant) or "").lower()
+            b = (_exact_body(meant) or "").lower()
             if b in seen or b not in rule_of:
                 return meant
             seen.add(b)
@@ -77,8 +93,8 @@ def _compiled(entries):
 
     # Explicit rules first, then the protections for their final spellings.
     alts = {}
-    for phrase, meant in [(h, m) for h, m in resolved] + [(m, m) for _, m in resolved]:
-        body = _body(phrase)
+    for body, phrase, meant in ([(_body(h), h, m) for h, m in resolved]
+                                + [(_exact_body(m), m, m) for _, m in resolved]):
         if body and body.lower() not in alts:
             alts[body.lower()] = (body, meant, len(phrase))
     if not alts:

@@ -1,0 +1,15 @@
+{
+  "id": "snippets",
+  "api": 1,
+  "version": "1.0.0",
+  "name": { "de": "Textbausteine", "en": "Snippets" },
+  "description": {
+    "de": "Du sagst ein Stichwort, NoType schreibt den ganzen Text dahinter: Signatur, Adresse, Link oder eine fertige Antwort.",
+    "en": "You say a short phrase, NoType types the whole text behind it: a signature, an address, a link or a ready-made answer."
+  },
+  "icon": "ui/icon.svg",
+  "prefix": "snippets_",
+  "backend": "backend/snippets.py",
+  "ui": { "settings": { "scripts": ["ui/settings.js"] } },
+  "config": { "snippets_list": [] }
+}

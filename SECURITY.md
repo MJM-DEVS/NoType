@@ -81,4 +81,4 @@ faster-whisper downloads the chosen model from the Hugging Face Hub into the sha
 
 ### Local data
 
-Everything else lives in `%APPDATA%\NoType\` with the user's normal file permissions: `settings.json` (including `agent_token`) and its backups, `history.json` (the last 10 dictations in plain text), `notype.log`, `attachments\` and `ollama\`. The uninstaller removes this folder.
+Everything else lives in `%APPDATA%\NoType\` with the user's normal file permissions: `settings.json` (including `agent_token`) and its backups, `history.json` (the dictations of the last 30 days in plain text, unless `keep_dictations` is off), `notype.log`, `attachments\` and `ollama\`. The uninstaller removes this folder.

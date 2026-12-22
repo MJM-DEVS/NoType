@@ -13,7 +13,14 @@ import io
 if "--transcribe-worker" in sys.argv:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import transcribe_worker
-    transcribe_worker.main()
+    try:
+        transcribe_worker.main()
+    except Exception:
+        # Into the stderr pipe, which the backend writes to its log, instead
+        # of the windowed build's modal dialog for unhandled exceptions.
+        import traceback
+        traceback.print_exc()
+        os._exit(1)
     os._exit(0)
 
 # ── Recover stdio in PyInstaller `console=False` mode ───────────────
@@ -53,25 +60,7 @@ import ctypes
 # Ensure our directory is in the path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from audio_recorder import (AudioRecorder, refresh_devices, input_devices,
-                            find_input_device, input_device_name)
-from transcriber import BUILTIN_REPOS, JobCancelled, MODEL_CATALOG, normalize_languages
-from speech_engine import SpeechEngine
-import audio_spool
-from text_output import insert_text, copy_selection, copy_text
 from config import load_config, save_config, CONFIG_DIR
-from postprocess import (clean_transcript, warm_up, warm_up_async,
-                         reset_availability_cache, rule_clean, run_command,
-                         DEFAULT_LLM_MODEL)
-import dictionary
-import spoken_punctuation
-import ollama_manager
-from correction_watch import CorrectionWatcher
-from escape_hook import EscapeHook
-from context_capture import (ContextCapture, classify_foreground, foreground_window,
-                             insert_with_context)
-import agent_webhook
-from output_mute import OutputMuter
 
 # Log to file only (stdout is for IPC). Rotate so the log file never grows unbounded.
 # CONFIG_DIR is %APPDATA%/NoType — same directory the frontend uses, survives rebuilds.
@@ -104,9 +93,66 @@ logging.basicConfig(
 )
 logger = logging.getLogger("NoType.Backend")
 
+
+def _log_crash(what: str):
+    """`what` and the running exception's traceback into the log, home folder
+    as ~ (the install folder is below it, and with it the user name), and as
+    is to stderr. The program then ends with sys.exit(1), not by re-raising:
+    the windowed build (console=False) shows an unhandled exception in a
+    modal dialog, and the backend would only end once someone clicked it
+    away, with a new dialog after every restart. Electron says it instead."""
+    import traceback
+    from transcribe_worker import scrub_home
+    text = traceback.format_exc()
+    logger.critical(f"{what}:\n{scrub_home(text).rstrip()}")
+    try:
+        sys.stderr.write(text)
+    except Exception:
+        pass
+
+
+# The log is set up first: a backend that can't start (a DLL that is missing
+# or blocked, a broken install) used to leave nothing in notype.log, only
+# Electron's console saw the traceback.
+try:
+    from audio_recorder import AudioRecorder, SAMPLE_RATE, input_devices, input_device_name
+    from mic_ready import ReadyMic
+    from transcriber import BUILTIN_REPOS, JobCancelled, MODEL_CATALOG, normalize_languages
+    from speech_engine import SpeechEngine, describe_load_failure
+    from extensions import Extensions, Host, folders_from
+    import audio_spool
+    from text_output import insert_text, copy_selection, copy_text
+    from postprocess import (clean_transcript, warm_up, warm_up_async,
+                             reset_availability_cache, rule_clean, run_command,
+                             DEFAULT_LLM_MODEL)
+    import dictionary
+    import spoken_punctuation
+    import ollama_manager
+    from correction_watch import CorrectionWatcher
+    from escape_hook import EscapeHook
+    from context_capture import (ContextCapture, classify_foreground, foreground_window,
+                                 insert_with_context)
+    import agent_webhook
+    from output_mute import OutputMuter
+except Exception:
+    _log_crash("Backend failed to start")
+    if __name__ == "__main__":
+        sys.exit(1)
+    raise
+
 # A dictation can take a while. If the user was in another window by the time
 # the text is ready, a paste would land there: it goes to the clipboard instead.
 FOCUS_GUARD_SECONDS = 4.0
+
+# A recording nobody stops (toggle mode, the second press forgotten) used to
+# run for hours, with the speakers muted. It ends by itself after this long
+# without a voice, or in total. The text then goes to the clipboard: nobody
+# knows which window is in front by then.
+QUIET_LIMIT_S = 5 * 60
+TAKE_LIMIT_S = 60 * 60
+# No audio block for this long: the microphone is gone, not quiet.
+MIC_LOST_S = 1.5
+MIC_LOST_TRIES = 5
 
 
 def _foreground_hwnd() -> int:
@@ -126,12 +172,14 @@ class Backend:
         self.config = load_config()
         self.recorder = None
         self.engine = SpeechEngine(
+            on_loading=self._on_engine_loading,
             on_ready=self._on_engine_ready,
             on_status=lambda text: self.send("status", {"message": text}),
-            on_fallback=lambda: self.send("engine_fallback"),
-            on_failed=lambda text: self.send("error", {"message": f"Model load failed: {text}"}),
+            on_fallback=lambda info: self.send("engine_fallback", info),
+            on_failed=self._on_engine_failed,
             is_recording=lambda: bool(self.recorder and self.recorder.is_recording),
         )
+        self._model_failed = False  # the last load ended without a model
         # Rescue copy of the running dictation, and the ids of all recordings
         # still being worked on (the rest of the folder are leftovers).
         self._spool = None
@@ -160,6 +208,10 @@ class Backend:
         self._send_lock = threading.Lock()
         self._mic_missing = None  # name of a chosen mic we last couldn't find
         self._migrate_mic_setting()
+        self.mic = ReadyMic(wanted=lambda: self.config.get("mic_device_name"),
+                            enabled=lambda: self.config.get("mic_keep_ready", True))
+        # What goes beyond dictating (extensions.py), by the folders Electron names.
+        self.extensions = Extensions(folders_from(sys.argv), self._extension_host, self.config)
 
     def _migrate_mic_setting(self):
         """Up to 2.9 the mic was saved as a PortAudio index, and an index
@@ -198,20 +250,68 @@ class Backend:
     def load_model(self):
         """Load the configured Whisper model (blocks until that is settled)."""
         model_size = self.config.get("model_size", "small")
-        self.send("status", {"message": f"Loading model '{model_size}'..."})
-        logger.info(f"Loading model: {model_size}")
-        self.engine.load(model_size, self.config.get("compute_type", "auto"))
+        compute_type = self.config.get("compute_type") or "auto"
+        logger.info(f"Loading model: {model_size} (compute_type {compute_type})")
+        self.engine.load(model_size, compute_type)
+
+    def _on_engine_loading(self, info: dict):
+        """A load starts. The engine says so under its lock, so model_loading
+        never overtakes the end of a load that was still running."""
+        self._model_failed = False
+        self.send("model_loading", {"model": info["model"]})
+        self.send("status", {"message": f"Loading model '{info['model']}'..."})
+
+    def handle_retry_model(self):
+        """"Try again" after no model could be loaded. While one runs or
+        loads, nothing happens: that ends in model_ready / model_failed."""
+        def retry():
+            if not self.engine.retry():
+                logger.info("Retry ignored: a model is loaded or loading")
+
+        threading.Thread(target=retry, daemon=True).start()
 
     def _on_engine_ready(self, info: dict):
         """A model is loaded and passed its selftest (at the start, after a
         switch, or after the engine replaced a failed process)."""
-        # A GPU accepted the compute type at load time and rejected it at
-        # inference time: keep the one that works for the next app start.
+        self._model_failed = False
         if info["compute_fallback"]:
-            self.config["compute_type"] = info["compute_type"]
-            save_config(self.config)
-            logger.info(f"Persisted compute_type fallback: {info['compute_type']}")
+            self._keep_compute_type(info["compute_type"])
         self.send("model_ready", {"device": info["device"], "model": info["model"]})
+        gpu = self._gpu_info()
+        if gpu and str(info["device"]).upper().startswith("CPU"):
+            # Driver too old, CUDA libraries missing …: the lines above say why.
+            logger.warning(f"An NVIDIA GPU is present ({gpu['name']}, {gpu['vram_mb']} MB), "
+                           f"but the model runs on the processor")
+
+    def _keep_compute_type(self, compute_type: str):
+        """A GPU accepted the compute type at load time and rejected it at
+        inference time: keep the one that works for the next app start. Never
+        raises: a settings.json that stays locked (virus scanner, OneDrive)
+        must not cost the loaded model or the finished dictation."""
+        self.config["compute_type"] = compute_type
+        try:
+            save_config(self.config)
+            logger.info(f"Persisted compute_type fallback: {compute_type}")
+        except Exception as e:
+            logger.warning(f"Saving the compute_type fallback failed: {e}")
+
+    def _on_engine_failed(self, info: dict):
+        """No model could be loaded. model_failed says why and what to do
+        (the UI stays on that until a model loads); the `error` after it is
+        the old way of saying it."""
+        self._model_failed = True
+        gpu = self._gpu_info()
+        failure = describe_load_failure(info["message"], info.get("device"), bool(gpu))
+        logger.error(f"No model loaded ({failure['code']}; model {info.get('model')}, "
+                     f"device {info.get('device') or 'unknown'}, "
+                     f"compute_type {info.get('compute_type') or 'unknown'}, "
+                     f"NVIDIA GPU {gpu['name'] if gpu else 'none found'}): {info['message']}")
+        self.send("model_failed", {
+            "message": info["message"], "model": info.get("model"),
+            "device": info.get("device"), "compute_type": info.get("compute_type"),
+            "gpu": gpu["name"] if gpu else None, **failure,
+        })
+        self.send("error", {"message": f"Model load failed: {info['message']}"})
 
     def _amplitude_sender(self):
         """Send amplitude data to Electron while recording."""
@@ -229,7 +329,7 @@ class Backend:
         logger.info("Recording START" + (" (agent)" if agent else ""))
         self.corrections.cancel()
         if self.recorder and self.recorder.is_recording:
-            self.recorder.stop()  # stray take – the rescan needs every stream closed
+            self._stop_recorder()  # stray take – it still has the microphone
         self._drop_spool()
         self._cancel_requested = False
         # On disk from the first word on. A spoken command isn't worth keeping:
@@ -245,6 +345,7 @@ class Backend:
             raise
         self._record_start_time = time.time()
         self.send("recording_started")
+        self.extensions.call("dictation", True)
         # After recording_started, so an Esc can never reach Electron first.
         self.esc_hook.arm()
         if self.config.get("mute_while_dictating", False):
@@ -275,6 +376,7 @@ class Backend:
         if self.config.get("live_preview_enabled", True):
             threading.Thread(target=self._preview_loop,
                              args=(self.recorder,), daemon=True).start()
+        threading.Thread(target=self._watch_take, args=(self.recorder,), daemon=True).start()
 
     def _drop_spool(self):
         """The running recording isn't needed anymore (or never started)."""
@@ -284,31 +386,73 @@ class Backend:
             self._spools_in_work.discard(spool.id)
 
     def _open_recorder(self, spool=None):
-        """A started recorder on the chosen mic, else on the system default.
-
-        Rescans first (~35 ms): PortAudio only enumerates devices when it
-        starts, so without it a headset plugged in later, or a new Windows
-        default mic, would stay invisible until NoType restarts."""
-        refresh_devices()
-        name = self.config.get("mic_device_name")
-        if name:
-            index = find_input_device(name)
-            if index is not None:
-                rec = AudioRecorder(on_amplitude=self._on_amplitude, device_index=index,
-                                    spool=spool)
-                try:
-                    rec.start()
-                    self._mic_missing = None
-                    return rec
-                except Exception as e:
-                    logger.warning(f"Opening the chosen mic failed: {e}")
-            logger.warning("Chosen mic not available, recording from the system default")
-            if self._mic_missing != name:  # tell once, not on every dictation
-                self._mic_missing = name
-                self.send("mic_fallback", {"name": name})
-        rec = AudioRecorder(on_amplitude=self._on_amplitude, spool=spool)
-        rec.start()
+        """A started recorder on the chosen mic, else on the system default."""
+        for retry in (True, False):
+            stream = self.mic.take()
+            rec = AudioRecorder(on_amplitude=self._on_amplitude, spool=spool)
+            try:
+                rec.start(stream)
+                break
+            except Exception as e:
+                self.mic.release(usable=False)
+                if not retry:
+                    raise
+                # One that was kept ready can have died meanwhile.
+                logger.warning(f"Starting the microphone failed, opening it again: {e}")
+        self._tell_mic_fallback()
         return rec
+
+    def _tell_mic_fallback(self):
+        name = self.config.get("mic_device_name")
+        if not self.mic.fallback:
+            self._mic_missing = None
+        elif self._mic_missing != name:  # tell once, not on every dictation
+            self._mic_missing = name
+            self.send("mic_fallback", {"name": name})
+
+    def _stop_recorder(self):
+        """The recorded audio; the microphone goes back for the next take."""
+        with self.mic.lock:   # never in the middle of _replace_mic
+            audio, usable = self.recorder.stop()
+            self.mic.release(usable)
+        self._prepare_mic()
+        return audio
+
+    def _prepare_mic(self):
+        """Get the microphone ready for the next dictation (it takes up to a
+        second, and nothing else waits for it)."""
+        threading.Thread(target=self.mic.prepare, daemon=True).start()
+
+    def _replace_mic(self, recorder):
+        """The microphone stopped delivering in the middle of a recording
+        (unplugged, or lost in standby): go on with what is there now."""
+        with self.mic.lock:
+            if not recorder.is_recording:
+                return
+            logger.warning("The microphone went silent, opening it again")
+            try:
+                recorder.switch(self.mic.reopen())
+            except Exception as e:
+                logger.warning(f"No microphone to go on with: {e}")
+                return
+        self._tell_mic_fallback()
+
+    def _watch_take(self, recorder):
+        """Looks after a running recording: a microphone that went away, and
+        a user who did."""
+        started, tries = time.monotonic(), 0
+        while self._running and recorder.is_recording and recorder is self.recorder:
+            time.sleep(0.25)
+            reason = ("quiet" if recorder.quiet_for > QUIET_LIMIT_S
+                      else "long" if time.monotonic() - started > TAKE_LIMIT_S else None)
+            if reason:
+                logger.info(f"Recording left alone ({reason}), stopping it")
+                # Electron stops it like the hotkey would, with this reason.
+                self.send("auto_stop", {"reason": reason})
+                return
+            if recorder.silent_mic_for > MIC_LOST_S and tries < MIC_LOST_TRIES:
+                tries += 1
+                self._replace_mic(recorder)
 
     def _on_escape(self):
         """Esc during a dictation (runs on the hook thread, keep it short).
@@ -324,9 +468,11 @@ class Backend:
         self.muter.restore()
         self._end_context()
         if self.recorder and self.recorder.is_recording:
-            self.recorder.stop()
+            self._stop_recorder()
             logger.info("Recording CANCELLED")
         self._drop_spool()
+        self.extensions.call("dictation", False)
+        self.extensions.call("dictation_done")
 
     def _end_context(self):
         """Stop collecting copies; returns the session (None if there was none)."""
@@ -348,28 +494,38 @@ class Backend:
         most recent audio (beam 1, cheap) and stream the tail to the overlay.
 
         Throwaway text – the final full-quality pass after stop is what gets
-        inserted. The engine runs one job at a time, so a preview pass in
-        flight can delay the final pass by at most one window (~0.3 s). While
-        the engine is being replaced there is simply no caption for a moment."""
+        inserted. The engine runs one job at a time, so a pass in flight is
+        called off when the recording stops. While nobody speaks there is
+        nothing new to show, and the GPU rests. While the engine is being
+        replaced there is simply no caption for a moment."""
         # Same language policy as the final pass – otherwise the caption and
         # the inserted text visibly disagree for mixed speech.
         languages, allow_other = self._languages()
-        opts = dict(languages=languages, allow_other=allow_other, beam_size="1")
+        opts = dict(languages=languages, allow_other=allow_other, beam_size="1", quiet=True)
+        heard = 0.0
+
+        def over():
+            return not recorder.is_recording or recorder is not self.recorder
+
         while self._running and recorder.is_recording:
             time.sleep(1.0)
             # Recorder may have been stopped/replaced while we slept.
-            if not recorder.is_recording or recorder is not self.recorder:
+            if over():
                 break
+            if recorder.voice_seconds <= heard:
+                continue
             # 5 s window: cheaper per pass than 8 s (the caption only shows the
             # tail anyway) and a shorter worst-case wait for the final pass.
             audio = recorder.get_recent_audio(5.0)
             if len(audio) < 16000:  # need at least 1s to say anything useful
                 continue
-            result = self.engine.preview(audio, opts)
+            spoken = recorder.voice_seconds
+            result = self.engine.preview(audio, opts, should_abort=over)
+            if over():
+                break
             if result is None:
                 continue
-            if not recorder.is_recording or recorder is not self.recorder:
-                break
+            heard = spoken
             text = self._spoken_punctuation(result)
             text = dictionary.apply(text, self.config.get("dictionary"))
             tail = " ".join(text.split())[-120:]
@@ -454,8 +610,8 @@ class Backend:
             return bool(user32.GetAsyncKeyState(v) & 0x8000)
 
         def loop():
-            deadline = time.monotonic() + 600  # never outlive a sane dictation
-            while self._running and time.monotonic() < deadline:
+            # Ends with the recording at the latest (see _watch_take).
+            while self._running:
                 # Recording ended some other way (toggle, error, new session)?
                 if rec is None or rec is not self.recorder or not rec.is_recording:
                     return
@@ -467,11 +623,13 @@ class Backend:
         threading.Thread(target=loop, daemon=True).start()
 
     def handle_stop_recording(self, command: bool = False, agent: bool = False,
-                              version: str = ""):
+                              version: str = "", auto: str = ""):
         """Stop recording and transcribe. `command`: the recording is a spoken
         instruction for the selected text (command mode) instead of dictation.
         `agent`: the text goes to the agent URL instead of being typed
-        (`version` is the app version for the User-Agent).
+        (`version` is the app version for the User-Agent). `auto`: not the user
+        stopped it but NoType ("quiet", "long", "suspend"), so the text is
+        neither typed nor sent, only kept.
 
         The transcription runs on its own thread: it can take minutes on a
         processor, and this loop has to stay free for Esc and the watchdog."""
@@ -480,14 +638,19 @@ class Backend:
             self.send("error", {"message": "Not recording"})
             return
 
-        logger.info("Recording STOP" + (" (command)" if command else " (agent)" if agent else ""))
-        audio = self.recorder.stop()
+        logger.info("Recording STOP" + (" (command)" if command else " (agent)" if agent else "")
+                    + (f" (by itself: {auto})" if auto else ""))
+        voice_end = int((self.recorder.voice_seconds + 5) * SAMPLE_RATE)
+        audio = self._stop_recorder()
+        if auto and voice_end < len(audio) and voice_end > 5 * SAMPLE_RATE:
+            audio = audio[:voice_end]   # not minutes of an empty room
+        self.extensions.call("dictation", False)
         spool, self._spool = self._spool, None
         self.muter.restore()
         context = self._end_context()
         take = {
             "audio": audio, "context": context, "command": command, "agent": agent,
-            "version": version,
+            "version": version, "auto": auto,
             "seconds": time.time() - getattr(self, "_record_start_time", 0),
             "window": _foreground_hwnd(), "stopped_at": time.monotonic(),
         }
@@ -497,6 +660,8 @@ class Backend:
         """Whatever happens in here, the audio is safe: its rescue copy only
         goes away once the dictation came out as text or was cancelled."""
         done = {"command": True} if take["command"] else {"agent": True} if take["agent"] else {}
+        if take["auto"]:
+            done["auto"] = take["auto"]
         keep = False
         try:
             if spool:
@@ -510,6 +675,7 @@ class Backend:
             self.send("transcription_failed", {"saved": spool.id if keep else None, **done})
         finally:
             self.esc_hook.disarm()
+            self.extensions.call("dictation_done")
             if spool:
                 if not keep:
                     spool.discard()
@@ -526,6 +692,11 @@ class Backend:
 
         if len(audio) == 0:
             logger.warning("No audio captured")
+            self.send("transcription_done", {"text": "", "empty": True, **done})
+            return
+
+        # An instruction for a selection from long ago is worth nothing.
+        if command and take["auto"]:
             self.send("transcription_done", {"text": "", "empty": True, **done})
             return
 
@@ -558,15 +729,14 @@ class Backend:
             "beam": result["beam"],
             "compute_type": result["compute_type"],
             "duration": result["duration"],
+            "language": result.get("language"),
         }
 
         # The transcriber downgraded an unsupported compute type mid-call
         # (cuBLAS refusal) – persist the working one so the next app start
         # doesn't repeat the failed load+retry cycle.
         if result.get("compute_fallback"):
-            self.config["compute_type"] = result["compute_type"]
-            save_config(self.config)
-            logger.info(f"Persisted compute_type fallback: {result['compute_type']}")
+            self._keep_compute_type(result["compute_type"])
 
         if self._cancelled({**done, **stats}):
             return
@@ -584,6 +754,13 @@ class Backend:
             return
         self.esc_hook.disarm()  # from here on Esc belongs to the app again
 
+        if take["auto"] and text:
+            with self.context.own_writes():
+                copied = copy_text(text)
+            logger.info(f"Transcribed: {len(text)} chars, kept (clipboard: {copied})")
+            self.send("transcription_done", {"text": text, "clipboard": True, "auto": take["auto"], **stats})
+            return
+
         if agent:
             if text:
                 self._send_to_agent(text, result.get("language") or opts["languages"][0][0],
@@ -595,6 +772,11 @@ class Backend:
 
         if text:
             logger.info(f"Transcribed: {len(text)} chars")
+            spoken = text
+            text, taken = self.extensions.edit(text, {"language": result.get("language")})
+            if taken:
+                self.send("transcription_done", {"text": spoken, "taken": _safe_str(taken.message), **stats})
+                return
             if (time.monotonic() - take["stopped_at"] > FOCUS_GUARD_SECONDS
                     and _foreground_hwnd() != take["window"]):
                 with self.context.own_writes():
@@ -614,13 +796,14 @@ class Backend:
                 if inserted:
                     self.context.consume(items)
                 stats["attachments"] = len(items)
-            if inserted and self.config.get("learn_corrections", True):
+            # What an extension put there is no dictation to learn from.
+            if inserted and text == spoken and self.config.get("learn_corrections", True):
                 self.corrections.watch(
                     text, known={(e.get("from"), e.get("to")) for e in entries})
             self.send("transcription_done", {"text": text, **stats})
         else:
             logger.info("No speech detected")
-            self.send("transcription_done", {"text": "", "empty": True, **stats})
+            self.send("transcription_done", {"text": "", "empty": True, **done, **stats})
 
     def _transcribe_opts(self, entries) -> dict:
         """Everything the final pass needs from the settings."""
@@ -632,6 +815,26 @@ class Backend:
             # Learned spellings join the vocabulary as a hint for Whisper.
             initial_prompt=dictionary.whisper_prompt(self.config.get("initial_prompt", ""), entries),
         )
+
+    def _extension_host(self, folder: str) -> Host:
+        return Host(folder, send=self.send, config=self.config, engine=self.engine,
+                    piece_opts=self._piece_opts, spell=self._spell, data_dir=CONFIG_DIR)
+
+    def _piece_opts(self) -> dict:
+        """A piece of a longer recording: what the user speaks and spells, at
+        the speed that keeps up with someone talking on any machine."""
+        languages, allow_other = self._languages()
+        return dict(
+            languages=languages, allow_other=allow_other, beam_size="1",
+            vad_sensitivity=self.config.get("vad_sensitivity", 300),
+            initial_prompt=dictionary.whisper_prompt(self.config.get("initial_prompt", ""),
+                                                     self.config.get("dictionary") or []),
+        )
+
+    def _spell(self, text: str) -> str:
+        """Learned spellings yes. Spoken punctuation and cleanup no: that's for
+        dictating, a transcript has to say what was said."""
+        return dictionary.apply(text, self.config.get("dictionary") or [])
 
     def _polish(self, result: dict, entries, stats: dict) -> str:
         """Transcript → the text the user gets."""
@@ -837,9 +1040,11 @@ class Backend:
     def handle_save_config(self, new_config):
         """Save config and reload if needed."""
         old_model = self.config.get("model_size")
+        old_compute = self.config.get("compute_type") or "auto"
         old_cleanup = self.config.get("cleanup_mode", "fast")
         old_llm = self._llm_model()
         old_rescue = self.config.get("rescue_audio", True)
+        old_mic = (self.config.get("mic_device_name"), self.config.get("mic_keep_ready", True))
         self.config.update(new_config)
         save_config(self.config)
 
@@ -851,13 +1056,23 @@ class Backend:
             if self.config.get("cleanup_mode", "fast") == "ai":
                 threading.Thread(target=self._ensure_ai_ready, daemon=True).start()
 
-        # Reload model if size changed
-        if new_config.get("model_size") and new_config["model_size"] != old_model:
+        # Reload the model if size or compute type changed. After a failed
+        # load, saving the model settings (even unchanged) is the retry.
+        model_changed = bool(new_config.get("model_size")) and new_config["model_size"] != old_model
+        compute_changed = ("compute_type" in new_config
+                           and (new_config["compute_type"] or "auto") != old_compute)
+        retry = self._model_failed and ("model_size" in new_config or "compute_type" in new_config)
+        if model_changed or compute_changed or retry:
             threading.Thread(target=self.load_model, daemon=True).start()
+
+        if old_mic != (self.config.get("mic_device_name"), self.config.get("mic_keep_ready", True)):
+            self._prepare_mic()
 
         # No more copies on disk means none of the old ones either.
         if old_rescue and not self.config.get("rescue_audio", True):
             self.handle_rescue_delete()
+
+        self.extensions.call("config_changed")
 
         # AI mode switched on → bring Ollama up and preload the LLM.
         # Switched off → stop our portable server to free RAM/VRAM ("pause").
@@ -869,6 +1084,18 @@ class Backend:
             reset_availability_cache()
 
         self.send("config_saved", self.config)
+
+    def handle_system(self, event: str):
+        """Standby and back (Electron's powerMonitor). After it a microphone
+        that was open can be dead, and so can the GPU context: better found
+        out now than with the next dictation."""
+        logger.info(f"System: {event}")
+        if event == "suspend":
+            self.mic.drop()
+        elif event == "resume":
+            self.mic.drop()
+            self._prepare_mic()
+            self.engine.probe()
 
     def handle_get_config(self):
         """Send current config to Electron."""
@@ -959,8 +1186,15 @@ class Backend:
         audio_spool.purge()
         self._send_rescue_list(startup=True)
 
+        self._prepare_mic()
+
         # Load model in background
         threading.Thread(target=self.load_model, daemon=True).start()
+
+        # After the model: what an extension does at its start never delays dictating.
+        self.extensions.call("start")
+        if self.extensions.failed:
+            self.send("extensions_failed", {"ids": self.extensions.failed})
 
         # AI cleanup enabled → start Ollama (if installed) and preload the
         # LLM in the background so the first dictation pays no cold-start.
@@ -980,13 +1214,13 @@ class Backend:
                     data = msg.get("data") or {}
                     self.handle_start_recording(command=bool(data.get("command")),
                                                 agent=bool(data.get("agent")))
-                elif cmd == "stop_recording":
-                    self.handle_stop_recording()
-                elif cmd == "stop_command":
-                    self.handle_stop_recording(command=True)
-                elif cmd == "stop_agent":
+                elif cmd in ("stop_recording", "stop_command", "stop_agent"):
+                    data = msg.get("data") or {}
                     self.handle_stop_recording(
-                        agent=True, version=str((msg.get("data") or {}).get("version") or ""))
+                        command=cmd == "stop_command", agent=cmd == "stop_agent",
+                        version=str(data.get("version") or ""), auto=str(data.get("auto") or ""))
+                elif cmd == "system":
+                    self.handle_system(str((msg.get("data") or {}).get("event") or ""))
                 elif cmd == "agent_test":
                     self.handle_agent_test(msg.get("data") or {})
                 elif cmd == "rescue_run":
@@ -1006,10 +1240,12 @@ class Backend:
                 elif cmd == "list_devices":
                     try:
                         # Rescan so a mic plugged in since the start shows up
-                        # (never while a stream is open).
-                        if not (self.recorder and self.recorder.is_recording):
-                            refresh_devices()
-                        self.send("devices", {"devices": input_devices()})
+                        # (not while recording).
+                        with self.mic.lock:
+                            self.mic.rescan()
+                            devices = input_devices()
+                        self.send("devices", {"devices": devices})
+                        self._prepare_mic()
                     except Exception as e:
                         self.send("error", {"message": f"Device listing failed: {e}"})
                 elif cmd == "save_config":
@@ -1024,6 +1260,8 @@ class Backend:
                     self.handle_ollama_update()
                 elif cmd == "list_models":
                     self.handle_list_models()
+                elif cmd == "retry_model":
+                    self.handle_retry_model()
                 elif cmd == "watch_hotkey_release":
                     self.handle_watch_hotkey_release((msg.get("data") or {}).get("hotkey", ""))
                 elif cmd == "ping":
@@ -1033,10 +1271,11 @@ class Backend:
                     self._running = False
                     self.esc_hook.disarm()
                     self.muter.shutdown()
+                    self.extensions.shutdown()
                     ollama_manager.stop()  # don't orphan our serve child
                     self.engine.stop()
                     break
-                else:
+                elif not (cmd and self.extensions.handle(cmd, msg.get("data") or {})):
                     logger.warning(f"Unknown command: {cmd}")
 
             except json.JSONDecodeError as e:
@@ -1049,11 +1288,15 @@ class Backend:
         # the portable ollama serve child, never leave the speakers muted.
         self.esc_hook.disarm()
         self.muter.shutdown()
+        self.extensions.shutdown()
         ollama_manager.stop()
         self.engine.stop()
         logger.info("Backend stopped.")
 
 
 if __name__ == "__main__":
-    backend = Backend()
-    backend.run()
+    try:
+        Backend().run()
+    except Exception:
+        _log_crash("Backend stopped by an error")
+        sys.exit(1)

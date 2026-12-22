@@ -74,7 +74,7 @@
   const CSS = `
   .model-cards { display: flex; flex-direction: column; gap: 14px; }
   .model-cards .mgrp-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase;
+    font-size: 12px; font-weight: 600;
     color: var(--fg-dim); margin: 2px 0 -4px 2px;
   }
   .model-cards .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 10px; }
@@ -119,6 +119,7 @@
   .mcard-rating .dots { display: inline-flex; gap: 3px; }
   .mcard-rating .dots b { width: 6px; height: 6px; border-radius: 50%; background: var(--toggle-off); }
   .mcard-rating .dots b.on { background: var(--accent); }
+  [data-theme="dark"] .mcard-rating .dots b:not(.on) { background: rgba(241, 235, 225, 0.2); }
   .mcard-note { font-size: 11.5px; color: var(--fg-dim); }
   /* Settings stacks the cards on two translucent layers; plain --fg-dim lands
      at 4.3:1 there, so dark lifts it a step toward --fg-muted. */

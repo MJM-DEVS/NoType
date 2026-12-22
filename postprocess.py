@@ -37,9 +37,16 @@ _THINKING_MODEL_RE = re.compile(
 # Older Ollama versions don't split reasoning out of the answer.
 _THINK_BLOCK_RE = re.compile(r"<think>.*?(?:</think>|$)\s*", re.IGNORECASE | re.DOTALL)
 
-# Hard latency budget for the LLM pass. If Ollama can't answer in time we
-# insert the rule-cleaned text instead – the user must never wait on the LLM.
+# Latency budget for the LLM pass. If Ollama can't answer in time we insert
+# the rule-cleaned text instead. It grows with the text (the model writes all
+# of it again): with a fixed 2.5 s every longer dictation waited that long and
+# then got the rules anyway.
 LLM_TIMEOUT_S = 2.5
+LLM_TIMEOUT_MAX_S = 8.0
+LLM_CHARS_PER_S = 150    # what a small model manages on a modest GPU
+# How long the measured speed counts. After that the model may be on another
+# device, or loaded again.
+LLM_SPEED_TTL_S = 600.0
 # How long a "is Ollama up / is the model pulled" verdict stays cached.
 AVAILABILITY_TTL_S = 60.0
 
@@ -94,6 +101,22 @@ _FEW_SHOT = (
     ("so the uh deployment failed again because the api key was um expired",
      "So the deployment failed again because the API key was expired."),
 )
+
+# Speed of the last cleanup: (measured_at, model, characters per second)
+_llm_speed = (0.0, "", 0.0)
+
+
+def _llm_budget(length: int, model: str) -> float:
+    """Seconds the cleanup of `length` characters may take, 0 = don't even
+    start: at the speed just measured it would not be done in time."""
+    budget = min(max(LLM_TIMEOUT_S, 1.5 + length / LLM_CHARS_PER_S), LLM_TIMEOUT_MAX_S)
+    measured_at, measured_model, speed = _llm_speed
+    if (speed and measured_model == model
+            and time.monotonic() - measured_at < LLM_SPEED_TTL_S
+            and length / speed > budget):
+        return 0.0
+    return budget
+
 
 # Cached Ollama availability: (checked_at, available: bool)
 _availability = (0.0, False)
@@ -251,6 +274,10 @@ def _llm_clean(text: str, model: str, terms=None) -> str | None:
     core = text.strip()
     lead, trail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
     text = core
+    budget = _llm_budget(len(text), model)
+    if not budget:
+        logger.info(f"LLM cleanup skipped ({len(text)} chars would take too long), using rules")
+        return None
     payload = {
         "model": model,
         "stream": False,
@@ -274,11 +301,11 @@ def _llm_clean(text: str, model: str, terms=None) -> str | None:
     start = time.monotonic()
     try:
         try:
-            data = _chat(payload, LLM_TIMEOUT_S)
+            data = _chat(payload, budget)
         except urllib.error.HTTPError as e:
             # A model/server that rejects the `think` flag: retry plain within
             # whatever is left of the budget.
-            left = LLM_TIMEOUT_S - (time.monotonic() - start)
+            left = budget - (time.monotonic() - start)
             if e.code != 400 or "think" not in payload or left < 0.3:
                 raise
             payload.pop("think")
@@ -288,6 +315,10 @@ def _llm_clean(text: str, model: str, terms=None) -> str | None:
         return None
 
     out = (data.get("message") or {}).get("content", "")
+    if len(out) >= 100:   # a short one says more about the prompt than the speed
+        global _llm_speed
+        now = time.monotonic()
+        _llm_speed = (now, model, len(out) / max(now - start, 0.01))
     out = _THINK_BLOCK_RE.sub("", out).strip()
     # Models sometimes wrap the result in quotes – unwrap a single full wrap.
     if len(out) > 1 and out[0] == out[-1] and out[0] in "\"'„“":

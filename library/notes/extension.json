@@ -1,0 +1,21 @@
+{
+  "id": "notes",
+  "api": 1,
+  "version": "1.0.0",
+  "name": { "de": "Notizen", "en": "Notes" },
+  "description": {
+    "de": "Beginnt ein Diktat mit „Notiz an mich“, landet es als Markdown in deinem Notizordner, egal welches Fenster vorn ist. Mit „Aufgabe an mich“ wird es eine Aufgabe zum Abhaken.",
+    "en": "A dictation that starts with “Note to self” goes into your notes folder as Markdown, whichever window is in front. “New task” makes it a task to tick off."
+  },
+  "icon": "ui/icon.svg",
+  "prefix": "notes_",
+  "backend": "backend/notes.py",
+  "main": "main.js",
+  "ui": { "settings": { "scripts": ["ui/settings.js"] } },
+  "config": {
+    "notes_folder": "",
+    "notes_file": "daily",
+    "notes_note": "Notiz an mich, Neue Notiz, Note to self, New note",
+    "notes_task": "Aufgabe an mich, Neue Aufgabe, New task"
+  }
+}

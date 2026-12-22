@@ -1,15 +1,23 @@
-const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, nativeImage, screen, nativeTheme, shell, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, nativeImage, screen, nativeTheme, shell, dialog, clipboard, powerMonitor, session } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');
-const { loadSettingsFile, stripBom } = require('./lib/settings-file');
+const { pathToFileURL } = require('url');
+const { readSettings } = require('./lib/settings-decode');
+const { loadSettingsFile } = require('./lib/settings-file');
 const { parseBackendLine } = require('./lib/backend-line');
 const { isSameDocument, isAppFile, allowPermission } = require('./lib/guards');
 const { phraseKey } = require('./lib/phrase-key');
 const { modelLabel } = require('./lib/model-labels');
-const { loadHistoryFile, saveHistoryFile, debouncedSave } = require('./lib/history-file');
+const { loadHistoryFile, saveHistoryFile, keepRecent, debouncedSave } = require('./lib/history-file');
 const { firstUpdateCheck } = require('./lib/first-update-check');
 const { senderPage, allowSender, filterConfig } = require('./lib/ipc-guard');
+const { normalizeFailure, failureText, failureAction, backendFailure } = require('./lib/model-status');
+const { afterExit } = require('./lib/backend-breaker');
+const mainLog = require('./lib/main-log');
+const keycaps = require('./keycaps');
+const extensionFiles = require('./lib/extensions');
+const overlayLook = require('./lib/overlay-look');
 
 // ── Single-Instance Lock ──
 // Prevents double hotkey registration when boot-autostart and a manual launch collide.
@@ -28,7 +36,7 @@ if (!gotLock) {
 // resolvable at module load (only the cached USER_DATA_DIR is deferred).
 try {
   const _cfgPath = path.join(app.getPath('userData'), 'settings.json');
-  const _cfg = fs.existsSync(_cfgPath) ? JSON.parse(stripBom(fs.readFileSync(_cfgPath, 'utf-8'))) : {};
+  const _cfg = fs.existsSync(_cfgPath) ? readSettings(_cfgPath) : {};
   if (_cfg.gpu_safe_mode) {
     app.disableHardwareAcceleration();
     console.log('GPU safe mode ON – hardware acceleration disabled');
@@ -75,29 +83,46 @@ function initPaths() {
 }
 
 // ── History & Stats Persistence ──────────────────────────────────────
-// File shape and the save_history switch: see lib/history-file.js.
+// File shape: see lib/history-file.js. Dictations stay on this PC for
+// HISTORY_DAYS days. With keep_dictations off nothing goes to disk and the
+// list ends with the app. Stats hold no text and stay either way.
 function todayKey() { return new Date().toDateString(); }
 
-function historyEnabled() { return config.save_history !== false; }
+function keepDictations() { return config.keep_dictations !== false; }
+
+// Older than the retention goes; with keeping off only this session's list
+// stays, as short as the tray menu. True if something went.
+function pruneHistory() {
+  const before = clipboardHistory.length;
+  clipboardHistory = keepDictations()
+    ? keepRecent(clipboardHistory, { days: HISTORY_DAYS, max: HISTORY_CAP })
+    : clipboardHistory.slice(0, TRAY_HISTORY);
+  return clipboardHistory.length !== before;
+}
 
 function loadHistory() {
-  const r = loadHistoryFile(HISTORY_FILE, { enabled: historyEnabled(), max: MAX_HISTORY });
+  const r = loadHistoryFile(HISTORY_FILE, { enabled: keepDictations(), max: HISTORY_CAP, days: HISTORY_DAYS });
   if (r.error) console.error('History load failed (starting fresh):', r.error);
   clipboardHistory = r.history;
   statsByDate = r.stats;
   const tk = todayKey();
   todayStats = statsByDate[tk] || { date: tk, count: 0, words: 0 };
   todayStats.date = tk;  // ensure shape
-  // Switched off: drop dictations stored before (stats are loaded by now).
+  // Whatever fell out must leave the file too, not only this list.
   if (r.rewrite) saveHistory();
+}
+
+function todayBucket() {
+  const { count, words, langs } = todayStats;
+  return langs ? { count, words, langs } : { count, words };
 }
 
 function saveHistory() {
   if (!HISTORY_FILE) return;  // initPaths() not yet called
   // Roll today's stats into the persisted map before writing.
-  statsByDate[todayStats.date] = { count: todayStats.count, words: todayStats.words };
+  statsByDate[todayStats.date] = todayBucket();
   try {
-    saveHistoryFile(HISTORY_FILE, { history: clipboardHistory, stats: statsByDate, enabled: historyEnabled() });
+    saveHistoryFile(HISTORY_FILE, { history: clipboardHistory, stats: statsByDate, enabled: keepDictations() });
   } catch (e) {
     console.error('History save failed:', e.message);
   }
@@ -114,23 +139,27 @@ let overlayReady = false;          // overlay webContents finished loading
 let overlayIdleTimer = null;       // destroys the hidden overlay after long idle
 const OVERLAY_IDLE_MS = 5 * 60 * 1000;
 let settingsWin = null;
+let mainWin = null;              // NoType itself: start, dictations, dictionary
 let toastWin = null;
 let suggestWin = null;           // "learn this correction?" pill
 let suggestItems = [];
 let suggestTimer = null;
 let pythonProcess = null;
 let pythonStartCount = 0;          // how many times we've spawned the backend
-let lastBackendDeath = 0;          // ms timestamp of the last unexpected exit
-let consecutiveFastCrashes = 0;    // crashes <10s apart in a row (circuit breaker)
+let consecutiveFastCrashes = 0;    // backends that died <10s after start, in a row (circuit breaker)
 let crashToastShown = false;       // rate-limit the crash toast during a storm
 let backendUptimeTimer = null;     // resets the breaker after sustained uptime
+let backendRestartTimer = null;    // the back-off before the next start
+let backendStarted = false;        // the running backend said backend_ready
 let backendGaveUp = false;         // true once we stop auto-restarting
 let quitRequested = false;         // set by quitApp() to suppress restart
 let isRecording = false;
+let recordingLive = false;     // the microphone is open, words count from now on
 let isPaused = false;
 let isTranscribing = false;
 let modelLoaded = false;
 let modelInfo = null;
+let modelFailure = null;         // why no model could be loaded (lib/model-status.js), until one loads
 let pendingModelSwitch = null;   // model id the user just switched to → "ready" toast
 let bootReadyToastShown = false; // one "NoType ready" toast per launch
 let recordStopTs = 0;            // when the user released – for the insert-latency stat
@@ -141,10 +170,13 @@ let commandActive = false;       // current recording is a command-mode instruct
 let agentActive = false;         // current recording goes to the agent URL instead of being typed
 let agentHintUntil = 0;          // agent hotkey without a URL: one hint per press, not per key repeat
 let hotkeyQuietUntil = 0;        // hold mode: ignore the still-held hotkey after an Esc cancel
+let modelHintUntil = 0;          // no model yet: one "loading"/"failed" toast per hotkey press
 let attachments = [];            // AI context chips of the current dictation (replayed into a fresh overlay)
 let config = {};
-let clipboardHistory = [];  // Last 10 transcriptions
-const MAX_HISTORY = 10;
+let clipboardHistory = [];   // the dictations, newest first (see History & Stats above)
+const HISTORY_DAYS = 30;
+const HISTORY_CAP = 5000;    // a bound for the file, far above real use
+const TRAY_HISTORY = 10;     // what the tray menu shows of them
 
 // Saved recordings (the backend's rescue folder): what is waiting to be
 // transcribed, which one is running, which ones the user already heard about.
@@ -160,7 +192,7 @@ let statsByDate = {};  // { "Mon May 14 2026": { count, words }, ... }
 
 // ── Theme ──
 // Returns 'dark' or 'light' based on Windows system setting (or explicit user override).
-// 'light' is the Salbei world: paper and olive in every window and overlay.
+// 'light' is the Petrol world: a cool ground and petrol ink in every window and overlay.
 function currentTheme() {
   const override = config.overlay_theme;  // 'dark' | 'light' | 'system' (or undefined)
   if (override === 'dark' || override === 'light') return override;
@@ -176,27 +208,31 @@ function syncThemeSource() {
 }
 
 // The Dark world lights its controls in the overlay's accent, like a neon
-// tube filled with that gas. Salbei ignores it.
+// tube filled with that gas. Petrol ignores it.
 const GAS = {
   mint: '#00d4aa', mono: '#f4f1ea', aurora: '#ff4fb4', blue: '#409cff',
   violet: '#bf5af2', red: '#ff5a4e', amber: '#ffb340',
 };
-function currentGas() { return GAS[config.overlay_accent] || GAS.mint; }
+function currentGas() {
+  if (config.overlay_accent === 'custom') return overlayLook.palette(config.overlay_color).bar[0];
+  return GAS[config.overlay_accent] || GAS.mint;
+}
 
 // Settings and setup paint an opaque wall in both designs; the window gets
 // the same colour so opening or resizing never flashes another one.
-function wallColor() { return currentTheme() === 'dark' ? '#0f0e0d' : '#f3f0e6'; }
+function wallColor() { return currentTheme() === 'dark' ? '#0f0e0d' : '#eef2f1'; }
 
 function broadcastTheme() {
   const theme = currentTheme();
-  for (const w of [settingsWin, overlayWin, toastWin, onboardingWin, suggestWin, updateWin]) {
+  for (const w of [settingsWin, overlayWin, toastWin, onboardingWin, suggestWin, updateWin, mainWin]) {
     if (w && !w.isDestroyed()) {
       try { w.webContents.send('set-theme', theme, currentGas()); } catch (_) {}
     }
   }
-  for (const w of [settingsWin, onboardingWin]) {
+  for (const w of [settingsWin, onboardingWin, mainWin]) {
     if (w && !w.isDestroyed()) w.setBackgroundColor(wallColor());
   }
+  askExtensions('look');
 }
 
 // ── Config ──
@@ -208,6 +244,8 @@ function loadConfig() {
     if (r.error) console.error(`Config unreadable (${r.error})${r.corrupt ? ', kept as ' + path.basename(r.corrupt) : ''}`);
     if (r.config && r.source !== CONFIG_FILE) console.log(`Config restored from ${path.basename(r.source)}`);
     if (r.config) config = r.config;
+    // Runs from the source between 3.3.1 and 3.5.0 knew this switch as save_history.
+    if (config.save_history === false && config.keep_dictations === undefined) config.keep_dictations = false;
   } catch (e) {
     console.error('Config load error:', e.message);
   }
@@ -223,6 +261,9 @@ function loadConfig() {
     overlay_enabled: true,
     overlay_style: 'amoled',
     overlay_accent: 'mint',
+    overlay_color: overlayLook.DEFAULT_COLOR,
+    overlay_size: 'normal',
+    overlay_radio_case: 'auto',
     overlay_sounds: true,
     live_preview_enabled: true,
     success_toast: false,
@@ -236,7 +277,10 @@ function loadConfig() {
     agent_token: '',
     agent_send_context: true,
     learn_corrections: true,
-    save_history: true,
+    mic_keep_ready: true,
+    keep_dictations: true,
+    extensions_library: [],
+    extensions_off: [],
     ...config,
   };
   // Legacy AMOLED style ids → style + position (persist so the backend and
@@ -309,6 +353,15 @@ function configForSettings(cfg) {
 
 // ── Python Backend ──
 function startPython() {
+  // One backend at a time: a second one would do everything twice. A start
+  // from the settings or "Try again" replaces the restart that was waiting
+  // for its back-off.
+  if (pythonProcess) return;
+  if (backendRestartTimer) { clearTimeout(backendRestartTimer); backendRestartTimer = null; }
+  backendStarted = false;
+  // A new process gets the whole watchdog window, not what the last one left.
+  lastPongTs = Date.now();
+  missedPings = 0;
   // Prefer the PyInstaller-frozen backend.exe (packaged build, no Python install needed).
   // Resolution: onedir → onefile → venv Python.
   let cmd, args;
@@ -322,17 +375,29 @@ function startPython() {
     cmd = fs.existsSync(PYTHON_VENV) ? PYTHON_VENV : PYTHON_FALLBACK;
     args = [BACKEND_SCRIPT];
   }
+  for (const x of extensions) args.push('--extension', x.dir);
   console.log(`Starting backend: ${cmd} ${args.join(' ')}`);
 
-  pythonProcess = spawn(cmd, args, {
-    cwd: ROOT_DIR,
-    stdio: ['pipe', 'pipe', 'pipe'],
-    windowsHide: true,
-    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
-  });
-  // A fresh backend gets the full watchdog grace, not the dead one's clock.
-  lastPongTs = Date.now();
-  missedPings = 0;
+  const startedAt = Date.now();   // its uptime decides what an exit counts as
+  let spawnError = null;          // 'ENOENT' …: it never ran ('error' comes before 'close')
+  try {
+    pythonProcess = spawn(cmd, args, {
+      cwd: ROOT_DIR,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', NOTYPE_VERSION: app.getVersion() },
+    });
+  } catch (err) {
+    // Node only reports ENOENT, EACCES and a few more as 'error' below;
+    // the rest it throws, among them EPERM and UNKNOWN, which is what a
+    // backend.exe blocked by a virus scanner or an app control policy gives.
+    // Uncaught, that ended the startup (no hotkeys, tray on "loading") or,
+    // from a restart, the main process. Now it is a failed start like ENOENT.
+    console.error('Backend spawn error:', err);
+    pythonProcess = null;
+    setImmediate(() => backendEnded(null, startedAt, err.code || 'UNKNOWN'));
+    return;
+  }
   // Writing to a backend that just died fails asynchronously (EPIPE); without
   // a listener that 'error' would be an uncaught exception in the main process.
   pythonProcess.stdin.on('error', (err) => {
@@ -356,65 +421,100 @@ function startPython() {
     console.error('Python:', data.toString().trim());
   });
 
-  pythonProcess.on('close', (code) => {
-    console.log(`Python exited (code ${code})`);
-    pythonProcess = null;
-    modelLoaded = false;
-    rescueRunning = null;
-    if (backendUptimeTimer) { clearTimeout(backendUptimeTimer); backendUptimeTimer = null; }
-
-    // If we asked it to quit, don't relaunch.
-    if (quitRequested) return;
-
-    // If any recording was in flight, reset the state machine so the hotkey
-    // doesn't end up locked.
-    if (isRecording || isTranscribing) finishTranscription();
-
-    // ── Circuit breaker ──
-    // A deterministic native crash (e.g. a CUDA/ctranslate2 segfault from a
-    // GPU driver reset) would otherwise respawn forever, and EACH respawn
-    // re-initialises a fresh CUDA context that prevents a wedged driver from
-    // settling. Count crashes that happen <10s apart; after 5 in a row, STOP
-    // and require a manual restart. A single watchdog-kill (uptime >65s) lands
-    // in the `else` branch and resets the counter, so it's never mistaken for
-    // a crash loop.
-    const now = Date.now();
-    if (now - lastBackendDeath < 10_000) consecutiveFastCrashes++;
-    else consecutiveFastCrashes = 0;
-    lastBackendDeath = now;
-
-    if (consecutiveFastCrashes >= 5) {
-      backendGaveUp = true;
-      console.error('Backend crash-looping – giving up auto-restart');
-      if (!crashToastShown) {
-        showToast(trayT().backendDead, 'error', null, 'restart');
-        crashToastShown = true;
-      }
-      updateTray('loading');
-      return;  // require manual restart – stop hammering the GPU
-    }
-
-    // Exponential backoff: 2s, 4s, 8s, 16s, 32s (capped at 60s).
-    const delay = Math.min(60_000, 2_000 * 2 ** consecutiveFastCrashes);
-    if (!crashToastShown) {
-      showToast(trayT().backendCrashed, 'error');
-      crashToastShown = true;
-    }
-    console.log(`Restarting backend in ${delay} ms (fast-crash streak ${consecutiveFastCrashes})`);
-    setTimeout(() => { if (!quitRequested && !backendGaveUp) startPython(); }, delay);
-  });
+  pythonProcess.on('close', (code) => backendEnded(code, startedAt, spawnError));
 
   pythonProcess.on('error', (err) => {
     console.error('Backend spawn error:', err);
+    // Only a start that failed (not e.g. a kill that failed later on).
+    if (String(err.syscall || '').startsWith('spawn')) spawnError = err.code || 'UNKNOWN';
   });
 
   // Reset the breaker once the backend has run cleanly for 30s – a transient
-  // one-off crash shouldn't count toward the give-up threshold forever.
+  // one-off crash shouldn't count toward the give-up threshold forever. One
+  // that is still starting (hangs until the watchdog ends it) hasn't run.
   backendUptimeTimer = setTimeout(() => {
-    if (pythonProcess) { consecutiveFastCrashes = 0; crashToastShown = false; }
+    if (pythonProcess && backendStarted) { consecutiveFastCrashes = 0; crashToastShown = false; }
   }, 30_000);
 
   pythonStartCount++;
+}
+
+// The backend ended, or never started (`spawnError`, then `code` is the
+// negative errno or null): restart it, or give up after a crash loop.
+function backendEnded(code, startedAt, spawnError) {
+  console.log(`Python exited (code ${code})`);
+  pythonProcess = null;
+  modelLoaded = false;
+  modelFailure = null;   // a new backend loads again
+  rescueRunning = null;
+  if (backendUptimeTimer) { clearTimeout(backendUptimeTimer); backendUptimeTimer = null; }
+
+  // If we asked it to quit, don't relaunch.
+  if (quitRequested) return;
+
+  askExtensions('backendEnded');
+
+  // If any recording was in flight, reset the state machine so the hotkey
+  // doesn't end up locked.
+  if (isRecording || isTranscribing) finishTranscription();
+
+  // ── Circuit breaker ──
+  // A deterministic native crash (e.g. a CUDA/ctranslate2 segfault from a
+  // GPU driver reset) would otherwise respawn forever, and EACH respawn
+  // re-initialises a fresh CUDA context that prevents a wedged driver from
+  // settling. Count backends that die within 10 s of their start, or before
+  // they said backend_ready (one that hangs while starting ends by the
+  // watchdog, a minute or two later); after 5 in a row, STOP and require a
+  // manual restart. A single watchdog-kill of a running backend (uptime
+  // >65s) resets the counter, so it's never mistaken for a crash loop
+  // (lib/backend-breaker.js).
+  const breaker = afterExit(consecutiveFastCrashes, Date.now() - startedAt, backendStarted);
+  consecutiveFastCrashes = breaker.fastCrashes;
+
+  if (breaker.giveUp) {
+    backendGaveUp = true;
+    console.error('Backend crash-looping – giving up auto-restart');
+    // Not "loading" for good: tray, settings and hotkey say it, and "Try
+    // again" starts the backend once more (retryModelLoad). A missing or
+    // blocked backend.exe or DLL, or a processor without AVX, is worded
+    // as such instead of the generic code: 'backend'.
+    const failure = backendFailure(code, spawnError);
+    // Always a toast here: the crash toast of the first crash (which
+    // blocked this one before) promised a restart that is not coming.
+    if (failure.code === 'backend') showToast(trayT().backendDead, 'error', null, 'restart');
+    crashToastShown = true;
+    setModelFailed(failure, { toast: failure.code !== 'backend' });
+    return;  // require manual restart – stop hammering the GPU
+  }
+
+  // The next backend loads the model again: until it says how that went,
+  // tray and windows show loading, not the last "ready" or failure.
+  showModelLoading();
+
+  // Exponential backoff for fast crashes: 2s, 4s, 8s, 16s; else 2s.
+  const delay = breaker.delay;
+  if (!crashToastShown) {
+    showToast(trayT().backendCrashed, 'error');
+    crashToastShown = true;
+  }
+  console.log(`Restarting backend in ${delay} ms (fast-crash streak ${consecutiveFastCrashes})`);
+  backendRestartTimer = setTimeout(() => {
+    backendRestartTimer = null;
+    if (!quitRequested && !backendGaveUp) startPython();
+  }, delay);
+}
+
+// The backend once more, by hand: after it gave up, or before its back-off
+// is over (a model change in the settings). The breaker starts over.
+function restartBackend() {
+  // A start after a failure that works gets its "ready" toast (the
+  // backend's default model when none is saved).
+  if (modelFailure && !pendingModelSwitch) pendingModelSwitch = config.model_size || 'small';
+  consecutiveFastCrashes = 0;
+  crashToastShown = false;
+  backendGaveUp = false;
+  showModelLoading();
+  startPython();
 }
 
 // ── IPC Watchdog ────────────────────────────────────────────────────
@@ -473,7 +573,9 @@ function handlePythonMessage(line) {
     switch (type) {
       case 'backend_ready':
         console.log('✓ Python backend ready');
+        backendStarted = true;
         sendToPython('get_config');
+        askExtensions('backendReady');
         break;
 
       case 'pong':
@@ -521,9 +623,18 @@ function handlePythonMessage(line) {
         break;
 
       case 'recording_started':
-        // Don't re-send to overlay – showOverlay() already did it
-        isRecording = true;
+        // The overlay is up since the hotkey, now it may say "listening". Not
+        // when the user has already stopped again meanwhile.
+        if (!isRecording) break;
+        recordingLive = true;
+        if (overlayReady && overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('recording-live');
+        sendToOnboarding('recording-started');
         updateTray('recording');
+        break;
+
+      case 'auto_stop':
+        // Nobody spoke for minutes, or it has been running for an hour.
+        stopRecording({ auto: (data && data.reason) || 'quiet' });
         break;
 
       case 'transcribing':
@@ -553,7 +664,8 @@ function handlePythonMessage(line) {
         break;
 
       case 'engine_fallback':
-        showToast(trayT().gpuFallback, 'warning');
+        // Not enough graphics memory is no GPU that stopped answering.
+        showToast(data && data.code === 'memory' ? trayT().gpuFallbackMemory : trayT().gpuFallback, 'warning');
         break;
 
       case 'rescue_available':
@@ -597,20 +709,31 @@ function handlePythonMessage(line) {
       case 'transcription_done':
         // `clipboard`: the user moved on to another window meanwhile, so the
         // text wasn't pasted. No "inserted" on the overlay then.
+        if (data && data.taken !== undefined) {
+          // An extension did something with the words instead of typing them:
+          // the overlay says what, the words stay in the history.
+          finishAgent({ ok: true, message: data.taken });
+          addToHistory(data.text);
+          trackStats(data.text, data.language);
+          break;
+        }
         finishTranscription(!!(data && data.text && !data.empty && !data.clipboard), data && data.text);
         sendToOnboarding('transcription-done', data || {});
         if (data && data.command) {
           // Command mode: the result is LLM output, not a dictation – it
           // stays out of the history (that's for learning recognition errors).
-          if (data.reason === 'command_no_llm') showToast(trayT().commandNoLlm, 'warning', null, 'settings:cleanup');
+          if (data.auto) showToast([autoStopTitle(data.auto), trayT().autoStopCommand], 'warning');
+          else if (data.reason === 'command_no_llm') showToast(trayT().commandNoLlm, 'warning', null, 'settings:cleanup');
           else if (data.reason === 'command_failed') showToast(trayT().commandFailed, 'error');
           else if (data.reason === 'too_short') showToast(trayT().tooShort, 'warning');
         } else if (data && data.text && !data.empty) {
           addToHistory(data.text);
-          trackStats(data.text);
+          trackStats(data.text, data.language);
           // Success popup is opt-in – the inserted text IS the feedback.
           // Warnings and errors always show.
-          if (data.clipboard) {
+          if (data.auto) {
+            showToast([autoStopTitle(data.auto), trayT().autoStopText], 'warning');
+          } else if (data.clipboard) {
             showToast(trayT().clipboardMoved, 'warning');
           } else if (config.success_toast === true) {
             // Human stats: how long from key-release to inserted text, and
@@ -620,6 +743,8 @@ function handlePythonMessage(line) {
               engine: data.cleanup || null,
             });
           }
+        } else if (data && data.auto) {
+          showToast([autoStopTitle(data.auto), trayT().autoStopEmpty], 'warning');
         } else if (data && data.reason === 'too_short') {
           showToast(trayT().tooShort, 'warning');
         }
@@ -662,14 +787,27 @@ function handlePythonMessage(line) {
         updateTray('recording');
         break;
 
+      case 'model_loading':
+        // A (re)load started: whatever failed before is being tried again,
+        // and a success after a failure gets its "ready" toast.
+        if (modelFailure && !pendingModelSwitch) pendingModelSwitch = (data && data.model) || config.model_size;
+        showModelLoading(data || {});
+        break;
+
+      case 'model_failed':
+        setModelFailed(data);
+        break;
+
       case 'model_ready':
         modelLoaded = true;
         modelInfo = data;
+        const recovered = !!modelFailure;
+        modelFailure = null;
         console.log(`✓ Model: ${data.model} on ${data.device}`);
         // The engine may have been replaced in the middle of a dictation.
         updateTray(isRecording || isTranscribing ? trayStatus : 'ready');
         const rescueOffer = offerRescue();
-        if (pendingModelSwitch) {
+        if (pendingModelSwitch || recovered) {
           showToast(trayT().modelReady.replace('{model}', modelLabel(data.model)), 'success');
           pendingModelSwitch = null;
         } else if (!bootReadyToastShown && !rescueOffer) {
@@ -697,12 +835,14 @@ function handlePythonMessage(line) {
         if (settingsWin && !settingsWin.isDestroyed()) {
           settingsWin.webContents.send('config', configForSettings(data));
         }
+        pushMainState(mainConfig());
         break;
 
       case 'config_saved':
         config = data;
         normalizeOverlayConfig();
         registerHotkeys();
+        pushMainState(mainConfig());
         break;
 
       case 'status':
@@ -737,18 +877,32 @@ function handlePythonMessage(line) {
         }
         break;
 
-      case 'error':
-        console.error('Backend error:', data && data.message);
+      case 'error': {
+        const message = String((data && data.message) || '');
+        console.error('Backend error:', message);
+        // A model that won't load says nothing about the running dictation:
+        // the engine tries again for it and reports how that ended. Normally
+        // model_failed came right before and said it all; a backend that
+        // only sends this still gets the failure state.
+        if (/^Model load failed/.test(message)) {
+          if (!modelFailure) setModelFailed({ message: message.replace(/^Model load failed:\s*/, '') });
+          break;
+        }
         // CRITICAL: if an error arrives while we were mid-transcription,
         // restore the state machine so the hotkey works again. Without this
-        // a single transcription error locks the app dead. A model that won't
-        // load says nothing about the running dictation: the engine tries
-        // again for it and reports how that ended.
-        if ((isRecording || isTranscribing) && !/^Model load failed/.test(String((data && data.message) || ''))) {
-          finishTranscription();
-        }
-        showBackendError(String((data && data.message) || ''));
+        // a single transcription error locks the app dead.
+        if (isRecording || isTranscribing) finishTranscription();
+        showBackendError(message);
         break;
+      }
+
+      case 'extensions_failed':
+        for (const id of data.ids || []) extensionsBroken.add(id);
+        showToast(trayT().extensionFailed, 'warning', null, 'settings:extensions');
+        break;
+
+      default:
+        askExtension(extensions.find((x) => String(type).startsWith(x.manifest.prefix)), 'message', type, data || {});
     }
   } catch (e) {
     console.error(`Handling backend message '${type}' failed:`, e && e.message);
@@ -773,14 +927,17 @@ const OVERLAY_STYLES = {
   slime:  { w: 640, h: 112, bottom: 8,  top: 0 },   // blob 104×92 + bubble 500×50
   dragon: { w: 612, h: 100, bottom: 8,  top: 0 },   // pixel dragon 136×80, bubble 476×50 tucked under its fire
   mimic:  { w: 666, h: 116, bottom: 8,  top: 0 },   // pixel chest 128×96 + bubble 500×50
-  line:   { w: 700, h: 96,  bottom: 10, top: 0 },   // pill 660×60 + its drop shadow (Salbei)
+  line:   { w: 700, h: 96,  bottom: 10, top: 0 },   // pill 660×60 + its drop shadow (Petrol)
+  neon:   { w: 716, h: 100, bottom: 10, top: 0 },   // plate 688×72
+  radio:  { w: 732, h: 112, bottom: 6,  top: 0 },   // case 704×83 + its shadow
+  polly:  { w: 640, h: 130, bottom: 8,  top: 0 },   // cockatoo 96×110 + bubble 500×50
 };
 const DEFAULT_OVERLAY_STYLE = 'amoled';
 const OVERLAY_POSITIONS = ['bottom', 'top', 'center'];
 // Room for the AI context chips: above the shape, below it when the overlay
 // sits at the top. The shape itself keeps its place on screen.
 const CHIP_STRIP = 40;
-const OVERLAY_ACCENTS = ['mint', 'mono', 'aurora', 'blue', 'violet', 'red', 'amber'];
+const OVERLAY_ACCENTS = ['mint', 'mono', 'aurora', 'blue', 'violet', 'red', 'amber', 'custom'];
 // Retired style ids → [successor, position]. Pre-2.6 the AMOLED placement was
 // baked into the id; 2.7 replaced the classic visualizers (and dropped the Orb);
 // in 3.1 the light Sage style became Line, which exists in both worlds.
@@ -822,11 +979,21 @@ function normalizeOverlayConfig() {
     config.overlay_accent = 'mint';
     changed = true;
   }
+  for (const [key, ok, fallback] of [
+    ['overlay_color', overlayLook.isColor(config.overlay_color), overlayLook.DEFAULT_COLOR],
+    ['overlay_size', Object.hasOwn(overlayLook.SIZES, config.overlay_size), 'normal'],
+    ['overlay_radio_case', overlayLook.RADIO_CASES.includes(config.overlay_radio_case), 'auto'],
+  ]) {
+    if (!ok) { config[key] = fallback; changed = true; }
+  }
   return changed;
 }
 
+// Window size and margins of a style at the user's size; the page scales
+// itself by the same factor.
 function getStyleConfig(name) {
-  return OVERLAY_STYLES[name] || OVERLAY_STYLES[DEFAULT_OVERLAY_STYLE];
+  const s = OVERLAY_STYLES[name] || OVERLAY_STYLES[DEFAULT_OVERLAY_STYLE], k = overlayLook.sizeOf(config.overlay_size);
+  return { w: Math.ceil(s.w * k), h: Math.ceil(s.h * k), bottom: Math.round(s.bottom * k), top: Math.round(s.top * k) };
 }
 
 // Apply the right size + anchor for the current overlay style.
@@ -853,7 +1020,7 @@ function applyOverlayBounds() {
 }
 
 function chipStrip() {
-  return config.ai_context !== false ? CHIP_STRIP : 0;
+  return config.ai_context !== false ? Math.ceil(CHIP_STRIP * overlayLook.sizeOf(config.overlay_size)) : 0;
 }
 
 function createOverlay() {
@@ -903,13 +1070,16 @@ function pushOverlayState(agentHint = null) {
     overlayWin.webContents.send('app-lang', config.app_language || 'de');
     overlayWin.webContents.send('set-style', styleName, {
       accent: config.overlay_accent || 'mint',
+      color: config.overlay_color,
+      size: config.overlay_size,
+      radio: config.overlay_radio_case,
       position: config.overlay_position || 'bottom',
       sounds: config.overlay_sounds !== false,
       strip: chipStrip() > 0,
     });
     overlayWin.webContents.send('set-theme', currentTheme(), currentGas());
     if (agentHint) { overlayWin.webContents.send('agent-result', agentHint); return; }
-    overlayWin.webContents.send('recording-started', { command: commandActive, agent: agentActive });
+    overlayWin.webContents.send('recording-started', { command: commandActive, agent: agentActive, live: recordingLive });
     // Released before the window had loaded: that message went nowhere, and
     // the overlay would say "listening" for the whole transcription.
     if (isTranscribing) overlayWin.webContents.send('recording-stopped');
@@ -921,17 +1091,27 @@ function pushOverlayState(agentHint = null) {
 }
 
 let overlayHideTimer = null;
+let overlayHoldTimer = null;
 
 function showOverlay(agentHint = null) {
   if (overlayIdleTimer) { clearTimeout(overlayIdleTimer); overlayIdleTimer = null; }
   if (overlayHideTimer) { clearTimeout(overlayHideTimer); overlayHideTimer = null; }
+  clearTimeout(overlayHoldTimer);
   if (!overlayWin || overlayWin.isDestroyed()) createOverlay();
   applyOverlayBounds();
   overlayWin.showInactive();
   pushOverlayState(agentHint);
 }
 
+// Leaves the overlay up for a moment to read. A dictation that starts
+// meanwhile takes it over, see showOverlay().
+function hideOverlayIn(ms) {
+  clearTimeout(overlayHoldTimer);
+  overlayHoldTimer = setTimeout(() => { if (!isRecording) hideOverlay(); }, ms);
+}
+
 function hideOverlay() {
+  clearTimeout(overlayHoldTimer);
   if (overlayWin && !overlayWin.isDestroyed()) {
     // Short fade-out in the renderer before the window disappears – a hard
     // hide reads as a glitch next to the animated entry.
@@ -997,12 +1177,32 @@ function activeKind() {
 
 let holdTimer = null;  // Timer for hold-to-speak release detection
 
+// When another program has the dictation hotkey, NoType listens to this one.
+const FALLBACK_HOTKEY = 'ctrl+shift+space';
+let dictateKeys = '';                // what the dictation listens to right now
+
+// The keys that start a dictation, for the tray and the main window. Until
+// they are registered: the ones that are set.
+function dictateHotkey() { return dictateKeys || config.hotkey || FALLBACK_HOTKEY; }
+function dictateLabel() { return keycaps.keys(dictateHotkey(), appLang()).join('+'); }
+let hotkeysTold = new Set();         // one toast per hotkey that is taken
+
+function hotkeyTaken(keys, { fallback = false, invalid = false } = {}) {
+  console.error(`✗ Hotkey is ${invalid ? 'not one Windows knows' : 'taken by another program'}: ${keys}`);
+  if (hotkeysTold.has(keys)) return;
+  hotkeysTold.add(keys);
+  const T = trayT();
+  const [taken, sub, subFallback] = T.hotkeyTaken;
+  const title = invalid ? T.hotkeyInvalid[0] : taken;
+  showToast([title.replace('{keys}', keycaps.keys(keys, appLang()).join('+')), fallback ? subFallback : invalid ? T.hotkeyInvalid[1] : sub], 'warning', null, 'settings:general');
+}
+
 // One handler for every hotkey: dictation, command mode and the agent
 // hotkey (the text goes to a URL instead of being typed).
 function onHotkey(kind) {
   const mode = config.mode || 'hold_to_speak';
   const keys = kind === 'command' ? config.command_hotkey
-    : kind === 'agent' ? config.agent_hotkey : config.hotkey;
+    : kind === 'agent' ? config.agent_hotkey : dictateKeys;
   if (mode === 'hold_to_speak') {
     // Cancelled with Esc while the hotkey is still held: its key repeats
     // must not start a new recording. Every repeat extends the quiet time,
@@ -1042,86 +1242,63 @@ function onHotkey(kind) {
   }
 }
 
-// registerHotkeys() runs after every dictation: tell about a taken hotkey
-// once, not each time (again only after it worked in between).
-let hotkeyWarned = null;
-function warnHotkey(hotkey, fallbackOk, invalid) {
-  if (hotkeyWarned === hotkey) return;
-  hotkeyWarned = hotkey;
-  const T = trayT();
-  const [taken, sub] = fallbackOk ? T.hotkeyFallback : T.hotkeyFailed;
-  const title = invalid ? T.hotkeyInvalid : taken;
-  showToast([title.replace('{key}', config.hotkey || hotkey), sub], fallbackOk ? 'warning' : 'error', null, 'settings:general');
+// 'ok', 'taken' by another program, or 'invalid': register() throws on an
+// accelerator Electron can't parse.
+function grabHotkey(accelerator, kind) {
+  try {
+    return globalShortcut.register(accelerator, () => onHotkey(kind)) ? 'ok' : 'taken';
+  } catch (e) {
+    console.error(`Hotkey registration error (${accelerator}):`, e.message);
+    return 'invalid';
+  }
 }
 
 function registerHotkeys() {
+  const before = dictateKeys;
   globalShortcut.unregisterAll();
   if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
 
-  const hotkey = configHotkeyToElectron(config.hotkey);
+  let hotkey = configHotkeyToElectron(config.hotkey);
   const mode = config.mode || 'hold_to_speak';
   console.log(`Registering hotkey: ${hotkey} (mode: ${mode})`);
 
-  // register() throws on an accelerator Electron can't parse (invalid).
-  let success = false;
-  let invalid = false;
-  try {
-    success = globalShortcut.register(hotkey, () => onHotkey('dictate'));
-  } catch (e) {
-    console.error('Hotkey registration error:', e);
-    invalid = true;
-  }
-
-  if (!success) {
-    console.error(`✗ Failed to register hotkey: ${hotkey}`);
-    let fallbackOk = false;
-    try {
-      fallbackOk = globalShortcut.register('CmdOrCtrl+Shift+Space', () => {
-        if (!isRecording) startRecording();
-        else stopRecording();
-      });
-    } catch (e) {
-      console.error('Fallback hotkey error:', e);
-    }
-    console.log(fallbackOk ? 'Using fallback: CmdOrCtrl+Shift+Space' : '✗ Fallback hotkey taken too');
-    warnHotkey(hotkey, fallbackOk, invalid);
-  } else {
+  dictateKeys = config.hotkey || FALLBACK_HOTKEY;
+  const got = grabHotkey(hotkey, 'dictate');
+  if (got === 'ok') {
+    hotkeysTold.delete(dictateKeys);
     console.log(`✓ Hotkey registered: ${hotkey} (${mode})`);
-    hotkeyWarned = null;
+  } else {
+    const wanted = dictateKeys;
+    dictateKeys = FALLBACK_HOTKEY;
+    hotkey = configHotkeyToElectron(FALLBACK_HOTKEY);
+    hotkeyTaken(wanted, { fallback: grabHotkey(hotkey, 'dictate') === 'ok', invalid: got === 'invalid' });
   }
 
   // Command mode: select text, hold the second hotkey, speak an instruction.
-  if (config.command_enabled !== false && config.command_hotkey) {
-    const cmdKey = configHotkeyToElectron(config.command_hotkey);
-    try {
-      if (cmdKey.toLowerCase() === hotkey.toLowerCase()) {
-        console.error(`✗ Command hotkey equals the dictation hotkey (${cmdKey}) – skipped`);
-      } else if (globalShortcut.register(cmdKey, () => onHotkey('command'))) {
-        console.log(`✓ Command hotkey registered: ${cmdKey}`);
-      } else {
-        console.error(`✗ Failed to register command hotkey: ${cmdKey}`);
-      }
-    } catch (e) {
-      console.error('Command hotkey registration error:', e);
+  // Agent hotkey (off by default): the dictation goes to a URL instead.
+  const more = [];
+  if (config.command_enabled !== false && config.command_hotkey) more.push(['command', config.command_hotkey]);
+  if (config.agent_enabled === true && config.agent_hotkey) more.push(['agent', config.agent_hotkey]);
+  const used = [hotkey];
+  for (const [kind, keys] of more) {
+    const accelerator = configHotkeyToElectron(keys);
+    if (used.some((k) => sameAccelerator(k, accelerator))) {
+      console.error(`✗ Hotkey for ${kind} equals another one (${accelerator}), skipped`);
+      continue;
+    }
+    used.push(accelerator);
+    const state = grabHotkey(accelerator, kind);
+    if (state === 'ok') {
+      hotkeysTold.delete(keys);
+      console.log(`✓ Hotkey for ${kind} registered: ${accelerator}`);
+    } else {
+      hotkeyTaken(keys, { invalid: state === 'invalid' });
     }
   }
 
-  // Agent hotkey (off by default): the dictation goes to a URL instead.
-  if (config.agent_enabled === true && config.agent_hotkey) {
-    const agentKey = configHotkeyToElectron(config.agent_hotkey);
-    const taken = [hotkey];
-    if (config.command_enabled !== false && config.command_hotkey) taken.push(configHotkeyToElectron(config.command_hotkey));
-    try {
-      if (taken.some((k) => sameAccelerator(k, agentKey))) {
-        console.error(`✗ Agent hotkey equals another hotkey (${agentKey}), skipped`);
-      } else if (globalShortcut.register(agentKey, () => onHotkey('agent'))) {
-        console.log(`✓ Agent hotkey registered: ${agentKey}`);
-      } else {
-        console.error(`✗ Failed to register agent hotkey: ${agentKey}`);
-      }
-    } catch (e) {
-      console.error('Agent hotkey registration error:', e);
-    }
+  if (dictateKeys !== before) {
+    updateTray(trayStatus);
+    pushMainState({ hotkey: dictateHotkey() });
   }
 }
 
@@ -1144,15 +1321,23 @@ function startRecording({ kind = 'dictate' } = {}) {
     return;
   }
   if (!modelLoaded) {
-    showToast(trayT().modelNotReady, 'warning');
+    // One toast per press: hold mode repeats the hotkey ~30×/s, and every
+    // repeat extends the quiet time. Failed is not "still loading": then
+    // the toast says why and where to fix it.
+    const now = Date.now();
+    if (now >= modelHintUntil) {
+      if (modelFailure) showModelFailure();
+      else showToast(trayT().modelNotReady, 'warning');
+    }
+    modelHintUntil = now + 700;
     return;
   }
   isRecording = true;
+  recordingLive = false;
   commandActive = kind === 'command';
   agentActive = kind === 'agent';
   attachments = [];
   closeSuggestion();  // a new dictation supersedes it (and the overlay sits there)
-  sendToOnboarding('recording-started');
   isPaused = false;
   showOverlay();
   // Command mode works on the selection; the AI context stays out of it
@@ -1161,7 +1346,9 @@ function startRecording({ kind = 'dictate' } = {}) {
   updateTray('recording');
 }
 
-function stopRecording() {
+// `auto`: not the user stopped it but NoType, and why ('quiet', 'long',
+// 'suspend'). The backend then keeps the text instead of typing it.
+function stopRecording({ auto = '' } = {}) {
   if (!isRecording) return;    // Nothing to stop
   isRecording = false;
   isPaused = false;
@@ -1176,8 +1363,8 @@ function stopRecording() {
   // Unregister hotkeys during paste to prevent Ctrl+V from triggering
   globalShortcut.unregisterAll();
   recordStopTs = Date.now();
-  if (agentActive) sendToPython('stop_agent', { version: app.getVersion() });
-  else sendToPython(commandActive ? 'stop_command' : 'stop_recording');
+  if (agentActive) sendToPython('stop_agent', { version: app.getVersion(), auto });
+  else sendToPython(commandActive ? 'stop_command' : 'stop_recording', auto ? { auto } : undefined);
   updateTray('processing');
   armPipelineGuard();
 }
@@ -1239,7 +1426,7 @@ function finishTranscription(ok = false, text = '') {
   // enough not to be in the way. Without live text: just a brief flash.
   // Guard: the user may already be recording again by then.
   const hold = showText ? 1400 : (ok ? 420 : 0);
-  if (hold) setTimeout(() => { if (!isRecording) hideOverlay(); }, hold);
+  if (hold) hideOverlayIn(hold);
   else hideOverlay();
   registerHotkeys();
   updateTray('ready');
@@ -1275,7 +1462,7 @@ function finishAgent(result) {
   if (overlayWin && !overlayWin.isDestroyed()) {
     overlayWin.webContents.send('agent-result', agentOverlayData(result, hold));
   }
-  setTimeout(() => { if (!isRecording) hideOverlay(); }, hold);
+  hideOverlayIn(hold);
   registerHotkeys();
   updateTray('ready');
 }
@@ -1288,16 +1475,33 @@ function showAgentHint() {
   const hold = agentHoldMs(result);
   agentHintUntil = now + hold;
   showOverlay({ ...agentOverlayData(result, hold), fresh: true });
-  setTimeout(() => { if (!isRecording) hideOverlay(); }, hold);
+  hideOverlayIn(hold);
 }
 
-function togglePause() {
-  if (!isRecording) return;
-  if (isPaused) {
-    sendToPython('resume_recording');
-  } else {
-    sendToPython('pause_recording');
-  }
+function autoStopTitle(reason) {
+  const T = trayT();
+  return reason === 'long' ? T.autoStopLong : reason === 'suspend' ? T.autoStopSuspend : T.autoStopQuiet;
+}
+
+// ── Standby ──
+// Windows takes the microphone and sometimes the GPU along. The backend looks
+// after both (handle_system), here it is about a dictation that was running
+// and about hotkeys another program may have taken in the meantime.
+function onSuspend() {
+  stopRecording({ auto: 'suspend' });
+  sendToPython('system', { event: 'suspend' });
+}
+
+let resumedAt = 0;
+function onResume() {
+  // Waking up comes as "resume", unlocking after it, on some PCs only one.
+  if (Date.now() - resumedAt < 10_000) return;
+  resumedAt = Date.now();
+  // The time asleep is no missed heartbeat.
+  lastPongTs = Date.now();
+  missedPings = 0;
+  sendToPython('system', { event: 'resume' });
+  if (!isRecording && !isTranscribing) registerHotkeys();
 }
 
 // ── Tray Icon ──
@@ -1322,26 +1526,27 @@ function getTrayBaseImage() {
   return _trayBaseImage;
 }
 
-function createTrayImage(color = '#00d4aa', recording = false) {
+function createTrayImage(color = '#00d4aa', dot = false) {
   const base = getTrayBaseImage();
-  if (!recording) return base;
+  if (!dot) return base;
 
-  // For the recording state, draw a red dot in the upper-right corner of the
-  // base PNG. `toBitmap()` returns BGRA on Windows; `createFromBuffer` expects
-  // the same layout when given a width+height descriptor – so we write BGRA
-  // and don't swap channels. (Bugfix: previous version produced a blue dot.)
+  // Recording (red) and a model that failed to load (amber): a dot in the
+  // upper-right corner of the base PNG. `toBitmap()` returns BGRA on Windows;
+  // `createFromBuffer` expects the same layout when given a width+height
+  // descriptor – so we write BGRA and don't swap channels. (Bugfix: previous
+  // version produced a blue dot.)
   const s = 32;
   const buf = Buffer.from(base.toBitmap());
+  const [red, green, blue] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
   const cx = s - 6, cy = 6, r = 4;
   for (let y = Math.max(0, cy - r); y < Math.min(s, cy + r + 1); y++) {
     for (let x = Math.max(0, cx - r); x < Math.min(s, cx + r + 1); x++) {
       const dx = x - cx, dy = y - cy;
       if (dx * dx + dy * dy <= r * r) {
         const i = (y * s + x) * 4;
-        // BGRA: red = (B=68, G=68, R=239) – #ef4444
-        buf[i]     = 68;   // B
-        buf[i + 1] = 68;   // G
-        buf[i + 2] = 239;  // R
+        buf[i]     = blue;
+        buf[i + 1] = green;
+        buf[i + 2] = red;
         buf[i + 3] = 255;  // A
       }
     }
@@ -1354,6 +1559,7 @@ function createTray() {
   tray = new Tray(icon);
   tray.setToolTip('NoType · Bereit');
   tray.setContextMenu(buildTrayMenu('ready'));
+  tray.on('double-click', () => openMain());
 }
 
 // Boot-time autostart sometimes fires before Explorer is ready to accept tray
@@ -1374,7 +1580,8 @@ let trayStatus = 'ready';   // last status shown, so the menu can be rebuilt as-
 function updateTray(status) {
   if (!tray) return;
   trayStatus = status;
-  const colors = { ready: '#00d4aa', recording: '#ff4444', processing: '#ffaa00', loading: '#888888', paused: '#ffaa00' };
+  // failed: the --warn of the dark design (the taskbar is dark by default).
+  const colors = { ready: '#00d4aa', recording: '#ef4444', processing: '#ffaa00', loading: '#888888', paused: '#ffaa00', failed: '#ffb547' };
   const T = trayT();
   const labels = {
     ready: T.ready,
@@ -1382,27 +1589,36 @@ function updateTray(status) {
     processing: T.processing,
     loading: T.loading,
     paused: T.paused,
+    failed: T.failed,
   };
 
-  // Override status if model not loaded
-  if (!modelLoaded && status === 'ready') status = 'loading';
+  // Override status if model not loaded: still loading, or it failed
+  if (!modelLoaded && status === 'ready') status = modelFailure ? 'failed' : 'loading';
 
   try {
-    tray.setImage(createTrayImage(colors[status] || '#00d4aa', status === 'recording'));
-    const hotkeyLabel = config.hotkey || 'Ctrl+Shift+Space';
+    // Something that runs in an extension (a recording) keeps the red dot,
+    // whatever else happens: it is what says so once its window is hidden.
+    const running = askExtensions('tray').map((t) => t.running).filter(Boolean);
+    const dot = status === 'recording' || running.length ? colors.recording : status === 'failed' ? colors.failed : null;
+    tray.setImage(createTrayImage(dot || colors[status] || '#00d4aa', !!dot));
     const upd = update.state === 'downloading' ? ` · ${T.updLoading.replace('{p}', update.percent)}` : '';
-    tray.setToolTip(`NoType · ${labels[status] || T.ready} (${hotkeyLabel})${upd}`);
+    tray.setToolTip(`NoType · ${labels[status] || T.ready} (${dictateLabel()})${running.map((r) => ` · ${r}`).join('')}${upd}`);
     tray.setContextMenu(buildTrayMenu(status));
   } catch (e) {
     console.error('Tray update error:', e);
   }
+  pushMainState({ status, model: mainModel(), failure: modelFailure, rescue: mainRescue() });
+  askExtensions('status');
 }
+
+function appLang() { return config.app_language === 'en' ? 'en' : 'de'; }
 
 // Minimal tray/toast i18n – the settings window has its own dictionary.
 function trayT() {
   const de = {
     ready: '✓ Bereit', recording: '● Aufnahme …', processing: '⟳ Transkribiere …',
     loading: '⏳ Modell lädt …', paused: '⏸ Pausiert',
+    failed: '⚠ Modell nicht geladen', failedOpen: 'Sprache & Modell öffnen …', failedRetry: '↻  Erneut versuchen',
     today: 'Heute', words: 'Wörter', transcriptions: 'Transkriptionen',
     last7: 'Letzte 7 Tage', last30: 'Letzte 30 Tage',
     history: 'Letzte Transkriptionen', settings: '⚙  Einstellungen', setup: '✦  Einrichtung', autostart: 'Mit Windows starten', quit: '✕  Beenden',
@@ -1412,11 +1628,19 @@ function trayT() {
     backendDead: ['Spracherkennung startet nicht', 'Mehrere Versuche sind gescheitert. NoType einmal neu starten.'],
     modelLoading: 'Lade Modell {model} …', modelReady: '{model} ist bereit',
     modelNotReady: ['Modell lädt noch', 'In ein paar Sekunden noch einmal versuchen.'],
-    modelFailed: ['Modell lässt sich nicht laden', 'Unter „Sprache & Modell“ ein anderes Modell wählen.'],
     transcribeFailed: ['Diktat ließ sich nicht umwandeln', 'Bitte noch einmal diktieren.'],
     transcribeFailedSaved: ['Diktat ließ sich gerade nicht umwandeln', 'Die Aufnahme ist gespeichert, nichts ist verloren.'],
+    autoStopQuiet: 'Aufnahme beendet: 5 Minuten war nichts zu hören',
+    autoStopLong: 'Aufnahme nach einer Stunde beendet',
+    autoStopSuspend: 'Aufnahme beendet: Der PC ging in den Standby',
+    autoStopText: 'Der Text liegt in der Zwischenablage. Mit Strg+V einfügen.',
+    autoStopEmpty: 'Es wurde nichts gesprochen.',
+    autoStopCommand: 'Der Befehl wurde verworfen, dein Text ist unverändert.',
+    hotkeyTaken: ['{keys} ist schon belegt', 'Ein anderes Programm benutzt den Hotkey. Wähle hier einen anderen.',
+      'Ein anderes Programm benutzt den Hotkey. Bis dahin geht Strg+Umschalt+Leertaste.'],
     clipboardMoved: ['Fenster gewechselt, nichts eingefügt', 'Der Text liegt in der Zwischenablage. Mit Strg+V einfügen.'],
     gpuFallback: ['Grafikkarte antwortet nicht', 'NoType arbeitet auf dem Prozessor weiter und wechselt von selbst zurück.'],
+    gpuFallbackMemory: ['Zu wenig Grafikspeicher für das Modell', 'NoType arbeitet auf dem Prozessor weiter. Ein kleineres Modell passt auf die Grafikkarte.'],
     rescueFound: ['Aufnahme von {when} ist noch nicht umgewandelt', '{dur} gesprochen. Der Text kommt in die Zwischenablage.'],
     rescueStarted: 'Aufnahme wird umgewandelt …',
     rescueDone: ['Aufnahme umgewandelt', 'Der Text liegt in der Zwischenablage. Mit Strg+V einfügen.'],
@@ -1431,10 +1655,11 @@ function trayT() {
     commandFailed: ['Befehl ohne Antwort', 'Die lokale KI hat nicht rechtzeitig geantwortet. Noch einmal versuchen.'],
     bootUpdated: 'Auf {v} aktualisiert, NoType ist bereit',
     micFallback: ['Mikrofon „{name}“ nicht gefunden', 'NoType nimmt mit dem Standardmikrofon auf.'],
-    hotkeyFallback: ['Hotkey {key} ist schon belegt', 'Diktieren geht vorerst mit Strg+Umschalt+Leertaste: einmal drücken startet, nochmal drücken stoppt. Unter „Allgemein“ einen anderen wählen.'],
-    hotkeyFailed: ['Hotkey {key} ist schon belegt', 'Diktieren per Hotkey geht gerade nicht. Unter „Allgemein“ einen anderen wählen.'],
-    hotkeyInvalid: 'Hotkey {key} wird nicht erkannt',
+    hotkeyInvalid: ['{keys} geht nicht als Hotkey', 'Diese Kombination kennt Windows nicht. Wähle hier eine andere.'],
     actRestart: 'Neu starten', actSetup: 'Einrichten', actOpen: 'Öffnen', actChange: 'Ändern',
+    actRetry: 'Erneut versuchen',
+    extensionFailed: ['Eine Erweiterung ließ sich nicht laden', 'Diktieren geht weiter. Welche es ist, steht in den Einstellungen.'],
+    openMain: 'NoType öffnen',
     updCheck: 'Nach Updates suchen', updChecking: 'Suche nach Updates …',
     updInstall: '↑  Auf {v} aktualisieren', updDownload: '↑  NoType {v} herunterladen',
     updLoading: 'Update wird geladen: {p} %', updInstalling: 'Update wird installiert …',
@@ -1444,6 +1669,7 @@ function trayT() {
   const en = {
     ready: '✓ Ready', recording: '● Recording …', processing: '⟳ Transcribing …',
     loading: '⏳ Loading model …', paused: '⏸ Paused',
+    failed: '⚠ Model not loaded', failedOpen: 'Open Language & Model …', failedRetry: '↻  Try again',
     today: 'Today', words: 'words', transcriptions: 'transcriptions',
     last7: 'Last 7 days', last30: 'Last 30 days',
     history: 'Recent transcriptions', settings: '⚙  Settings', setup: '✦  Setup', autostart: 'Start with Windows', quit: '✕  Quit',
@@ -1452,11 +1678,19 @@ function trayT() {
     backendDead: ['Speech recognition won’t start', 'Several attempts failed. Restart NoType once.'],
     modelLoading: 'Loading model {model} …', modelReady: '{model} is ready',
     modelNotReady: ['Model still loading', 'Try again in a few seconds.'],
-    modelFailed: ['Model could not be loaded', 'Pick another model under “Language & Model”.'],
     transcribeFailed: ['Dictation could not be transcribed', 'Please dictate again.'],
     transcribeFailedSaved: ['Dictation could not be transcribed right now', 'The recording is saved, nothing is lost.'],
+    autoStopQuiet: 'Recording ended: nothing was heard for 5 minutes',
+    autoStopLong: 'Recording ended after an hour',
+    autoStopSuspend: 'Recording ended: the PC went to sleep',
+    autoStopText: 'The text is on the clipboard. Paste it with Ctrl+V.',
+    autoStopEmpty: 'Nothing was said.',
+    autoStopCommand: 'The command was dropped, your text is unchanged.',
+    hotkeyTaken: ['{keys} is already taken', 'Another program uses this hotkey. Choose a different one here.',
+      'Another program uses this hotkey. Until then, use Ctrl+Shift+Space.'],
     clipboardMoved: ['Window changed, nothing inserted', 'The text is on the clipboard. Paste it with Ctrl+V.'],
     gpuFallback: ['Graphics card is not responding', 'NoType keeps working on the processor and switches back by itself.'],
+    gpuFallbackMemory: ['Not enough graphics memory for the model', 'NoType keeps working on the processor. A smaller model fits on the graphics card.'],
     rescueFound: ['Recording from {when} is not transcribed yet', '{dur} of speech. The text goes to the clipboard.'],
     rescueStarted: 'Transcribing the recording …',
     rescueDone: ['Recording transcribed', 'The text is on the clipboard. Paste it with Ctrl+V.'],
@@ -1471,17 +1705,18 @@ function trayT() {
     commandFailed: ['Command got no answer', 'The local AI did not answer in time. Try again.'],
     bootUpdated: 'Updated to {v}, NoType is ready',
     micFallback: ['Microphone “{name}” not found', 'NoType is recording with the default microphone.'],
-    hotkeyFallback: ['Hotkey {key} is already taken', 'Dictate with Ctrl+Shift+Space for now: press once to start, again to stop. Pick another one under “General”.'],
-    hotkeyFailed: ['Hotkey {key} is already taken', 'Dictating by hotkey does not work right now. Pick another one under “General”.'],
-    hotkeyInvalid: 'Hotkey {key} is not recognized',
+    hotkeyInvalid: ['{keys} does not work as a hotkey', 'Windows does not know this combination. Choose a different one here.'],
     actRestart: 'Restart', actSetup: 'Set up', actOpen: 'Open', actChange: 'Change',
+    actRetry: 'Try again',
+    extensionFailed: ['An extension could not be loaded', 'Dictation keeps working. The settings show which one it is.'],
+    openMain: 'Open NoType',
     updCheck: 'Check for updates', updChecking: 'Checking for updates …',
     updInstall: '↑  Update to {v}', updDownload: '↑  Download NoType {v}',
     updLoading: 'Downloading update: {p} %', updInstalling: 'Installing update …',
     updCurrent: 'NoType {v} is up to date', updFailed: ['Could not reach GitHub', 'Check for updates again later.'],
     locale: 'en-US',
   };
-  return config.app_language === 'en' ? en : de;
+  return appLang() === 'en' ? en : de;
 }
 
 // When a saved recording started: the time, plus the date if it isn't from today.
@@ -1530,8 +1765,8 @@ function buildTrayMenu(status = 'ready') {
     processing: T.processing,
     loading: T.loading,
     paused: T.paused,
+    failed: T.failed,
   };
-  const hotkeyLabel = config.hotkey || 'Ctrl+Shift+Space';
 
   // Reset stats if new day
   if (todayStats.date !== todayKey()) {
@@ -1554,9 +1789,15 @@ function buildTrayMenu(status = 'ready') {
   const w7 = sumRange(7);
   const w30 = sumRange(30);
 
+  const added = askExtensions('tray');
   const items = [
     { label: `NoType · ${labels[status] || T.ready}`, enabled: false },
-    { label: `Hotkey: ${hotkeyLabel}`, enabled: false },
+    ...(status === 'failed' ? [
+      { label: T.failedRetry, click: () => retryModelLoad() },
+      { label: T.failedOpen, click: () => openSettings('speech') },
+    ] : []),
+    ...added.filter((t) => t.running).map((t) => ({ label: t.running, enabled: false })),
+    { label: `Hotkey: ${dictateLabel()}`, enabled: false },
     {
       label: `${T.today}: ${todayStats.count} · ~${todayStats.words} ${T.words}`,
       submenu: [
@@ -1565,6 +1806,9 @@ function buildTrayMenu(status = 'ready') {
         { label: `${T.last30}: ${w30.count} ${T.transcriptions}, ~${w30.words} ${T.words}`, enabled: false },
       ],
     },
+    { type: 'separator' },
+    { label: T.openMain, click: () => openMain() },
+    ...added.flatMap((t) => t.items || []),
     { type: 'separator' },
   ];
 
@@ -1588,7 +1832,7 @@ function buildTrayMenu(status = 'ready') {
   // Clipboard history
   if (clipboardHistory.length > 0) {
     items.push({ label: T.history, enabled: false });
-    clipboardHistory.forEach((entry, i) => {
+    clipboardHistory.slice(0, TRAY_HISTORY).forEach((entry) => {
       const preview = entry.text.length > 45 ? entry.text.slice(0, 45) + '…' : entry.text;
       const time = new Date(entry.time).toLocaleTimeString(T.locale, { hour: '2-digit', minute: '2-digit' });
       items.push({
@@ -1621,11 +1865,22 @@ function buildTrayMenu(status = 'ready') {
   return Menu.buildFromTemplate(items);
 }
 
+// A window can paint ('ready-to-show') before its page has run its scripts.
+// Whatever is sent in between is lost, so messages wait until it has loaded.
+function whenLoaded(win, run) {
+  const go = () => { if (!win.isDestroyed()) run(); };
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', go);
+  else go();
+}
+function whenShowable(win, run) {
+  win.once('ready-to-show', () => { if (!win.isDestroyed()) whenLoaded(win, run); });
+}
+
 // ── Settings Window ──
 // pane: optional section to land on ('speech', 'cleanup', 'system', …).
 function openSettings(pane) {
   if (settingsWin && !settingsWin.isDestroyed()) {
-    if (pane) settingsWin.webContents.send('show-pane', pane);
+    if (pane) whenLoaded(settingsWin, () => settingsWin.webContents.send('show-pane', pane));
     settingsWin.focus();
     return;
   }
@@ -1651,13 +1906,15 @@ function openSettings(pane) {
   // With unsaved changes the page holds the window open and asks (its
   // beforeunload). Quitting NoType must not wait for that answer.
   settingsWin.webContents.on('will-prevent-unload', (e) => { if (quitRequested) e.preventDefault(); });
-  settingsWin.once('ready-to-show', () => {
+  whenShowable(settingsWin, () => {
     settingsWin.webContents.send('set-theme', currentTheme(), currentGas());
     settingsWin.show();
     pushConfigToSettings();
     // Sync model status
     if (modelLoaded && modelInfo) {
       settingsWin.webContents.send('model-ready', modelInfo);
+    } else if (modelFailure) {
+      settingsWin.webContents.send('model-failed', modelFailure);
     }
     if (pane) settingsWin.webContents.send('show-pane', pane);
   });
@@ -1695,12 +1952,12 @@ function openOnboarding() {
     },
   });
   onboardingWin.loadFile(path.join(__dirname, 'onboarding.html'));
-  onboardingWin.once('ready-to-show', () => {
-    if (!onboardingWin || onboardingWin.isDestroyed()) return;
+  whenShowable(onboardingWin, () => {
     onboardingWin.webContents.send('set-theme', currentTheme(), currentGas());
     onboardingWin.show();
     onboardingWin.webContents.send('config', configForSettings(config));
     if (modelLoaded && modelInfo) onboardingWin.webContents.send('model-ready', modelInfo);
+    else if (modelFailure) onboardingWin.webContents.send('model-failed', modelFailure);
   });
   onboardingWin.on('closed', () => {
     onboardingWin = null;
@@ -1730,17 +1987,26 @@ function sendToOnboarding(channel, data) {
 const appWindows = () => ({
   'settings.html': settingsWin, 'onboarding.html': onboardingWin, 'toast.html': toastWin,
   'suggest.html': suggestWin, 'update.html': updateWin, 'overlay.html': overlayWin,
+  'main-window.html': mainWin,
 });
+
+function fromApp(channel, event) {
+  const page = senderPage(event, appWindows());
+  if (allowSender(channel, page)) return true;
+  console.warn(`IPC '${channel}' from ${page || '(not an app window)'} dropped`);
+  return false;
+}
 
 function onIpc(channel, handler) {
   ipcMain.on(channel, (event, ...args) => {
-    const page = senderPage(event, appWindows());
-    if (!allowSender(channel, page)) {
-      console.warn(`IPC '${channel}' from ${page || '(not an app window)'} dropped`);
-      return;
-    }
-    handler(event, ...args);
+    if (fromApp(channel, event)) handler(event, ...args);
+    else event.returnValue = null;   // a page that waits (sendSync) must not hang
   });
+}
+
+// The same for the channels a page waits on: it gets null.
+function handleIpc(channel, handler) {
+  ipcMain.handle(channel, (event, ...args) => (fromApp(channel, event) ? handler(event, ...args) : null));
 }
 
 // Settings need a config even when the backend is down – answer from our own
@@ -1752,7 +2018,7 @@ function pushConfigToSettings() {
 
 onIpc('save-config', (_, input) => {
   // Known keys with a fitting type only; the log names the rest, no values.
-  const { config: newConfig, rejected } = filterConfig(input);
+  const { config: newConfig, rejected } = filterConfig(input, extensionDefaults());
   if (rejected.length) console.warn(`save-config: ignored ${rejected.join(', ')}`);
   if (!newConfig || !Object.keys(newConfig).length) return;
   // 1) Persist FIRST, here in the main process. This used to only forward to
@@ -1764,25 +2030,35 @@ onIpc('save-config', (_, input) => {
   const autostartChanged = typeof newConfig.autostart === 'boolean' && newConfig.autostart !== autostartEnabled();
   const prevTheme = currentTheme();
   const prevGas = currentGas();
-  const prevHistory = historyEnabled();
+  const wasKeeping = keepDictations();
   config = { ...config, ...newConfig };
-  if (prevHistory && !historyEnabled()) saveHistory();  // drop the stored dictations now
   syncThemeSource();
   if (currentTheme() !== prevTheme || currentGas() !== prevGas) broadcastTheme();
+  if (newConfig.app_language) {
+    sendToWindow(mainWin, 'app-lang', newConfig.app_language);
+    askExtensions('look');
+  }
   if (autostartChanged) {
     setAutostart(newConfig.autostart);
     updateTray(trayStatus);   // the tray menu's checkbox
   }
   writeConfigToDisk();
   if (hotkeySignature(config) !== prevKeys) registerHotkeys();
+  // Switched off: what is stored goes now, not with the next dictation.
+  if (wasKeeping && !keepDictations()) {
+    clipboardHistory = [];
+    saveHistory();
+    updateTray(trayStatus);
+    pushMainState({ history: clipboardHistory });
+  }
+  pushMainState(mainConfig());
   // The setup guide's last step saves first_run_complete before it closes.
   scheduleFirstUpdateCheck(config);
 
   const modelChanged = !!newConfig.model_size && newConfig.model_size !== prevModel;
   if (modelChanged) {
     pendingModelSwitch = newConfig.model_size;
-    modelLoaded = false;
-    updateTray('loading');
+    showModelLoading({ model: newConfig.model_size });
     showToast(trayT().modelLoading.replace('{model}', modelLabel(newConfig.model_size)), 'warning');
   }
 
@@ -1790,20 +2066,17 @@ onIpc('save-config', (_, input) => {
   //    settings.json, so the change takes effect either way – and a model
   //    downgrade is precisely the fix for a backend that crashed on a model
   //    too big for the machine, so the circuit breaker gets a fresh start.
+  //    One that is still ending restarts by itself and reads it as well.
   if (pythonProcess && pythonProcess.stdin.writable) {
     sendToPython('save_config', newConfig);
-  } else if (!quitRequested) {
-    consecutiveFastCrashes = 0;
-    crashToastShown = false;
-    backendGaveUp = false;
-    startPython();
+  } else if (!pythonProcess && !quitRequested) {
+    restartBackend();
   }
 });
 onIpc('get-config', () => pushConfigToSettings());
-onIpc('get-history', () => pushHistoryToSettings());
-onIpc('clear-history', () => clearHistory());
 onIpc('list-devices', () => sendToPython('list_devices'));
 onIpc('list-models', () => sendToPython('list_models'));
+onIpc('retry-model', () => retryModelLoad());
 onIpc('hotkey-capture', (_, active) => {
   // A page is recording a new key combo – the global shortcut must not fire
   // (and start a dictation) while the user presses keys to define it.
@@ -1811,7 +2084,7 @@ onIpc('hotkey-capture', (_, active) => {
   else if (!isRecording && !isTranscribing) registerHotkeys();
 });
 onIpc('open-onboarding', () => openOnboarding());
-onIpc('open-settings', () => openSettings());
+onIpc('open-settings', (_, pane) => openSettings(pane || undefined));
 onIpc('close-onboarding', () => {
   // Finished or dismissed – either way, don't show the wizard again.
   markOnboardingDone();
@@ -1859,7 +2132,7 @@ function showSuggestion(items) {
   suggestItems = items;
   const win = new BrowserWindow({
     width: 620,
-    height: 72,
+    height: 96,          // room for the pill's soft shadow
     show: false,
     frame: false,
     transparent: true,
@@ -1882,21 +2155,20 @@ function showSuggestion(items) {
   // them through (toggled from the page's hover events).
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'suggest.html'));
-  win.once('ready-to-show', () => {
-    if (win.isDestroyed()) return;
+  whenShowable(win, () => {
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const { x, y, width, height } = display.workArea;
     const b = win.getBounds();
-    win.setPosition(x + Math.round((width - b.width) / 2), y + height - b.height - 44);
+    win.setPosition(x + Math.round((width - b.width) / 2), y + height - b.height - 32);
     win.webContents.send('set-theme', currentTheme(), currentGas());
-    win.webContents.send('suggest-data', { items, lang: config.app_language === 'en' ? 'en' : 'de' });
+    win.webContents.send('suggest-data', { items, lang: appLang() });
     win.showInactive();
   });
   armSuggestTimer(10_000);
   win.on('closed', () => { if (suggestWin === win) closeSuggestion(); });
 }
 
-// Same rules as adding in Settings → Wörterbuch: a new spelling for a known
+// Same rules as adding in the main window's dictionary: a new spelling for a known
 // mistake replaces the old one, the exact reverse pair goes.
 function learnDictionary(items) {
   let entries = Array.isArray(config.dictionary) ? config.dictionary.slice() : [];
@@ -1911,7 +2183,7 @@ function learnDictionary(items) {
   config.dictionary = entries;
   writeConfigToDisk();
   sendToPython('save_config', { dictionary: entries });
-  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('dictionary', entries);
+  pushMainState({ dictionary: entries });
 }
 
 onIpc('suggest-hover', (_, hovering) => {
@@ -1930,35 +2202,30 @@ onIpc('suggest-answer', (_, learn) => {
 });
 
 // ── Stats Tracking ──
-function trackStats(text) {
+function trackStats(text, language) {
   // Reset today's bucket if the day has rolled over
   const tk = todayKey();
   if (todayStats.date !== tk) {
     todayStats = { date: tk, count: 0, words: 0 };
   }
+  const words = text.trim().split(/\s+/).length;
   todayStats.count++;
-  todayStats.words += text.trim().split(/\s+/).length;
+  todayStats.words += words;
+  if (language) {
+    todayStats.langs = todayStats.langs || {};
+    todayStats.langs[language] = (todayStats.langs[language] || 0) + words;
+  }
   historySaver.schedule();  // also persists statsByDate
+  pushMainState({ stats: mainStats() });
 }
 
 // ── Clipboard History ──
 function addToHistory(text) {
   clipboardHistory.unshift({ text, time: Date.now() });
-  if (clipboardHistory.length > MAX_HISTORY) clipboardHistory.pop();
+  pruneHistory();
   historySaver.schedule();
   updateTray('ready');  // Refresh menu with new history
-  pushHistoryToSettings();  // dictionary pane: learn from recent dictations
-}
-
-function clearHistory() {
-  clipboardHistory = [];
-  historySaver.flush();
-  updateTray(trayStatus);
-  pushHistoryToSettings();
-}
-
-function pushHistoryToSettings() {
-  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('history', clipboardHistory);
+  pushMainState({ history: clipboardHistory });
 }
 
 // ── Toast Notification ──
@@ -1979,12 +2246,54 @@ function armToastTimer(ms) {
 
 // Backend errors arrive as English developer text; the user gets the cause
 // and the next step instead. Unknown messages keep their text as the detail.
+// (A model that won't load: setModelFailed.)
 function showBackendError(message) {
   const T = trayT();
   if (message === 'Not recording') return;   // stray stop, nothing for the user to do
-  if (message.startsWith('Model load failed')) showToast(T.modelFailed, 'error', null, 'settings:speech');
-  else if (message.startsWith('Device listing failed')) showToast(T.devicesFailed, 'error');
+  if (message.startsWith('Device listing failed')) showToast(T.devicesFailed, 'error');
   else showToast([T.unknownError, message], 'error');
+}
+
+// No model could be loaded. Unlike a 9-second toast this stays: tray,
+// main window, settings and setup guide show it, and the hotkey answers with
+// it, until a model loads (model_loading / model_ready clear it).
+function setModelFailed(data, { toast = true } = {}) {
+  modelLoaded = false;
+  modelFailure = normalizeFailure(data);
+  console.error(`Model failed (${modelFailure.code}): ${modelFailure.message}`);
+  if (!isRecording && !isTranscribing) updateTray('ready');   // shown as 'failed'
+  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('model-failed', modelFailure);
+  sendToOnboarding('model-failed', modelFailure);
+  if (toast) showModelFailure();
+}
+
+// A (re)load is under way (model_loading, a model switch, a backend that
+// starts again): no model, no failure, until it says how that went.
+function showModelLoading(data = {}) {
+  modelLoaded = false;
+  modelFailure = null;
+  if (!isRecording && !isTranscribing) updateTray('loading');
+  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('model-loading', data);
+  sendToOnboarding('model-loading', data);
+}
+
+function showModelFailure() {
+  // The toast's second line holds two lines of text: the next step only.
+  // Settings and setup guide show the whole hint.
+  const { title, step } = failureText(modelFailure, appLang());
+  showToast([title, step], 'error', null, failureAction(modelFailure));
+}
+
+// "Try again" (toast, tray, main window, settings, setup guide): the backend
+// loads the model once more, or a backend that gave up after crashing
+// starts again. The answer is model_loading, then model_ready or model_failed.
+function retryModelLoad() {
+  if (modelLoaded || quitRequested) return;
+  if (pythonProcess && pythonProcess.stdin.writable) {
+    sendToPython('retry_model');
+  } else if (backendGaveUp) {   // during a restart back-off one is coming anyway
+    restartBackend();
+  }
 }
 
 function showToast(msg, type = 'success', stats = null, action = null) {
@@ -1993,6 +2302,7 @@ function showToast(msg, type = 'success', stats = null, action = null) {
   const [title, sub] = Array.isArray(msg) ? msg : [String(msg || ''), ''];
   const T = trayT();
   const actionLabel = !action ? '' : action === 'restart' ? T.actRestart
+    : action === 'model:retry' ? T.actRetry
     : action === 'settings:cleanup' ? T.actSetup
     : action === 'settings:system' || action === 'settings:general' ? T.actChange
     : action.startsWith('rescue:') ? T.actRescue : T.actOpen;
@@ -2005,7 +2315,7 @@ function showToast(msg, type = 'success', stats = null, action = null) {
   // touching the global raced that and crashed with "getBounds of null".
   const win = new BrowserWindow({
     width: calm ? 520 : 580,
-    height: calm ? 56 : 96,
+    height: calm ? 96 : 112,   // room for the soft shadow
     show: false,
     frame: false,
     transparent: true,
@@ -2031,21 +2341,20 @@ function showToast(msg, type = 'success', stats = null, action = null) {
   else win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'toast.html'));
 
-  win.once('ready-to-show', () => {
-    if (win.isDestroyed()) return;
+  whenShowable(win, () => {
     const cursor = screen.getCursorScreenPoint();
     const display = screen.getDisplayNearestPoint(cursor);
     const { x, y, width, height } = display.workArea;
     const b = win.getBounds();
     win.setPosition(
       x + Math.round((width - b.width) / 2),
-      y + height - b.height - 50
+      y + height - b.height - (calm ? 30 : 42)
     );
     win.webContents.send('set-theme', currentTheme(), currentGas());
     win.showInactive();
     win.webContents.send('toast-data', {
       text: title, sub, type, stats, action, actionLabel, dwell,
-      lang: config.app_language === 'en' ? 'en' : 'de',
+      lang: appLang(),
     });
   });
 
@@ -2069,8 +2378,13 @@ onIpc('toast-hover', (_, hovering) => {
 onIpc('toast-action', (_, action) => {
   if (toastWin && !toastWin.isDestroyed()) toastWin.close();
   if (action === 'restart') { app.relaunch(); quitApp(); }
+  else if (action === 'model:retry') retryModelLoad();
   else if (typeof action === 'string' && action.startsWith('settings:')) openSettings(action.slice(9));
   else if (typeof action === 'string' && action.startsWith('rescue:')) runRescue(action.slice(7));
+  else if (typeof action === 'string' && action.startsWith('ext:')) {
+    const [, id, ...name] = action.split(':');
+    askExtension(extensions.find((x) => x.id === id), 'action', name.join(':'));
+  }
 });
 
 // ── Updates ──
@@ -2081,6 +2395,7 @@ onIpc('toast-action', (_, action) => {
 // can replace itself; the portable ZIP and an unpacked build get a link to the
 // release page instead.
 const RELEASES_URL = 'https://github.com/MJM-DEVS/NoType/releases/latest';
+const EXTENSION_GUIDE_URL = 'https://github.com/MJM-DEVS/NoType/blob/main/docs/extensions.md';
 const UPDATE_FIRST_CHECK_MS = 20_000;
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const CAN_SELF_UPDATE = IS_PACKAGED &&
@@ -2211,7 +2526,7 @@ function startUpdate() {
   autoUpdater.downloadUpdate().catch(() => {});    // failures arrive as 'error'
 }
 
-const updateBusy = () => isRecording || isTranscribing;
+const updateBusy = () => isRecording || isTranscribing || askExtensions('busy').length > 0;
 
 function offerUpdate(force = false) {
   if (update.state !== 'available' || updateOfferPending) return;
@@ -2248,18 +2563,20 @@ function installUpdate() {
   const run = () => {
     if (started) return;
     started = true;
-    for (const w of [overlayWin, settingsWin, onboardingWin, suggestWin, toastWin, updateWin]) {
+    for (const w of [overlayWin, settingsWin, onboardingWin, mainWin, suggestWin, toastWin, updateWin]) {
       if (w && !w.isDestroyed()) try { w.destroy(); } catch (_) {}
     }
     if (tray) try { tray.destroy(); } catch (_) {}
     autoUpdater.quitAndInstall(true, true);   // silent installer, NoType starts again afterwards
   };
+  const need = askExtensions('quit');   // same say as in quitApp()
   const proc = pythonProcess;
   if (!proc) { run(); return; }
   proc.once('close', run);
-  sendToPython('quit');
-  setTimeout(() => { try { proc.kill(); } catch (_) {} }, 4000);
-  setTimeout(run, 6000);
+  setTimeout(() => sendToPython('quit'), Math.max(0, ...need.map((n) => n.lead || 0)));
+  const wait = Math.min(10_000, Math.max(4000, ...need.map((n) => n.wait || 0)));
+  setTimeout(() => { try { proc.kill(); } catch (_) {} }, wait);
+  setTimeout(run, wait + 2000);
 }
 
 function closeUpdatePill() {
@@ -2299,8 +2616,7 @@ function showUpdatePill(kind) {
   updateWin = win;
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'update.html'));
-  win.once('ready-to-show', () => {
-    if (win.isDestroyed()) return;
+  whenShowable(win, () => {
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const { x, y, width, height } = display.workArea;
     const b = win.getBounds();
@@ -2334,11 +2650,382 @@ onIpc('update-action', (_, action) => {
   }
 });
 
+// ── Main Window ──
+function sendToWindow(win, channel, ...args) {
+  if (win && !win.isDestroyed()) {
+    try { win.webContents.send(channel, ...args); } catch (_) { /* window closing */ }
+  }
+}
+
+// NoType itself: what you work with, apart from the settings. view: 'start'
+// (the default), 'dictations', 'dictionary' or a view an extension brings.
+function openMain(view) {
+  if (mainWin && !mainWin.isDestroyed()) {
+    if (view) whenLoaded(mainWin, () => sendToWindow(mainWin, 'show-view', view));
+    if (mainWin.isMinimized()) mainWin.restore();
+    mainWin.show();
+    mainWin.focus();
+    return;
+  }
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const win = new BrowserWindow({
+    width: Math.min(1280, area.width),
+    height: Math.min(820, area.height),
+    minWidth: 1010,
+    minHeight: 620,
+    show: false,
+    resizable: true,
+    frame: false,
+    backgroundColor: wallColor(),
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  mainWin = win;
+  win.loadFile(path.join(__dirname, 'main-window.html'), { query: { view: view || 'start' } });
+  whenShowable(win, () => {
+    sendToWindow(win, 'set-theme', currentTheme(), currentGas());
+    sendToWindow(win, 'app-lang', config.app_language || 'de');
+    win.show();
+  });
+  win.on('maximize', () => pushMainState({ maximized: true }));
+  win.on('unmaximize', () => pushMainState({ maximized: false }));
+  win.on('closed', () => { if (mainWin === win) mainWin = null; });
+}
+
+// The main window asks once for everything and then gets what changed.
+function pushMainState(patch) { sendToWindow(mainWin, 'main-state', patch); }
+
+function mainModel() {
+  return modelLoaded && modelInfo ? { model: modelInfo.model, device: modelInfo.device } : null;
+}
+
+function mainRescue() {
+  return { items: rescueItems.map(i => ({ id: i.id, started: i.started, seconds: i.seconds })), running: rescueRunning };
+}
+
+function mainStats() {
+  return { ...statsByDate, [todayStats.date]: todayBucket() };
+}
+
+function mainConfig() {
+  return { keep: keepDictations(), hotkey: dictateHotkey() };
+}
+
+onIpc('main-get-state', () => {
+  pushMainState({
+    ...mainConfig(),
+    version: app.getVersion(),
+    status: !modelLoaded && trayStatus === 'ready' ? (modelFailure ? 'failed' : 'loading') : trayStatus,
+    model: mainModel(),
+    failure: modelFailure,
+    rescue: mainRescue(),
+    history: clipboardHistory,
+    stats: mainStats(),
+    dictionary: Array.isArray(config.dictionary) ? config.dictionary : [],
+    vocab: config.initial_prompt || '',
+    learn: config.learn_corrections !== false,
+    maximized: !!(mainWin && !mainWin.isDestroyed() && mainWin.isMaximized()),
+  });
+});
+
+onIpc('main-window', (_, action) => {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  if (action === 'minimize') mainWin.minimize();
+  else if (action === 'maximize') { if (mainWin.isMaximized()) mainWin.unmaximize(); else mainWin.maximize(); }
+  else if (action === 'close') mainWin.close();
+});
+
+handleIpc('dictations-count', () => clipboardHistory.length);
+
+// One dictation by its time, or all of them.
+onIpc('dictation', (_, action, time) => {
+  if (action === 'copy') {
+    const entry = clipboardHistory.find(e => e.time === time);
+    if (entry) clipboard.writeText(entry.text);
+    return;
+  }
+  if (action === 'delete') clipboardHistory = clipboardHistory.filter(e => e.time !== time);
+  else if (action === 'clear') clipboardHistory = [];
+  else return;
+  historySaver.schedule();
+  updateTray(trayStatus);
+  pushMainState({ history: clipboardHistory });
+});
+
+onIpc('rescue-action', (_, action, id) => {
+  if (action === 'run') runRescue(String(id));
+  else if (action === 'open') { if (rescueDir) shell.openPath(rescueDir); }
+  else if (action === 'delete') sendToPython('rescue_delete');
+});
+
+// ── Extensions ──
+// NoType itself dictates. What goes beyond that is an extension: a folder in
+// userData/extensions with its own backend part, main process part and pages
+// (lib/extensions.js knows the format, docs/extensions.md describes it). It
+// runs with NoType's rights, and it never stands in the way of dictating:
+// whatever it throws ends up in the log.
+//
+// The library is a folder of them that comes with NoType. They run from there,
+// so an update of NoType is one of theirs too; `extensions_library` names the
+// ones the user wants.
+let extensions = [];              // running: { id, dir, manifest, hooks, on, handle }
+let extensionFolders = [];        // every one that was there at the start: { dir, id, manifest | error, installed, library }
+let extensionLibrary = [];        // what the library offers: { dir, id, manifest }
+const extensionsBroken = new Set();
+let extensionPack = '';           // the file picked in the settings, until it is confirmed
+
+function extensionsRoot() { return path.join(USER_DATA_DIR, 'extensions'); }
+function libraryRoot() {
+  return IS_PACKAGED ? path.join(process.resourcesPath, 'library') : process.env.NOTYPE_LIBRARY || path.join(ROOT_DIR, 'library');
+}
+
+function loadExtensions() {
+  const root = extensionsRoot();
+  extensionFiles.settle(root);
+  extensionLibrary = extensionFiles.scan(libraryRoot()).filter((x) => {
+    if (x.error) console.error(`Library: ${x.id} can't run: ${x.error}`);
+    return !x.error;
+  });
+  extensionFolders = extensionFiles.scan(root).map((x) => ({ ...x, installed: true }));
+  // A run from the source folder takes the ones next to it, before installed ones.
+  if (!IS_PACKAGED) {
+    const own = extensionFiles.scan(process.env.NOTYPE_EXTENSIONS || path.join(ROOT_DIR, 'extensions'));
+    extensionFolders = [...own, ...extensionFolders.filter((x) => !own.some((o) => o.id === x.id))];
+  }
+  // A name from the library is taken: nothing else runs in its place.
+  extensionFolders = [
+    ...extensionLibrary.filter((x) => libraryChosen().includes(x.id)).map((x) => ({ ...x, library: true })),
+    ...extensionFolders.filter((x) => !extensionLibrary.some((l) => l.id === x.id)),
+  ];
+  const off = extensionsOff();
+  for (const { id, dir, manifest, error } of extensionFolders) {
+    if (error) { console.error(`Extension ${id} can't run: ${error}`); continue; }
+    if (off.includes(id)) continue;
+    const x = { id, dir, manifest, hooks: {}, on: {}, handle: {} };
+    config = { ...manifest.config, ...config };
+    try {
+      if (manifest.main) x.hooks = require(path.join(dir, manifest.main)).activate(extensionHost(x)) || {};
+      extensions.push(x);
+      console.log(`✓ Extension ${id} ${manifest.version}`);
+    } catch (e) {
+      extensionsBroken.add(id);
+      console.error(`Extension ${id} could not be loaded:`, e);
+    }
+  }
+}
+
+function extensionsOff() { return Array.isArray(config.extensions_off) ? config.extensions_off : []; }
+function libraryChosen() { return Array.isArray(config.extensions_library) ? config.extensions_library : []; }
+
+// What NoType offers an extension in the main process.
+function extensionHost(x) {
+  const named = (which) => (which === 'main' ? mainWin : which === 'settings' ? settingsWin : which);
+  return {
+    api: extensionFiles.API,
+    dir: x.dir,
+    dataDir: USER_DATA_DIR,
+    preload: PRELOAD,
+    config: () => config,
+    lang: appLang,
+    modelFailed: () => !modelLoaded && !!modelFailure,
+    // To its backend part.
+    send: (command, data) => sendToPython(command, data),
+    // To its scripts in a window: 'main', 'settings' or one of its own.
+    sendTo: (win, type, data) => sendToWindow(named(win), 'ext', x.id, type, data),
+    // From there: notype.extension(id).send(type, …) and .invoke(type, …).
+    on: (type, fn) => { x.on[type] = fn; },
+    handle: (type, fn) => { x.handle[type] = fn; },
+    window: (which) => { const w = named(which); return w && !w.isDestroyed() ? w : null; },
+    // Theme and language for a window of its own.
+    dress: (win) => {
+      sendToWindow(win, 'set-theme', currentTheme(), currentGas());
+      sendToWindow(win, 'app-lang', config.app_language || 'de');
+    },
+    // Shows a window of its own once its page listens: messages sent earlier are lost.
+    whenShowable: (win, run) => whenShowable(win, run),
+    // message: [title, what to do now]; action: a name for its action() hook.
+    toast: (message, kind, action) => showToast(message, kind, null, action ? `ext:${x.id}:${action}` : null),
+    openMain: (view) => openMain(view),
+    openSettings: (pane) => openSettings(pane),
+    retryModel: () => retryModelLoad(),
+    refreshTray: () => updateTray(trayStatus),
+  };
+}
+
+function askExtension(x, hook, ...args) {
+  if (!x || typeof x.hooks[hook] !== 'function') return null;
+  try { return x.hooks[hook](...args) || null; } catch (e) {
+    console.error(`Extension ${x.id}, ${hook}:`, e);
+    return null;
+  }
+}
+
+// Asks all of them, returns the answers there were.
+function askExtensions(hook, ...args) {
+  return extensions.map((x) => askExtension(x, hook, ...args)).filter(Boolean);
+}
+
+// Only the main window, the settings and the extension's own windows (pages
+// from its folder, which the navigation guard keeps there) may talk to it.
+function extensionFor(event, id) {
+  const x = extensions.find((e) => e.id === id);
+  if (!x) return null;
+  if (allowSender('ext', senderPage(event, appWindows()))) return x;
+  const frame = event.senderFrame;
+  if (frame && !frame.parent && isAppFile(frame.url, x.dir)) return x;
+  console.warn(`IPC to extension ${x.id} from a foreign window dropped`);
+  return null;
+}
+ipcMain.on('ext', (event, id, type, ...args) => {
+  const x = extensionFor(event, id);
+  if (!x || !Object.hasOwn(x.on, type)) return;
+  try { x.on[type](...args); } catch (e) { console.error(`Extension ${id}, ${type}:`, e); }
+});
+ipcMain.handle('ext-invoke', (event, id, type, ...args) => {
+  const x = extensionFor(event, id);
+  return x && Object.hasOwn(x.handle, type) ? x.handle[type](...args) : null;
+});
+
+// The settings the running extensions brought, with their defaults: what a
+// page may save besides NoType's own.
+function extensionDefaults() { return Object.assign({}, ...extensions.map((x) => x.manifest.config)); }
+
+// The scripts and styles a page loads after its own.
+onIpc('ext-assets', (event) => {
+  const page = senderPage(event, appWindows()) === 'settings.html' ? 'settings' : 'main';
+  const url = (x, rel) => pathToFileURL(path.join(x.dir, rel)).href;
+  event.returnValue = extensions.filter((x) => x.manifest.ui[page]).map((x) => ({
+    id: x.id,
+    icon: extensionFiles.iconOf(x.dir, x.manifest),
+    styles: x.manifest.ui[page].styles.map((rel) => url(x, rel)),
+    scripts: x.manifest.ui[page].scripts.map((rel) => url(x, rel)),
+  }));
+});
+
+// ── Extensions: the settings pane ──
+// state: 'on' | 'off' | 'error' is what runs now, next: 'on' | 'off' |
+// 'install' | 'update' | 'remove' what the next start changes.
+function extensionsState() {
+  const off = extensionsOff();
+  const chosen = libraryChosen();
+  const waiting = extensionFiles.pending(extensionsRoot());
+  const isRunning = (id) => extensions.some((x) => x.id === id);
+  // One from the library that was given up is gone at once, unless it still runs.
+  const there = extensionFolders.filter((x) => !x.library || chosen.includes(x.id) || isRunning(x.id));
+  const items = there.map(({ id, dir, manifest, error, installed, library }) => {
+    const running = isRunning(id);
+    const wanted = !off.includes(id);
+    const later = installed && waiting[id];
+    const shown = manifest || { name: id, description: '', version: '' };
+    const broken = extensionsBroken.has(id);
+    return {
+      id, name: shown.name, description: shown.description, version: shown.version,
+      state: error || broken ? 'error' : running ? 'on' : 'off',
+      error: error || '',
+      icon: extensionFiles.iconOf(dir, manifest),
+      wanted, installed: !!(installed || library), library: !!library,
+      view: running && manifest.ui.main.scripts.length > 0,
+      next: library && !chosen.includes(id) ? 'remove'
+        : later ? (later.remove ? 'remove' : 'update')
+        : error || wanted === running || (broken && wanted) ? '' : wanted ? 'on' : 'off',
+      nextVersion: later && later.manifest ? later.manifest.version : '',
+    };
+  });
+  for (const [id, { manifest }] of Object.entries(waiting)) {
+    if (!manifest || items.some((i) => i.id === id)) continue;
+    items.push({
+      id, name: manifest.name, description: manifest.description, version: manifest.version,
+      icon: extensionFiles.iconOf(path.join(extensionsRoot(), `${id}.new`), manifest),
+      state: 'off', error: '', wanted: !off.includes(id), installed: true, next: 'install', nextVersion: '',
+    });
+  }
+  const library = [];
+  for (const { id, dir, manifest } of extensionLibrary) {
+    if (items.some((i) => i.id === id)) continue;
+    const { name, description, version } = manifest;
+    const shown = { id, name, description, version, icon: extensionFiles.iconOf(dir, manifest), library: true };
+    if (!chosen.includes(id)) library.push(shown);
+    else items.push({ ...shown, state: 'off', error: '', wanted: !off.includes(id), installed: true, next: 'install', nextVersion: '' });
+  }
+  return { items, library, restart: items.some((i) => i.next && !(i.next === 'install' && !i.wanted)) };
+}
+
+// In a list of ids in the settings or not.
+function setExtension(key, id, isIn) {
+  const list = (Array.isArray(config[key]) ? config[key] : []).filter((x) => x !== id);
+  config[key] = isIn ? [...list, id] : list;
+  writeConfigToDisk();
+  sendToPython('save_config', { [key]: config[key] });
+}
+const inLibrary = (id) => extensionLibrary.some((x) => x.id === id);
+
+handleIpc('extensions', async (_, action, id) => {
+  const root = extensionsRoot();
+  try {
+    if (action === 'pick') {
+      const options = {
+        properties: ['openFile'],
+        filters: [{ name: 'NoType', extensions: [extensionFiles.PACK_EXT, 'zip'] }],
+      };
+      const parent = settingsWin && !settingsWin.isDestroyed() ? settingsWin : null;
+      const res = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+      if (res.canceled || !res.filePaths[0]) return null;
+      const { manifest } = extensionFiles.openPack(res.filePaths[0]);
+      if (inLibrary(manifest.id)) throw Object.assign(new Error(`${manifest.id} is in the library`), { code: 'library' });
+      extensionPack = res.filePaths[0];
+      const there = extensionFolders.find((x) => x.id === manifest.id && x.manifest);
+      return {
+        pack: {
+          id: manifest.id, name: manifest.name, description: manifest.description,
+          version: manifest.version, replaces: there ? there.manifest.version : '',
+        },
+      };
+    }
+    if (action === 'install' && extensionPack) {
+      const file = extensionPack;
+      extensionPack = '';
+      setExtension('extensions_off', extensionFiles.install(file, root).id, false);
+    } else if (action === 'on' || action === 'off') {
+      setExtension('extensions_off', String(id), action === 'off');
+    } else if (action === 'add' && inLibrary(String(id))) {
+      setExtension('extensions_library', String(id), true);
+      setExtension('extensions_off', String(id), false);
+    } else if (action === 'remove') {
+      if (inLibrary(String(id))) setExtension('extensions_library', String(id), false);
+      else extensionFiles.remove(root, String(id));
+      setExtension('extensions_off', String(id), false);
+    } else if (action === 'keep') {
+      if (inLibrary(String(id))) setExtension('extensions_library', String(id), true);
+      else extensionFiles.keep(root, String(id));
+    } else if (action === 'open') {
+      openMain(String(id));
+    } else if (action === 'guide') {
+      shell.openExternal(EXTENSION_GUIDE_URL);
+    }
+    return extensionsState();
+  } catch (e) {
+    console.error(`Extensions, ${action}:`, e.message);
+    return { ...extensionsState(), failed: e.code || 'write' };
+  }
+});
+// Restarted from the settings: back to where the user was.
+onIpc('restart-app', () => {
+  app.relaunch({ args: [...process.argv.slice(1).filter((a) => !a.startsWith('--open=')), '--open=extensions'] });
+  quitApp();
+});
+
 // ── App Lifecycle ──
 function quitApp() {
   quitRequested = true;  // suppress backend auto-restart
   historySaver.flush();  // final synchronous write, drops the pending debounced one
-  sendToPython('quit');
+  // An extension may have something to finish: `lead` ms before the backend
+  // is told, `wait` ms until it has to be gone.
+  const need = askExtensions('quit');
+  setTimeout(() => sendToPython('quit'), Math.max(0, ...need.map((n) => n.lead || 0)));
   globalShortcut.unregisterAll();
   setTimeout(() => {
     if (pythonProcess) try { pythonProcess.kill(); } catch (e) {}
@@ -2346,7 +3033,7 @@ function quitApp() {
     if (settingsWin) try { settingsWin.close(); } catch (e) {}
     if (tray) try { tray.destroy(); } catch (e) {}
     app.quit();
-  }, 500);
+  }, Math.min(10_000, Math.max(500, ...need.map((n) => n.wait || 0))));
 }
 
 // ── Navigation & permissions ──
@@ -2385,9 +3072,18 @@ function installPermissionHandler() {
 app.whenReady().then(() => {
   installPermissionHandler();
   initPaths();
+  mainLog.start(USER_DATA_DIR);
   loadConfig();
+  loadExtensions();
   syncThemeSource();
   loadHistory();
+  // A PC that stays on still lets old dictations go on time.
+  setInterval(() => {
+    if (!pruneHistory()) return;
+    historySaver.schedule();
+    updateTray(trayStatus);
+    pushMainState({ history: clipboardHistory });
+  }, 3600 * 1000);
   // Overlay is created lazily on the first recording (showOverlay) so no
   // transparent always-on-top compositor surface exists until actually needed.
   createTrayWithRetry();
@@ -2401,24 +3097,21 @@ app.whenReady().then(() => {
   // First launch: guided setup (mic → hotkey → model → test). Tray and
   // backend are already starting, so the wizard's test step works for real.
   if (!config.first_run_complete) setTimeout(openOnboarding, 600);
+  else if (process.argv.includes('--open=extensions')) openSettings('extensions');
 
   // React to system theme changes (Win11 light/dark switch)
   nativeTheme.on('updated', broadcastTheme);
+  powerMonitor.on('suspend', onSuspend);
+  powerMonitor.on('resume', onResume);
+  powerMonitor.on('unlock-screen', onResume);
   // Push the initial theme once windows are ready
   setTimeout(broadcastTheme, 200);
 
   console.log('✓ NoType Electron app ready');
 });
 
-// When a second instance tries to launch, just open the settings window of this one.
-app.on('second-instance', () => {
-  if (settingsWin && !settingsWin.isDestroyed()) {
-    if (settingsWin.isMinimized()) settingsWin.restore();
-    settingsWin.focus();
-  } else {
-    openSettings();
-  }
-});
+// When a second instance tries to launch, just open this one.
+app.on('second-instance', () => openMain());
 
 app.on('window-all-closed', (e) => e.preventDefault());
 app.on('will-quit', () => globalShortcut.unregisterAll());

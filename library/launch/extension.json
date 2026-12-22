@@ -1,0 +1,16 @@
+{
+  "id": "launch",
+  "api": 1,
+  "version": "1.0.0",
+  "name": { "de": "Sprachbefehle", "en": "Voice commands" },
+  "description": {
+    "de": "„Öffne Kalender“ öffnet deinen Kalender, statt es zu schreiben. Du legst fest, welche Seiten, Ordner und Programme auf welchen Namen hören.",
+    "en": "“Open calendar” opens your calendar instead of typing it. You decide which pages, folders and programs answer to which name."
+  },
+  "icon": "ui/icon.svg",
+  "prefix": "launch_",
+  "backend": "backend/launch.py",
+  "main": "main.js",
+  "ui": { "settings": { "scripts": ["ui/settings.js"] } },
+  "config": { "launch_list": [] }
+}

@@ -4,16 +4,26 @@
 // Channel -> the pages (HTML files in the app folder) that send it. A message
 // from any other window, or on a channel not listed here, is dropped.
 const CHANNEL_PAGES = {
-  'save-config': ['settings.html', 'onboarding.html'],
+  'save-config': ['settings.html', 'onboarding.html', 'main-window.html'],
   'get-config': ['settings.html', 'onboarding.html'],
-  'get-history': ['settings.html'],
-  'clear-history': ['settings.html'],
   'list-devices': ['settings.html', 'onboarding.html'],
   'list-models': ['settings.html', 'onboarding.html'],
   'hotkey-capture': ['settings.html', 'onboarding.html'],
   'open-onboarding': ['settings.html'],
   'close-onboarding': ['onboarding.html'],
-  'open-settings': ['onboarding.html'],
+  'open-settings': ['onboarding.html', 'main-window.html'],
+  'retry-model': ['settings.html', 'onboarding.html', 'main-window.html'],
+  'main-get-state': ['main-window.html'],
+  'main-window': ['main-window.html'],
+  'dictation': ['main-window.html'],
+  'dictations-count': ['settings.html'],
+  'rescue-action': ['main-window.html'],
+  'extensions': ['settings.html'],
+  'ext-assets': ['settings.html', 'main-window.html'],
+  // Plus an extension's own windows, see extensionFor() in main.js.
+  'ext': ['settings.html', 'main-window.html'],
+  'ext-invoke': ['settings.html', 'main-window.html'],
+  'restart-app': ['settings.html'],
   'close-settings': ['settings.html'],
   'agent-test': ['settings.html'],
   'ollama-status': ['settings.html'],
@@ -65,6 +75,7 @@ const T = {
   // [{ code, share? }]
   languages: (v) => Array.isArray(v) && v.every((e) => isObj(e) && typeof e.code === 'string'
     && (e.share === undefined || e.share === null || Number.isFinite(e.share))),
+  strings: (v) => Array.isArray(v) && v.every((e) => typeof e === 'string'),
 };
 
 const CONFIG_TYPES = {
@@ -82,12 +93,15 @@ const CONFIG_TYPES = {
   overlay_style: T.string,
   overlay_position: T.string,
   overlay_accent: T.string,
+  overlay_color: T.string,
+  overlay_size: T.string,
+  overlay_radio_case: T.string,
   overlay_theme: T.string,
   overlay_sounds: T.bool,
   initial_prompt: T.string,
   dictionary: T.dictionary,
   learn_corrections: T.bool,
-  save_history: T.bool,
+  keep_dictations: T.bool,
   command_enabled: T.bool,
   command_hotkey: T.string,
   agent_enabled: T.bool,
@@ -101,6 +115,9 @@ const CONFIG_TYPES = {
   insert_method: T.string,
   mic_device_name: T.stringOrNull,
   mic_device_index: T.numberOrNull,
+  mic_keep_ready: T.bool,
+  extensions_library: T.strings,
+  extensions_off: T.strings,
   mute_while_dictating: T.bool,
   rescue_audio: T.bool,
   ai_context: T.bool,
@@ -113,13 +130,25 @@ const CONFIG_TYPES = {
   vad_sensitivity: T.number,
 };
 
-// Keeps the known keys with a fitting type. `rejected` holds only key names
+// A setting an extension brought: the same kind of value as its default.
+// With null as the default it may be anything.
+function likeDefault(value, def) {
+  if (def === null) return value !== undefined;
+  if (Array.isArray(def)) return Array.isArray(value);
+  if (typeof def === 'object') return isObj(value);
+  return typeof value === typeof def && (typeof value !== 'number' || Number.isFinite(value));
+}
+
+// Keeps the known keys with a fitting type. `extra` holds the settings of the
+// running extensions with their defaults. `rejected` holds only key names
 // (cut short): the values may be dictation text or a token.
-function filterConfig(input) {
+function filterConfig(input, extra = {}) {
   if (!isObj(input)) return { config: null, rejected: [] };
   const config = {}, rejected = [];
   for (const key of Object.keys(input)) {
-    if (has(CONFIG_TYPES, key) && CONFIG_TYPES[key](input[key])) config[key] = input[key];
+    const fits = has(CONFIG_TYPES, key) ? CONFIG_TYPES[key](input[key])
+      : has(extra, key) && likeDefault(input[key], extra[key]);
+    if (fits) config[key] = input[key];
     else rejected.push(key.slice(0, 40).replace(/[^\w.-]/g, '?'));
   }
   return { config, rejected };

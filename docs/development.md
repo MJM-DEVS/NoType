@@ -18,7 +18,8 @@ flowchart LR
         HK["Global hotkeys"]
         TR["System tray"]
         OV["Overlay + live transcript"]
-        ST["Settings + setup guide"]
+        MW["Main window, settings, setup guide"]
+        XF["Extensions, main process part"]
     end
 
     subgraph Python["Python backend (backend.py)"]
@@ -28,6 +29,7 @@ flowchart LR
         PP["Post-processing (rules + dictionary + local LLM)"]
         TX["Text output (SendInput)"]
         CW["Correction watch (UI Automation)"]
+        XB["Extensions, backend part"]
     end
 
     subgraph Worker["Whisper process (backend.exe --transcribe-worker)"]
@@ -41,6 +43,7 @@ flowchart LR
     AR --> SE
     SE <== "audio + results" ==> WT
     SE --> PP --> TX --> CW
+    XF <-. "own messages" .-> XB
 ```
 
 ## Build from source (Windows)
@@ -89,15 +92,17 @@ Most of the app needs Windows: audio capture, hotkeys, text insertion, UI Automa
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements-dev.txt      # if present, otherwise: pip install numpy pytest ruff
+pip install -r requirements-dev.txt
 
 pytest                                   # the tests set their own config folder
 ruff check .
 python tools/gen_config_docs.py --check  # docs/configuration.md matches config.py
-for f in electron/*.js tools/svg_to_png.js; do node --check "$f"; done
+cd electron
+npm run check                            # syntax of the JavaScript files
+npm test                                 # the parts that need no window
 ```
 
-Ruff uses the project configuration in `pyproject.toml` if present. Without one, a recent ruff reports many style findings in the existing code; `ruff check --select E9,F .` then checks only syntax errors and pyflakes.
+On Windows, `npm run test:ui` in `electron/` opens every window with a made-up backend, clicks through it and leaves screenshots in `tests/ui/out/`. It takes about two minutes; `npm run test:ui -- core` runs only that part.
 
 Changes in Windows-only code can't be verified this way. Say so in your pull request and describe how you tested on Windows, if you could.
 
@@ -126,7 +131,11 @@ NoType/
 ├── agent_webhook.py       # agent hotkey: POSTs a dictation to the user's URL, reads the reply
 ├── escape_hook.py         # low-level keyboard hook: Esc cancels a dictation
 ├── output_mute.py         # mutes the speakers while recording (Core Audio)
+├── mic_ready.py           # keeps the microphone opened but stopped, so a dictation starts at once
+├── loopback.py            # which Ollama address may be used: this PC only
+├── extensions.py          # loads the backend parts of the extensions
 ├── config.py              # atomic settings with rolling backups (%APPDATA%/NoType)
+├── library/               # the extensions that ship with NoType, one folder each
 ├── backend.spec           # PyInstaller build
 ├── requirements.txt       # backend runtime dependencies
 ├── requirements-build.txt # + PyInstaller and cuBLAS for backend.spec
@@ -140,10 +149,14 @@ NoType/
 ├── docs/
 │   ├── assets/            # screenshots and demo used in the README
 │   ├── configuration.md   # settings.json reference (generated)
+│   ├── extensions.md      # using and making extensions
 │   └── development.md     # this file
-├── tests/                 # pytest, runs on Linux
+├── tests/                 # pytest; tests/ui drives the windows (Windows only)
 ├── tools/
+│   ├── pack_extension.js  # makes a .notypeext out of an extension's folder
 │   ├── gen_config_docs.py # writes and checks docs/configuration.md
+│   ├── readme/            # makes the pictures in docs/assets from the app itself
+│   ├── overlay_art/       # how the pictures of the Radio and Polly styles were made
 │   ├── make_icon.py       # renders the app and tray icons from the SVGs (needs Pillow + Electron)
 │   ├── svg_to_png.js      # SVG → PNG through Electron, used by make_icon.py
 │   └── icon-*.svg         # icon sources
@@ -153,15 +166,17 @@ NoType/
     ├── model-catalog.js   # the ten speech models and their metadata
     ├── keycaps.js         # draws hotkeys as key caps in settings and setup
     ├── sprites.js         # pixel art for the Dragon and Mimic overlays
-    ├── overlay.html       # 9 spectrum-reactive overlay styles + live transcript
+    ├── overlay.html       # 12 overlay styles that follow the voice + live transcript
+    ├── main-window.html   # main window: Start, dictations, dictionary
     ├── settings.html      # settings window
+    ├── extension-loader.js # puts extension scripts into main window and settings
     ├── onboarding.html    # first-run setup guide
     ├── suggest.html       # "learn this correction?" prompt
     ├── update.html        # "new version available" prompt
     ├── toast.html         # notification toast
     ├── installer.nsh      # uninstaller step: autostart entry and update cache
-    ├── lib/, test/        # if present: helper modules and their tests
-    ├── assets/            # icons, tray icons, Quicksand font (OFL)
+    ├── lib/, test/        # helper modules and their tests (lib/overlay-look.js: sizes, cases and colors of the overlay)
+    ├── assets/            # icons, tray icons, Quicksand font (OFL), overlay/ with the pictures of Radio and Polly
     └── package.json       # electron-builder (NSIS installer, GitHub update feed)
 ```
 

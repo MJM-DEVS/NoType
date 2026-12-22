@@ -8,6 +8,7 @@ Supports pause/resume and device selection.
 import logging
 import re
 import threading
+import time
 import numpy as np
 import sounddevice as sd
 
@@ -76,25 +77,79 @@ class SpectrumAnalyzer:
         return amplitude, [round(float(x), 2) for x in v]
 
 
+class MicStream:
+    """One opened microphone. Opening is what takes long, so one stream can
+    serve several recordings (mic_ready.py); it is silent in between."""
+
+    def __init__(self, device_index=None):
+        self._sink = None
+        kwargs = dict(
+            samplerate=SAMPLE_RATE,
+            channels=CHANNELS,
+            dtype=DTYPE,
+            blocksize=BLOCK_SIZE,
+            callback=self._callback,
+        )
+        if device_index is not None:
+            kwargs["device"] = device_index
+        self._stream = sd.InputStream(**kwargs)
+
+    def _callback(self, indata, frames, time_info, status):
+        sink = self._sink
+        if sink:
+            sink(indata, frames, time_info, status)
+
+    def start(self, sink):
+        """Record; `sink` gets every block, on PortAudio's thread."""
+        self._sink = sink
+        self._stream.start()
+
+    def stop(self) -> bool:
+        """Stop recording. False when the stream can't be used again."""
+        self._sink = None
+        try:
+            self._stream.stop()
+            return True
+        except Exception as e:   # e.g. unplugged in the middle of it
+            logger.warning(f"Stream stop raised (ignored): {e}")
+            return False
+
+    def close(self):
+        self._sink = None
+        try:
+            self._stream.close()
+        except Exception as e:
+            logger.warning(f"Stream close raised (ignored): {e}")
+
+
 class AudioRecorder:
-    def __init__(self, on_amplitude=None, device_index=None, spool=None):
+    # What counts as a voice in the spectrum: this many of the bands this far
+    # above their own noise floor, in this many of the last blocks (~0.4 s).
+    # Steady noise stays flat there, a click or a cough is too short.
+    VOICE_LEVEL, VOICE_BANDS = 0.2, 5
+    VOICE_BLOCKS, VOICE_WINDOW = 4, 12
+
+    def __init__(self, on_amplitude=None, spool=None):
         """
         Args:
             on_amplitude: Optional callback(float, list[float]) called for each
                           audio block with the RMS amplitude 0.0-1.0 and
                           N_BANDS spectrum levels 0.0-1.0 (overlay visualizer).
-            device_index: Optional int for specific input device. None = system default.
             spool: Optional audio_spool.SpoolWriter, gets every recorded block.
         """
         self._on_amplitude = on_amplitude
         self._spool = spool
         self._analyzer = SpectrumAnalyzer()
-        self._device_index = device_index
         self._frames = []
+        self._samples = 0
         self._recording = False
         self._paused = False
         self._stream = None
         self._lock = threading.Lock()
+        self._recent_voice = 0        # the last blocks as bits, 1 = voice
+        self._voice_at = 0.0          # monotonic time of the last voice
+        self._voice_end = 0           # samples up to its end
+        self._block_at = 0.0          # monotonic time of the last block
 
     def _audio_callback(self, indata, frames, time_info, status):
         """Called for each audio block during recording."""
@@ -107,38 +162,70 @@ class AudioRecorder:
                 pass
 
         with self._lock:
-            if self._recording and not self._paused:
+            self._block_at = time.monotonic()
+            recorded = self._recording and not self._paused
+            if recorded:
                 self._frames.append(indata.copy())
+                self._samples += len(indata)
                 if self._spool:
                     self._spool.write(indata)
 
+        if not recorded:
+            return
         # Level + spectrum for the overlay visualizer
-        if self._on_amplitude and self._recording and not self._paused:
-            try:
-                amplitude, bands = self._analyzer.process(indata[:, 0])
+        try:
+            amplitude, bands = self._analyzer.process(indata[:, 0])
+            self._note_voice(bands)
+            if self._on_amplitude:
                 self._on_amplitude(amplitude, bands)
-            except Exception:
-                pass
+        except Exception:
+            pass
 
-    def start(self):
-        """Start recording from the selected microphone."""
+    def _note_voice(self, bands):
+        voiced = sum(v >= self.VOICE_LEVEL for v in bands) >= self.VOICE_BANDS
+        window = (1 << self.VOICE_WINDOW) - 1
+        self._recent_voice = ((self._recent_voice << 1) | voiced) & window
+        if voiced and bin(self._recent_voice).count("1") >= self.VOICE_BLOCKS:
+            self._voice_at = time.monotonic()
+            self._voice_end = self._samples
+
+    def start(self, stream: MicStream):
+        """Start recording from `stream`."""
         with self._lock:
             self._frames = []
+            self._samples = 0
             self._recording = True
             self._paused = False
+            self._block_at = self._voice_at = time.monotonic()
+            self._voice_end = 0
+        self._stream = stream
+        try:
+            stream.start(self._audio_callback)
+        except Exception:
+            self._recording = False
+            raise
 
-        kwargs = dict(
-            samplerate=SAMPLE_RATE,
-            channels=CHANNELS,
-            dtype=DTYPE,
-            blocksize=BLOCK_SIZE,
-            callback=self._audio_callback,
-        )
-        if self._device_index is not None:
-            kwargs["device"] = self._device_index
+    def switch(self, stream: MicStream):
+        """Go on from another microphone: the one so far fell silent."""
+        self._stream = stream
+        self._block_at = time.monotonic()
+        stream.start(self._audio_callback)
 
-        self._stream = sd.InputStream(**kwargs)
-        self._stream.start()
+    @property
+    def silent_mic_for(self) -> float:
+        """Seconds without a single block. A working microphone delivers one
+        every 32 ms, also when nobody speaks."""
+        return time.monotonic() - self._block_at if self._recording else 0.0
+
+    @property
+    def quiet_for(self) -> float:
+        """Seconds since a voice was last heard (or since the start)."""
+        return time.monotonic() - self._voice_at if self._recording else 0.0
+
+    @property
+    def voice_seconds(self) -> float:
+        """Up to where in the recording there was a voice, 0 = none so far."""
+        return self._voice_end / SAMPLE_RATE
 
     def get_recent_audio(self, max_seconds: float = 8.0) -> np.ndarray:
         """Snapshot of the most recent `max_seconds` of buffered audio.
@@ -164,35 +251,27 @@ class AudioRecorder:
                 return np.array([], dtype=np.float32)
             return np.concatenate(recent, axis=0).flatten()
 
-    def stop(self) -> np.ndarray:
-        """Stop recording and return the audio data as a numpy array.
+    def stop(self) -> tuple[np.ndarray, bool]:
+        """Stop recording.
 
         Returns:
-            numpy array of shape (samples,) with float32 values, 16kHz mono.
+            (audio, usable): float32 samples, 16 kHz mono, and whether the
+            microphone's stream can record again.
         """
         with self._lock:
             self._recording = False
             self._paused = False
 
-        # Stream may already be closed if the device was unplugged mid-record.
-        if self._stream:
-            try:
-                self._stream.stop()
-            except Exception as e:
-                logger.warning(f"Stream stop raised (ignored): {e}")
-            try:
-                self._stream.close()
-            except Exception as e:
-                logger.warning(f"Stream close raised (ignored): {e}")
-            self._stream = None
+        stream, self._stream = self._stream, None
+        usable = stream.stop() if stream else False
 
         with self._lock:
             if not self._frames:
-                return np.array([], dtype=np.float32)
+                return np.array([], dtype=np.float32), usable
             audio = np.concatenate(self._frames, axis=0).flatten()
             self._frames = []
 
-        return audio
+        return audio, usable
 
     def pause(self):
         """Pause recording (audio data is not captured while paused)."""
@@ -226,8 +305,8 @@ class AudioRecorder:
 
 def refresh_devices():
     """Rescan devices. PortAudio only enumerates at init, so a mic plugged in
-    after the backend started is invisible until this runs. Never call it
-    while a stream is open."""
+    after the backend started is invisible until this runs. It ends every open
+    stream, so only mic_ready.py calls it, which knows about them."""
     try:
         sd._terminate()
         sd._initialize()
@@ -272,7 +351,7 @@ def input_devices() -> list[dict]:
 _PORT_PREFIX = re.compile(r"\(\d+- ")
 
 
-def _name_key(name: str) -> str:
+def name_key(name: str) -> str:
     # Windows numbers same-model USB devices per port ("Mikrofon (4- Auna
     # Mic CM900)"), and the number changes when the device is replugged.
     return _PORT_PREFIX.sub("(", name).strip().lower()
@@ -286,13 +365,13 @@ def find_input_device(name: str):
     for d in devices:
         if d["name"] == name:
             return d["index"]
-    key = _name_key(name)
+    key = name_key(name)
     for d in devices:
-        if _name_key(d["name"]) == key:
+        if name_key(d["name"]) == key:
             return d["index"]
     # MME cuts names off at 31 characters: match a cut name against a full one.
     for d in devices:
-        short, full = sorted((_name_key(d["name"]), key), key=len)
+        short, full = sorted((name_key(d["name"]), key), key=len)
         if len(short) >= 20 and full.startswith(short):
             return d["index"]
     return None

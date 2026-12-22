@@ -9,6 +9,8 @@ can read the catalog and the language rules without loading the inference stack.
 
 import logging
 import os
+import threading
+import time
 import numpy as np
 
 import hallucinations
@@ -131,6 +133,78 @@ COMPUTE_TYPES = {
     "cuda": ["int8_float16", "float16", "int8"],
     "cpu": ["int8", "float32"],
 }
+# What a load tries after the configured compute type failed, in this order.
+LOAD_FALLBACKS = {
+    "cuda": ["float16", "int8"],
+    "cpu": ["int8", "float32"],
+}
+# Start of the error when the model could not be downloaded (the speech
+# engine and the UI tell it apart from a model that doesn't load).
+DOWNLOAD_FAILED = "Model download failed"
+
+
+def resolve_compute_type(device: str, compute_type: str) -> str:
+    """The compute type to load with on `device`. "auto" (or nothing) is
+    float16 on the GPU and int8 on the processor. CTranslate2 can't run the
+    GPU types (float16, int8_float16) on the processor, and the settings
+    window used to save float16 for everyone: those become int8 there."""
+    compute_type = str(compute_type or "auto").strip().lower()
+    if compute_type == "auto":
+        return "float16" if device == "cuda" else "int8"
+    if device != "cuda" and compute_type not in COMPUTE_TYPES["cpu"]:
+        return "int8"
+    return compute_type
+
+
+def compute_type_attempts(device: str, compute_type: str) -> list:
+    """The compute types load_model() tries on `device`, in this order."""
+    first = resolve_compute_type(device, compute_type)
+    fallbacks = LOAD_FALLBACKS["cuda" if device == "cuda" else "cpu"]
+    return [first] + [c for c in fallbacks if c != first]
+
+
+# ── Download progress ──
+DOWNLOAD_BEAT = 5.0   # seconds between two looks at the download folders
+# A finished file is renamed from blobs/….incomplete in the cache. On Windows
+# that fails while a virus scanner still reads the new file (PermissionError,
+# WinError 5 or 32). The download picks up where it stopped, so it is simply
+# tried again after these pauses (seconds).
+DOWNLOAD_LOCK_RETRIES = (2.0, 5.0)
+
+
+def _locked_file(error) -> bool:
+    """Did `error`, or what it came from, fail on a file another program
+    holds open?"""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        if isinstance(error, PermissionError):
+            return True
+        seen.add(id(error))
+        error = error.__cause__ or error.__context__
+    return False
+
+
+def _download_folders(repo: str) -> list:
+    """Where a download of `repo` grows: its folder in the Hugging Face cache,
+    and the Xet chunk cache newer huggingface_hub versions fill first."""
+    repo = repo if "/" in repo else BUILTIN_REPOS.get(repo, repo)
+    hf_home = os.environ.get("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
+    hub = os.environ.get("HF_HUB_CACHE") or os.path.join(hf_home, "hub")
+    xet = os.environ.get("HF_XET_CACHE") or os.path.join(hf_home, "xet")
+    return [os.path.join(hub, "models--" + repo.replace("/", "--")), xet]
+
+
+def _folder_bytes(folders: list) -> int:
+    """Bytes in all files below `folders` (0 for what doesn't exist yet)."""
+    total = 0
+    for folder in folders:
+        for root, _, files in os.walk(folder):
+            for name in files:
+                try:
+                    total += os.path.getsize(os.path.join(root, name))
+                except OSError:
+                    pass
+    return total
 
 
 class Transcriber:
@@ -156,21 +230,17 @@ class Transcriber:
         if device == "auto":
             try:
                 import ctranslate2
-                if ctranslate2.get_cuda_device_count() > 0:
-                    self.device = "cuda"
-                    self.compute_type = "float16" if compute_type == "auto" else compute_type
-                else:
-                    self.device = "cpu"
-                    self.compute_type = "int8" if compute_type == "auto" else compute_type
-            except Exception:
-                self.device = "cpu"
-                self.compute_type = "int8" if compute_type == "auto" else compute_type
-        else:
-            self.device = device
-            if compute_type == "auto":
-                self.compute_type = "float16" if device == "cuda" else "int8"
-            else:
-                self.compute_type = compute_type
+                device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+            except Exception as e:
+                # The cause goes to the log: a missing DLL shows up here first.
+                logger.warning(f"CUDA check failed, using the processor: "
+                               f"{e.__class__.__name__}: {e}")
+                device = "cpu"
+        self.device = device
+        self.compute_type = resolve_compute_type(device, compute_type)
+        if str(compute_type or "auto").strip().lower() not in ("auto", self.compute_type):
+            logger.info(f"compute_type={compute_type} does not run on the processor, "
+                        f"using {self.compute_type}")
 
         logger.info(f"Transcriber: device={self.device}, compute_type={self.compute_type}")
 
@@ -192,9 +262,47 @@ class Transcriber:
     def needs_download(self) -> bool:
         return self._local_model_path() is None
 
+    def _download(self, on_progress=None) -> str:
+        """download_model() with a sign of life: faster-whisper's download
+        says nothing for minutes. While the files on disk grow, a status line
+        every few seconds, which the speech engine counts as progress and the
+        setup guide shows. A download that stalls stays quiet."""
+        from faster_whisper.utils import download_model
+
+        folders = _download_folders(self._repo)
+        start = _folder_bytes(folders)
+        done = threading.Event()
+
+        def beat():
+            last = start
+            while not done.wait(DOWNLOAD_BEAT):
+                size = _folder_bytes(folders)
+                if size > last:
+                    last = size
+                    if on_progress:
+                        on_progress(f"Lade Modell herunter … {(size - start) // 2 ** 20} MB")
+
+        threading.Thread(target=beat, daemon=True).start()
+        try:
+            for pause in (*DOWNLOAD_LOCK_RETRIES, None):
+                try:
+                    return download_model(self._repo)
+                except Exception as e:
+                    if pause is None or not _locked_file(e):
+                        raise
+                    logger.warning(f"Download of {self._repo}: a file is in use "
+                                   f"(virus scanner?), trying again in {pause:.0f} s: {e}")
+                    time.sleep(pause)
+        finally:
+            done.set()
+
     def load_model(self, on_progress=None):
         """Load the Whisper model. Downloads on first use, afterwards it
-        loads from the local files without contacting the Hub."""
+        loads from the local files without contacting the Hub.
+
+        A compute type the device rejects (int8_float16 on older GPUs, a GPU
+        type on the processor) is no reason to give up: the others for that
+        device follow (compute_type_attempts). Raises once all of them failed."""
         from faster_whisper import WhisperModel
 
         if on_progress:
@@ -203,28 +311,29 @@ class Transcriber:
         source = self._local_model_path()
         logger.info(f"Loading model: {self.model_size} on {self.device} "
                     f"({'local files' if source else 'download from Hugging Face'})")
-        source = source or self._repo
+        if source is None:
+            # Once, before the attempts below, so a compute type that has to
+            # be retried doesn't go back to the internet.
+            try:
+                source = self._download(on_progress)
+            except Exception as e:
+                raise RuntimeError(f"{DOWNLOAD_FAILED} ({self._repo}): {e}") from e
 
-        try:
-            self._model = WhisperModel(
-                source,
-                device=self.device,
-                compute_type=self.compute_type,
-            )
-        except Exception as e:
-            # int8_float16 not supported on older GPUs → fallback to float16
-            if self.compute_type == "int8_float16" and self.device == "cuda":
-                logger.warning(f"int8_float16 not supported, falling back to float16: {e}")
-                self.compute_type = "float16"
+        attempts = compute_type_attempts(self.device, self.compute_type)
+        for i, compute_type in enumerate(attempts):
+            try:
+                self._model = WhisperModel(source, device=self.device, compute_type=compute_type)
+            except Exception as e:
+                if i + 1 == len(attempts):
+                    raise RuntimeError(f"{e} (model {self.model_size} on {self.device}, "
+                                       f"tried {', '.join(attempts)})") from e
+                logger.warning(f"compute_type={compute_type} failed on {self.device}, "
+                               f"falling back to {attempts[i + 1]}: {e}")
                 if on_progress:
-                    on_progress("int8_float16 nicht unterstützt, nutze float16...")
-                self._model = WhisperModel(
-                    source,
-                    device=self.device,
-                    compute_type="float16",
-                )
-            else:
-                raise
+                    on_progress(f"{compute_type} nicht unterstützt, nutze {attempts[i + 1]}...")
+                continue
+            self.compute_type = compute_type
+            break
 
         if on_progress:
             on_progress("Modell geladen ✓")
@@ -251,7 +360,7 @@ class Transcriber:
             return int(beam_size_setting)
 
     def _choose_language(self, audio, languages, allow_other: bool,
-                         vad_filter: bool, vad_sensitivity: int):
+                         vad_filter: bool, vad_sensitivity: int, log: int = logging.INFO):
         """Language code to decode with (None = Whisper decides on its own)."""
         from faster_whisper.vad import VadOptions
 
@@ -270,12 +379,12 @@ class Transcriber:
         except Exception as e:
             # Typically no speech left after the VAD – the decode comes back
             # empty anyway, any language will do.
-            logger.info(f"Language detection skipped ({e.__class__.__name__})")
+            logger.log(log, f"Language detection skipped ({e.__class__.__name__})")
             return languages[0][0]
         probs = dict(all_probs)
         chosen = pick_language(probs, languages, allow_other)
         top = max(probs, key=probs.get)
-        logger.info(f"Detected language: {chosen} (prob: {probs.get(chosen, 0.0):.2f})"
+        logger.log(log, f"Detected language: {chosen} (prob: {probs.get(chosen, 0.0):.2f})"
                     + (f", Whisper alone: {top} ({probs[top]:.2f})" if top != chosen else ""))
         return chosen
 
@@ -375,7 +484,7 @@ class Transcriber:
     def transcribe(self, audio: np.ndarray, languages=None, allow_other: bool = True,
                    beam_size: str = "auto", vad_sensitivity: int = 300,
                    initial_prompt: str = None, vad_filter: bool = True,
-                   on_segment=None) -> dict:
+                   on_segment=None, quiet: bool = False) -> dict:
         """
         Transcribe audio to text.
 
@@ -385,16 +494,18 @@ class Transcriber:
             allow_other: also accept languages outside that list.
             on_segment: called with the audio position (s) after every decoded
                         segment. May raise JobCancelled to stop.
+            quiet: nothing in the log. The live preview runs once a second,
+                   its lines pushed everything else out of the log files.
 
         Returns:
-            Dict with 'text', 'beam', 'compute_type', 'duration', 'vad_ms',
-            'language'.
+            Dict with 'text', 'segments' [(start, end, text)], 'beam',
+            'compute_type', 'duration', 'vad_ms', 'language'.
         """
         if self._model is None:
             raise RuntimeError("Model not loaded. Call load_model() first.")
 
         if len(audio) == 0:
-            return {"text": "", "beam": 0, "compute_type": self.compute_type,
+            return {"text": "", "segments": [], "beam": 0, "compute_type": self.compute_type,
                     "duration": 0, "vad_ms": vad_sensitivity}
 
         audio_duration = len(audio) / SAMPLE_RATE
@@ -402,7 +513,8 @@ class Transcriber:
         batched = (vad_filter and self.device == "cuda"
                    and audio_duration >= BATCH_MIN_SECONDS)
 
-        logger.info(f"Transcribing: {audio_duration:.1f}s audio, beam={actual_beam}, "
+        log = logging.DEBUG if quiet else logging.INFO
+        logger.log(log, f"Transcribing: {audio_duration:.1f}s audio, beam={actual_beam}, "
                     f"compute={self.compute_type}, vad_ms={vad_sensitivity}"
                     + (", batched" if batched else ""))
 
@@ -413,7 +525,7 @@ class Transcriber:
 
         def _run_inference():
             language = self._choose_language(audio, languages, allow_other,
-                                             vad_filter, vad_sensitivity)
+                                             vad_filter, vad_sensitivity, log)
             if batched:
                 try:
                     return self._decode_batched(audio, language, actual_beam,
@@ -446,18 +558,20 @@ class Transcriber:
             segments, info = _run_inference()
 
         # Known hallucinations (subtitle credits, video outros on noise) out.
-        pieces = hallucinations.filter_segments(segments, audio)
+        pieces = hallucinations.kept_segments(segments, audio)
         dropped = sum(1 for s in segments if s.text.strip()) - len(pieces)
         if dropped > 0:
-            logger.info(f"Dropped {dropped} hallucinated segment(s)")
-        result = " ".join(pieces).strip()
+            logger.log(log, f"Dropped {dropped} hallucinated segment(s)")
+        result = " ".join(text for _, text in pieces).strip()
 
         if info and info.language and not languages:
-            logger.info(f"Detected language: {info.language} "
+            logger.log(log, f"Detected language: {info.language} "
                         f"(prob: {info.language_probability:.2f})")
 
         return {
             "text": result,
+            # The same text with its place in the audio (extensions need that).
+            "segments": [(float(seg.start), float(seg.end), text) for seg, text in pieces],
             "beam": actual_beam,
             "compute_type": self.compute_type,
             # True when this call had to downgrade to float16 – the caller

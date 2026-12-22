@@ -8,11 +8,17 @@ The user-data directory matches what Electron writes via `app.getPath('userData'
 so backend and frontend share one settings file.
 """
 
+import codecs
 import json
 import os
 import shutil
+import time
 
 APP_NAME = "NoType"
+# os.replace() onto a file a virus scanner, the search indexer or a sync
+# client has open fails on Windows for a moment (PermissionError); waits
+# between the tries, in seconds.
+REPLACE_RETRY_DELAYS = (0.05, 0.1, 0.2, 0.4, 0.8)
 
 
 def _user_data_dir() -> str:
@@ -63,14 +69,17 @@ DEFAULT_CONFIG = {
     "auto_language_detect": True,    # also recognize languages outside `languages`
     "spoken_punctuation": True,      # "Fragezeichen", "neue Zeile" … become characters
     "overlay_enabled": True,
-    "overlay_style": "amoled",       # amoled | matrix | island | halo | buddy | slime | dragon | mimic | line (retired ids are migrated by the Electron app)
+    "overlay_style": "amoled",       # amoled | matrix | island | halo | buddy | slime | dragon | mimic | line | neon | radio | polly (retired ids are migrated by the Electron app)
     "overlay_position": "bottom",    # bottom | top | center – applies to every style
-    "overlay_accent": "mint",        # mint | mono | aurora | blue | violet | red | amber
+    "overlay_accent": "mint",        # mint | mono | aurora | blue | violet | red | amber | custom
+    "overlay_color": "#ff5c8a",      # the color for "custom", as #rrggbb
+    "overlay_size": "normal",        # small | normal | large
+    "overlay_radio_case": "auto",    # the Radio style: auto | walnut | white | petrol (auto: walnut in Dark, white in Petrol)
     "overlay_sounds": True,          # start/stop chimes
     "initial_prompt": "",            # custom-vocab bias for Whisper
     "dictionary": [],                # learned corrections [{"from": heard, "to": meant}]
     "learn_corrections": True,       # offer fixes typed right after a dictation
-    "save_history": True,            # keep the last 10 dictations in history.json (Electron side)
+    "keep_dictations": True,         # keep dictations for 30 days (main window); off: nothing on disk
     "command_enabled": True,         # command mode: rewrite the selection by voice
     "command_hotkey": "ctrl+alt+space",
     "agent_enabled": False,          # agent hotkey: POST the dictation to agent_url instead of typing it
@@ -83,16 +92,44 @@ DEFAULT_CONFIG = {
     "llm_min_words": 8,              # below this, "ai" mode uses rules only (latency)
     "insert_method": "auto",         # auto (Ctrl+V, fallback typing) | type
     "mic_device_name": None,         # input device by name, None = system default (replaces mic_device_index)
+    "mic_keep_ready": True,          # keep the mic opened (not recording) between dictations: starts at once
     "mute_while_dictating": False,   # mute the speakers while recording
     "ai_context": True,              # copies around a dictation into an AI app/terminal go along
     "live_preview_enabled": True,    # rolling transcript in the overlay while recording
     "rescue_audio": True,            # keep a copy on disk until a dictation came out as text
     "success_toast": False,          # popup after successful dictation (errors always show)
     "gpu_safe_mode": False,          # disable HW acceleration (flaky-driver escape hatch)
+    "extensions_library": [],        # ids of the extensions switched on from the library that comes with NoType
+    "extensions_off": [],            # ids of installed extensions that stay unloaded
     "first_run_complete": False,
 }
 
 _config = None
+
+
+def decode_settings(raw: bytes) -> str:
+    """The text of settings.json. NoType writes UTF-8, but a file edited by
+    hand can come back with a BOM (Notepad), as UTF-16 (PowerShell's `>` and
+    Out-File) or in the ANSI code page (Set-Content in Windows PowerShell),
+    read as cp1252, the Western European one. Raises ValueError for UTF-16
+    of odd length (broken). electron/lib/settings-decode.js decodes the same."""
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return raw.decode("utf-16")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", errors="replace")
+
+
+def _replace(src: str, dst: str) -> None:
+    """os.replace(), tried again while Windows says the target is in use."""
+    for delay in REPLACE_RETRY_DELAYS:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            time.sleep(delay)
+    os.replace(src, dst)
 
 
 def load_config() -> dict:
@@ -100,14 +137,25 @@ def load_config() -> dict:
     global _config
 
     def _try_read(path: str):
+        """The settings in `path`; None when the file is broken, False when it
+        can't be read (still locked after a few tries: a virus scanner or a
+        sync client has it open)."""
+        for delay in (*REPLACE_RETRY_DELAYS, None):
+            try:
+                with open(path, "rb") as f:
+                    raw = f.read()
+                break
+            except PermissionError:
+                if delay is None:
+                    return False
+                time.sleep(delay)
+            except OSError:
+                return False
         try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, dict) and "hotkey" in data:
-                return data
-        except (json.JSONDecodeError, IOError):
+            data = json.loads(decode_settings(raw))
+        except ValueError:
             return None
-        return None
+        return data if isinstance(data, dict) and "hotkey" in data else None
 
     candidates = [
         CONFIG_FILE,
@@ -116,12 +164,17 @@ def load_config() -> dict:
         CONFIG_FILE + ".bak3",
         CONFIG_FILE + ".bak",   # legacy single-backup name
     ]
+    promote = True
     for path in candidates:
         if not os.path.exists(path):
             continue
         data = _try_read(path)
-        if data is not None:
-            if path != CONFIG_FILE:
+        if data is False and path == CONFIG_FILE:
+            # Locked, not broken: a backup helps for now, but must not
+            # overwrite the newer file.
+            promote = False
+        if isinstance(data, dict):
+            if path != CONFIG_FILE and promote:
                 # main file was bad – promote the recovered backup
                 try:
                     shutil.copy(path, CONFIG_FILE)
@@ -149,7 +202,9 @@ def save_config(config: dict) -> None:
     global _config
     _config = config
 
-    tmp = CONFIG_FILE + ".tmp"
+    # Not settings.json.tmp: Electron writes that one, and while _replace()
+    # waits for a locked target the two could take each other's file.
+    tmp = f"{CONFIG_FILE}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
         f.flush()
@@ -172,7 +227,14 @@ def save_config(config: dict) -> None:
     except Exception:
         pass  # backup failure must not block the actual save
 
-    os.replace(tmp, CONFIG_FILE)
+    try:
+        _replace(tmp, CONFIG_FILE)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def _try_restore_from_backup():

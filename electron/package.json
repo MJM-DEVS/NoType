@@ -1,14 +1,15 @@
 {
   "name": "notype",
-  "version": "3.3.1",
+  "version": "3.6.0",
   "description": "NoType: Local Voice Dictation (Privacy-First)",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win --x64",
     "build:dir": "electron-builder --win --x64 --dir",
-    "check": "node --check main.js && node --check preload.js && node --check model-catalog.js && node --check keycaps.js && node --check sprites.js && node --check lib/settings-file.js && node --check lib/backend-line.js && node --check lib/guards.js && node --check lib/phrase-key.js && node --check lib/model-labels.js && node --check lib/history-file.js && node --check lib/first-update-check.js && node --check lib/ipc-guard.js",
-    "test": "node --test"
+    "check": "node ../tools/check_js.js",
+    "test": "node --test \"test/*.test.js\" \"../extensions/*/tests/*.test.js\" \"../library/*/tests/*.test.js\"",
+    "test:ui": "node ../tests/ui/all.js"
   },
   "author": "Mijo Jurisic (MJM-DEVS)",
   "license": "SEE LICENSE IN LICENSE",
@@ -31,6 +32,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "extension-loader.js",
       "model-catalog.js",
       "keycaps.js",
       "sprites.js",
@@ -46,6 +48,17 @@
         "to": "backend",
         "filter": [
           "**/*"
+        ]
+      },
+      {
+        "from": "../library",
+        "to": "library",
+        "filter": [
+          "**/*",
+          "!*/tests",
+          "!*/tests/**",
+          "!**/__pycache__",
+          "!**/__pycache__/**"
         ]
       }
     ],

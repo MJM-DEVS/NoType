@@ -69,15 +69,18 @@ test('window map in main.js matches the windows that load each page', () => {
 test('channel table matches preload.js, the pages and main.js', () => {
   const preload = read('preload.js');
   const apiToChannel = {};
-  for (const m of preload.matchAll(/(\w+):\s*\([^)]*\)\s*=>\s*ipcRenderer\.send\('([\w-]+)'/g)) apiToChannel[m[1]] = m[2];
+  for (const m of preload.matchAll(/(\w+):\s*\([^)]*\)\s*=>\s*ipcRenderer\.(?:send|sendSync|invoke)\('([\w-]+)'/g)) apiToChannel[m[1]] = m[2];
   const sent = new Set(Object.values(apiToChannel));
   assert.ok(sent.size >= 20);
   assert.deepStrictEqual([...sent].sort(), Object.keys(CHANNEL_PAGES).sort());
 
   const main = read('main.js');
-  const handled = [...main.matchAll(/onIpc\('([\w-]+)'/g)].map((m) => m[1]);
-  assert.deepStrictEqual([...new Set(handled)].sort(), Object.keys(CHANNEL_PAGES).sort());
-  assert.ok(!/ipcMain\.(on|handle|once)\('/.test(main), 'register through onIpc()');
+  const handled = [...main.matchAll(/(?:onIpc|handleIpc)\('([\w-]+)'/g)].map((m) => m[1]);
+  // The two of the extensions check the sender themselves (their own windows).
+  const own = [...main.matchAll(/ipcMain\.(?:on|handle|once)\('([\w-]+)', \(event, id, type, \.\.\.args\) => \{\r?\n  const x = extensionFor\(event, id\);/g)].map((m) => m[1]);
+  assert.deepStrictEqual(own.sort(), ['ext', 'ext-invoke']);
+  assert.strictEqual([...main.matchAll(/ipcMain\.(on|handle|once)\('/g)].length, 2, 'register through onIpc() or handleIpc()');
+  assert.deepStrictEqual([...new Set([...handled, ...own])].sort(), Object.keys(CHANNEL_PAGES).sort());
 
   const pages = fs.readdirSync(APP).filter((f) => f.endsWith('.html'));
   for (const p of pages) {
@@ -93,18 +96,18 @@ test('channel table matches preload.js, the pages and main.js', () => {
 test('config: what settings.html saves passes unchanged', () => {
   const save = {
     app_language: 'en', hotkey: 'ctrl+shift+space', mode: 'hold_to_speak',
-    command_enabled: true, learn_corrections: true, save_history: false,
+    command_enabled: true, keep_dictations: false,
     command_hotkey: 'ctrl+alt+space', ai_context: true,
     agent_enabled: true, agent_hotkey: 'ctrl+shift+alt+space',
     agent_url: 'http://localhost:5678/hook', agent_token: 'abc', agent_send_context: false,
     languages: [{ code: 'de', share: 80 }, { code: 'en' }], language: 'de',
     auto_language_detect: true, spoken_punctuation: true, model_size: 'small',
     overlay_theme: 'system', overlay_style: 'amoled', overlay_accent: 'mint',
+    overlay_color: '#ff5c8a', overlay_size: 'normal', overlay_radio_case: 'auto',
     overlay_position: 'bottom', overlay_sounds: true, gpu_safe_mode: false,
-    initial_prompt: 'NoType, Kubernetes', dictionary: [{ from: 'kuber netis', to: 'Kubernetes' }],
     cleanup_mode: 'fast', llm_model: 'qwen3:4b-instruct', live_preview_enabled: true,
     success_toast: false, autostart: false, update_check: true, insert_method: 'auto',
-    mic_device_name: null, mic_device_index: null, mute_while_dictating: false, rescue_audio: true,
+    mic_device_name: null, mic_device_index: null, mic_keep_ready: true, mute_while_dictating: false, rescue_audio: true,
     beam_size: 'auto', compute_type: 'float16', vad_sensitivity: 300, first_run_complete: true,
   };
   const r = filterConfig(save);
@@ -114,6 +117,27 @@ test('config: what settings.html saves passes unchanged', () => {
   const block = read('settings.html').match(/const newConfig = \{([\s\S]*?)\n {4}\};/)[1];
   const keys = [...block.matchAll(/^\s+(\w+):/gm)].map((m) => m[1]);
   assert.deepStrictEqual(keys.sort(), Object.keys(save).sort());
+});
+
+test('config: what the main window saves passes', () => {
+  const save = {
+    learn_corrections: false, initial_prompt: 'NoType, Kubernetes',
+    dictionary: [{ from: 'kuber netis', to: 'Kubernetes' }],
+  };
+  assert.deepStrictEqual(filterConfig(save), { config: save, rejected: [] });
+  const keys = [...read('main-window.html').matchAll(/saveConfig\(\{ (\w+)/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 2);
+  for (const key of keys) assert.ok(key in save, key);
+});
+
+test('config: settings of a running extension pass when they are like their default', () => {
+  const defaults = { note_folder: '', note_on: true, note_max: 3, note_list: [], note_map: {}, note_any: null, hotkey: 5 };
+  const good = { note_folder: 'D:/x', note_on: false, note_max: 7, note_list: [1], note_map: { a: 1 }, note_any: { b: 2 } };
+  assert.deepStrictEqual(filterConfig(good, defaults), { config: good, rejected: [] });
+  const bad = { note_folder: 1, note_on: 'yes', note_max: NaN, note_list: {}, note_map: [], other_ext: 'x' };
+  assert.deepStrictEqual(filterConfig(bad, defaults).config, {});
+  assert.deepStrictEqual(filterConfig({ hotkey: 5 }, defaults).config, {});   // NoType's own types count
+  assert.deepStrictEqual(filterConfig({ note_folder: 'x' }).config, {});      // extension off
 });
 
 test('config: the onboarding steps pass', () => {

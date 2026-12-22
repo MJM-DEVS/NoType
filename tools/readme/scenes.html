@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>README scenes</title>
+<!-- The pictures of the README, put together from the app itself: the overlay
+     is the real overlay.html in a frame, windows and pills are captures of the
+     UI run (tests/ui/ui_harness.js --pictures). render.js opens this page once
+     per scene (#banner, #styles, ...) and photographs it. -->
+<style>
+  @font-face {
+    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700;
+    src: url('../../electron/assets/fonts/quicksand-latin.woff2') format('woff2');
+  }
+  :root {
+    --gas: #00d4aa; --core: color-mix(in srgb, var(--gas) 45%, #fff);
+    --wall: #0f0e0d; --card: #171513; --line: rgba(241, 235, 225, 0.1);
+    --glass: rgba(241, 235, 225, 0.42); --fg: #f1ebe1; --muted: #d6cec1; --dim: #a39a8c;
+    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent),
+            0 0 9px color-mix(in srgb, var(--gas) 55%, transparent),
+            0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
+  }
+  .petrol {
+    --gas: #0e6e6b; --wall: #e4ebe9; --card: #fbfcfc; --line: rgba(20, 70, 70, 0.14);
+    --fg: #16211f; --muted: #33443f; --dim: #566662;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; overflow: hidden; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; }
+  .scene { display: none; position: relative; width: 1200px; overflow: hidden; background: var(--wall); color: var(--fg); }
+  .scene.on { display: block; }
+  iframe { border: 0; display: block; background: transparent; color-scheme: normal; }
+
+  /* ── The sign ── */
+  #banner { height: 600px; }
+  #social { width: 1280px; height: 640px; }
+  .sign { position: absolute; left: 50%; top: 86px; width: 600px; margin-left: -300px; overflow: visible; }
+  #social .sign { top: 98px; }
+  .spill { position: absolute; inset: 0; background: radial-gradient(620px 340px at 58% 200px, color-mix(in srgb, var(--gas) 15%, transparent), transparent 72%); }
+  .tag { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+  #social .tag { top: 350px; }
+  .tag b { display: block; font-size: 31px; font-weight: 600; letter-spacing: -0.2px; }
+  .tag span { display: block; margin-top: 8px; font-size: 20px; color: var(--dim); }
+  .under { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); }
+
+  /* ── A window that is not ours ── */
+  .win { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .petrol .win { box-shadow: 0 18px 44px rgba(12, 32, 32, 0.13); }
+  .win .bar { display: flex; align-items: center; height: 44px; padding: 0 18px; font-size: 14px; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .win .row { display: flex; gap: 18px; padding: 10px 24px; font-size: 16px; border-bottom: 1px solid var(--line); }
+  .win .row i { width: 66px; font-style: normal; color: var(--dim); }
+  .win .body { padding: 20px 24px; font-size: 20px; line-height: 1.5; }
+  .win .bar svg { margin-left: auto; }
+  .caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 1px; vertical-align: -0.2em; background: var(--fg); }
+
+  /* ── Keys: unlit glass, burning while they are held ── */
+  .keys { position: absolute; display: flex; gap: 8px; }
+  kbd { font: 600 17px/1 'Segoe UI', sans-serif; padding: 11px 16px 12px; border: 1.5px solid var(--glass); border-radius: 9px; color: var(--muted); transition: all 90ms ease-out; }
+  .down kbd { border-color: var(--gas); color: var(--core); box-shadow: var(--halo), inset 0 0 10px color-mix(in srgb, var(--gas) 22%, transparent); }
+
+  /* ── Twelve styles, two designs ── */
+  #styles { width: 1600px; }
+  .grid { display: grid; grid-template-columns: 244px 664px 692px; }
+  .grid > div { height: 124px; display: flex; align-items: center; }
+  .grid .h { height: 92px; font-size: 26px; font-weight: 650; align-items: flex-end; padding-bottom: 14px; }
+  .grid .name { flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 44px; }
+  .grid .name b { font: 700 24px/1.2 'Quicksand', sans-serif; }
+  .grid .name span { margin-top: 3px; font-size: 16px; color: var(--dim); }
+  .grid .d, .grid .p { justify-content: center; }
+  .grid .p { background: #e4ebe9; color: #16211f; }
+  .grid .h.d { font-family: 'Quicksand', sans-serif; font-weight: 700; }
+  .grid .last { height: 146px; padding-bottom: 22px; }
+
+  /* ── Learning, command mode, demo ── */
+  #learn { height: 356px; }
+  #command { height: 470px; }
+  #demo { height: 560px; }
+  .hit { background: color-mix(in srgb, var(--gas) 16%, transparent); border-radius: 4px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gas) 16%, transparent); }
+  .sel { background: #1d4f8f; color: #fff; box-shadow: 0 0 0 3px #1d4f8f; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .cap { position: absolute; font: 700 22px/1 'Quicksand', sans-serif; color: var(--fg); }
+  .cap.lit { color: var(--core); text-shadow: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent), 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent); }
+
+  /* ── A captured window on nothing, for both GitHub themes ── */
+  #shot { background: transparent; width: auto; }
+  #shot img { display: block; border-radius: 11px; }
+  #shot .edge { position: absolute; inset: 0; border-radius: 11px; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="far" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="near" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <!-- Cold glass, with a little of the light from next door on it. -->
+    <linearGradient id="cold" x1="0" x2="222" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0.35" stop-color="#6b655c"/><stop offset="1" stop-color="#5f8f82"/>
+    </linearGradient>
+    <g id="no" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 140V10L92 140V10"/><circle cx="170" cy="96" r="44"/></g>
+    <g id="type" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M242 10H338M290 10V140"/>
+      <path d="M344 53L381 137M420 53L363 184"/>
+      <path d="M450 53V184"/><circle cx="494" cy="96" r="44"/>
+      <path d="M566 96H654A44 44 0 1 0 639 129"/>
+    </g>
+  </defs>
+</svg>
+
+<template id="signT">
+  <svg class="sign" viewBox="0 0 662 200" aria-hidden="true">
+    <use href="#no" stroke="url(#cold)" stroke-width="13"/>
+    <use href="#no" stroke="#141210" stroke-width="9.6"/>
+    <use href="#no" stroke="rgba(255,255,255,.13)" stroke-width="2" transform="translate(-1.8 -1.8)"/>
+    <use href="#type" stroke="var(--gas)" stroke-width="22" opacity=".5" filter="url(#far)"/>
+    <use href="#type" stroke="var(--gas)" stroke-width="15" opacity=".85" filter="url(#near)"/>
+    <use href="#type" stroke="var(--gas)" stroke-width="13"/>
+    <use href="#type" stroke="var(--core)" stroke-width="8.5"/>
+    <use href="#type" stroke="#fff" stroke-width="3" opacity=".8"/>
+  </svg>
+</template>
+
+<div class="scene" id="banner">
+  <div class="spill"></div><slot data-sign></slot>
+  <div class="tag"><b>Voice dictation that never leaves your PC</b><span>Free for Windows 11, works in any app</span></div>
+  <div class="under" data-overlay="amoled" data-text="Speak naturally. NoType types it for you."></div>
+</div>
+
+<div class="scene" id="social">
+  <div class="spill"></div><slot data-sign></slot>
+  <div class="tag"><b>Voice dictation that never leaves your PC</b><span>Free for Windows 11, works in any app</span></div>
+  <div class="under" data-overlay="amoled" data-text="Speak naturally. NoType types it for you."></div>
+</div>
+
+<div class="scene" id="styles"><div class="grid" id="grid"></div></div>
+
+<div class="scene petrol" id="learn">
+  <div class="win" style="left:150px; right:150px; top:40px; height:196px">
+    <div class="bar">Message to the ops team<svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.2"><path d="M1 1l10 10M11 1L1 11"/></svg></div>
+    <div class="body">Please restart the <span class="hit">Kubernetes</span><span class="caret"></span> cluster before the stand-up.</div>
+  </div>
+  <img src="../../tests/ui/out/pictures/pill-suggest-petrol-en.png" style="position:absolute; left:50%; bottom:20px; width:806px; margin-left:-403px" alt="">
+</div>
+
+<div class="scene" id="command">
+  <div class="cap" style="left:60px; top:44px">What you select</div>
+  <div class="cap lit" style="left:624px; top:44px">What you get</div>
+  <div class="win" style="left:60px; top:82px; width:516px; height:182px">
+    <div class="body" style="font-size:21px"><span class="sel">hey tom, cant make it tmrw sorry. maybe next week? lmk</span></div>
+  </div>
+  <div class="win" style="left:624px; top:82px; width:516px; height:182px">
+    <div class="body" style="font-size:21px">Hi Tom,<br>unfortunately I won’t be able to make it tomorrow. Could we move it to next week? Let me know what works for you.</div>
+  </div>
+  <div class="keys down" style="left:50%; top:294px; transform:translateX(-50%)"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></div>
+  <div class="under" style="bottom:20px" data-overlay="amoled" data-command="1" data-text="Make this more formal"></div>
+</div>
+
+<div class="scene" id="demo">
+  <div class="win" style="left:150px; right:150px; top:32px; height:342px">
+    <div class="bar">New message<svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.2"><path d="M1 1l10 10M11 1L1 11"/></svg></div>
+    <div class="row"><i>To</i>Design team</div>
+    <div class="row"><i>Subject</i>Project update</div>
+    <div class="body">Hi team,<br><span id="typed"></span><span class="caret" id="caret"></span></div>
+  </div>
+  <div class="keys" id="keys" style="left:50%; top:394px; transform:translateX(-50%)"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Space</kbd></div>
+  <div class="under" style="bottom:16px" data-overlay="amoled" data-idle="1"></div>
+</div>
+
+<div class="scene" id="shot"><img id="shotImg" alt=""><div class="edge"></div></div>
+
+<script>
+  // Sizes of the overlay windows, as in electron/main.js.
+  const SIZE = { amoled: [708, 92], matrix: [708, 104], island: [648, 116], halo: [616, 118], line: [700, 96], buddy: [652, 108], slime: [640, 112], dragon: [612, 100], mimic: [666, 116], neon: [716, 100], radio: [732, 112], polly: [640, 130] };
+  // An accent that starts with # is a color of one's own.
+  const NAMES = [
+    ['amoled', 'AMOLED Bar', 'Spectrum and timer', 'mint'], ['matrix', 'Dot Matrix', 'LED dots', 'amber'],
+    ['island', 'Island', 'Grows with your text', 'blue'], ['halo', 'Halo', 'A rim that glows', 'aurora'],
+    ['line', 'Line', 'One calm stroke', 'violet'], ['neon', 'Neon', 'A shop sign', '#ff4f9a'],
+    ['radio', 'Radio', 'Magic eye and tubes', 'mint'], ['polly', 'Polly', 'Parrots you', '#ffd23f'], ['buddy', 'Buddy', 'Talks along', 'mono'],
+    ['slime', 'Slime', 'Jiggles as you speak', 'mint'], ['dragon', 'Dragon', 'Breathes fire', 'red'],
+    ['mimic', 'Mimic', 'Chews your words', 'amber'],
+  ];
+  // When each character looks its best, in seconds of talking.
+  const STOP = { polly: 1.4, buddy: 1.4, slime: 2.2, dragon: 1.4, mimic: 1.56 };
+  function frame(style, world, accent, data) {
+    const f = document.createElement('iframe');
+    [f.width, f.height] = SIZE[style];
+    f.name = JSON.stringify(data);          // render.js reads it to know what to play
+    f.src = `../../electron/overlay.html?demo=1&style=${style}&world=${world}&lang=en${accent[0] === '#' ? '&accent=custom&color=' + encodeURIComponent(accent) : '&accent=' + accent}`;
+    return f;
+  }
+  for (const s of document.querySelectorAll('[data-sign]')) s.replaceWith(document.getElementById('signT').content.cloneNode(true));
+  const [name, arg] = location.hash.slice(1).split('=');
+  const scene = document.getElementById(name);
+  scene.classList.add('on');
+  if (name === 'styles') {
+    const cell = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; document.getElementById('grid').append(d); return d; };
+    cell('h'); cell('h d', 'Dark'); cell('h p', 'Petrol');
+    NAMES.forEach(([style, title, sub, accent], i) => {
+      const last = i === NAMES.length - 1 ? ' last' : '';
+      cell('name' + last, `<b>${title}</b><span>${sub}</span>`);
+      for (const world of ['dark', 'petrol']) {
+        const f = frame(style, world, accent, { text: 'The new design is done', stop: STOP[style] });
+        f.style.zoom = 0.88;
+        cell((world === 'dark' ? 'd' : 'p') + last).append(f);
+      }
+    });
+  }
+  for (const box of scene.querySelectorAll('[data-overlay]')) {
+    box.append(frame(box.dataset.overlay, 'dark', 'mint', { text: box.dataset.text || '', command: !!box.dataset.command, idle: !!box.dataset.idle }));
+  }
+  if (name === 'shot') { const img = document.getElementById('shotImg'); img.onload = () => { img.width = img.naturalWidth / 2; }; img.src = decodeURIComponent(arg); }
+</script>
+</body>
+</html>

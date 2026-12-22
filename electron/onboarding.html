@@ -23,29 +23,29 @@
 
   :root {
     --gas: #00d4aa;   /* the overlay colour; main.js sends the user's pick */
-    --bg: #f3f0e6;
-    --fg: #262b1f;
-    --fg-muted: #383e2f;
-    --fg-dim: #5f6652;
-    --accent: #56663a;
-    --card-bg: #f9f7f0;
-    --card-border: rgba(70, 82, 48, 0.12);
-    --input-bg: #fdfcf8;
-    --input-border: rgba(70, 82, 48, 0.2);
-    --input-border-hover: rgba(70, 82, 48, 0.42);
-    --input-focus: #56663a;
-    --hover-bg: rgba(86, 102, 58, 0.08);
-    --toggle-off: rgba(70, 82, 48, 0.22);
-    --toggle-knob: #fdfcf8;
-    --save-bg: #56663a;
-    --save-bg-hover: #4a5832;
-    --save-fg: #f9f7f0;
-    --bar-track: rgba(70, 82, 48, 0.12);
-    --meter: linear-gradient(90deg, #6b7f45, #93ab78);
-    --ok-text: #46552c;
+    --bg: #eef2f1;
+    --fg: #16211f;
+    --fg-muted: #2a3836;
+    --fg-dim: #566664;
+    --accent: #0e6e6b;
+    --card-bg: #f7f9f8;
+    --card-border: rgba(20, 70, 70, 0.12);
+    --input-bg: #fcfdfd;
+    --input-border: rgba(20, 70, 70, 0.2);
+    --input-border-hover: rgba(20, 70, 70, 0.42);
+    --input-focus: #0e6e6b;
+    --hover-bg: rgba(14, 110, 107, 0.08);
+    --toggle-off: rgba(20, 70, 70, 0.22);
+    --toggle-knob: #fcfdfd;
+    --save-bg: #0e6e6b;
+    --save-bg-hover: #0b5c5a;
+    --save-fg: #f7f9f8;
+    --bar-track: rgba(20, 70, 70, 0.12);
+    --meter: linear-gradient(90deg, #1b8a85, #6fb3ae);
+    --ok-text: #0b5c5a;
     --warn: #8f5418;
     --danger: #a63d24;
-    --shadow: rgba(32, 36, 24, 0.22);
+    --shadow: rgba(12, 32, 32, 0.22);
   }
   /* Dark: Neon-Werkstatt. A flat soot wall; what is on glows like a tube in
      the overlay's gas colour, what is off is cold, pale glass. */
@@ -95,6 +95,7 @@
   .titlebar {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 20px; -webkit-app-region: drag; flex: 0 0 auto;
+    border-bottom: 1px solid var(--card-border);
   }
   .titlebar h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
   .titlebar .skip {
@@ -103,8 +104,6 @@
     transition: all 0.15s;
   }
   .titlebar .skip:hover { background: var(--hover-bg); color: var(--fg); }
-  .progress { height: 2px; background: var(--bar-track); flex: 0 0 auto; }
-  .progress > div { height: 100%; background: var(--accent); transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .steps-nav { display: flex; gap: 6px; justify-content: center; padding: 14px 0 0; flex: 0 0 auto; }
   .steps-nav i { width: 6px; height: 6px; border-radius: 3px; background: var(--toggle-off); transition: all 0.25s; }
   .steps-nav i.done { background: var(--accent); opacity: 0.45; }
@@ -148,7 +147,7 @@
     padding: 8px 32px 8px 12px; font-size: 13px; font-family: inherit;
     color: var(--fg); cursor: pointer; outline: none; width: 300px; max-width: 100%;
     text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235f6652' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23566664' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 12px center;
   }
   select:hover { border-color: var(--input-border-hover); }
@@ -224,6 +223,8 @@
   .status-pill.recording i { background: var(--danger); animation: blink 0.8s infinite; }
   .status-pill.processing i { background: var(--accent); animation: blink 0.6s infinite; }
   .status-pill.done i { background: var(--accent); }
+  .status-pill.failed { color: var(--danger); }
+  .status-pill.failed i { background: var(--danger); }
   @keyframes blink { 50% { opacity: 0.3; } }
   textarea {
     width: 100%; min-height: 128px; resize: none; font: inherit; font-size: 14px; line-height: 1.5;
@@ -250,7 +251,7 @@
   .success-box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ── Done ── */
-  .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--card-border); }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--card-border); }
   .summary div:last-child { border-bottom: none; }
   .summary span:first-child { color: var(--fg-dim); }
   .summary span:last-child { font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -281,8 +282,7 @@
   [data-theme="dark"] h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.3px; }
   [data-theme="dark"] button:focus-visible { outline: 2px solid var(--gas); outline-offset: 2px; }
 
-  /* Progress and dots: the lit length is how far along the setup is. */
-  [data-theme="dark"] .progress > div { background: var(--core); box-shadow: var(--halo); }
+  /* The dots: the lit ones are how far along the setup is. */
   [data-theme="dark"] .steps-nav i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
   [data-theme="dark"] .steps-nav i.done { background: color-mix(in srgb, var(--gas) 55%, transparent); box-shadow: none; opacity: 1; }
   [data-theme="dark"] .steps-nav i.on { background: var(--core); box-shadow: var(--halo); }
@@ -357,7 +357,8 @@
   [data-theme="dark"] .status-pill.loading i { background: var(--warn); }
   [data-theme="dark"] .status-pill.ready i,
   [data-theme="dark"] .status-pill.done i { background: var(--ok-text); }
-  [data-theme="dark"] .status-pill.recording i { background: var(--danger); }
+  [data-theme="dark"] .status-pill.recording i,
+  [data-theme="dark"] .status-pill.failed i { background: var(--danger); }
   [data-theme="dark"] .status-pill.processing i { background: var(--core); box-shadow: var(--halo); }
   [data-theme="dark"] textarea:focus { border-color: var(--gas); box-shadow: var(--halo); }
 
@@ -392,7 +393,6 @@
   <h1>No<span class="lit">Type</span></h1>
   <button class="skip" id="skipBtn" data-i18n="skip">Überspringen</button>
 </div>
-<div class="progress"><div id="progressBar" style="width: 16%"></div></div>
 <div class="steps-nav" id="stepsNav"></div>
 
 <div class="content">
@@ -483,6 +483,7 @@
       <div class="status-row">
         <span class="status-pill loading" id="statusPill"><i></i><span id="statusText">…</span></span>
         <span class="field-desc" id="statusDetail"></span>
+        <button class="btn-sm" id="retryBtn" type="button" hidden>Erneut versuchen</button>
       </div>
       <textarea id="testArea" data-i18n-placeholder="t.placeholder" placeholder="Klick hier rein und sprich …"></textarea>
       <div class="success-box" id="successBox">
@@ -495,7 +496,7 @@
   <!-- 5 · Done -->
   <section class="step" data-step="5">
     <h2 data-i18n="d.title">Fertig!</h2>
-    <p class="lead" data-i18n="d.lead">NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray.</p>
+    <p class="lead" data-i18n="d.lead">NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray, ein Doppelklick aufs Icon öffnet das Hauptfenster.</p>
     <div class="card summary">
       <div><span data-i18n="d.mic">Mikrofon</span><span id="sumMic"></span></div>
       <div><span data-i18n="d.hotkey">Hotkey</span><span id="sumHotkey"></span></div>
@@ -518,7 +519,7 @@
         <label class="toggle"><input type="checkbox" id="updateCheckToggle" checked aria-labelledby="updateCheckLabel" aria-describedby="updateCheckDesc"><span class="slider"></span></label>
       </div>
     </div>
-    <p class="tips" data-i18n="d.tips">Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, unter „Eigene Begriffe“ hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.</p>
+    <p class="tips" data-i18n="d.tips">Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, im Wörterbuch des Hauptfensters hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.</p>
   </section>
 
 </div>
@@ -533,6 +534,7 @@
 
 <script src="model-catalog.js"></script>
 <script src="keycaps.js"></script>
+<script src="lib/model-status.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
 
@@ -589,19 +591,19 @@
       't.placeholder': 'Klick hier rein und sprich …',
       't.success': 'Perfekt! Genau so funktioniert NoType überall, wo du tippen kannst.',
       's.loading': 'Modell wird geladen', 's.ready': 'Bereit', 's.recording': 'Aufnahme läuft',
-      's.processing': 'Wird verarbeitet', 's.done': 'Text eingefügt',
+      's.processing': 'Wird verarbeitet', 's.done': 'Text eingefügt', 's.failed': 'Modell nicht geladen',
       's.loading.detail': 'Beim ersten Mal kann das ein paar Minuten dauern (Download).',
       's.ready.detail': 'Halte {hotkey} und sprich.', 's.ready.detail.press': 'Drücke {hotkey} und sprich.',
       's.short': 'Zu kurz. Halte die Taste, während du sprichst.',
       'd.title': 'Fertig!',
-      'd.lead': 'NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray.',
+      'd.lead': 'NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray, ein Doppelklick aufs Icon öffnet das Hauptfenster.',
       'd.mic': 'Mikrofon', 'd.hotkey': 'Hotkey', 'd.mode': 'Modus', 'd.model': 'Modell',
       'd.settings': 'Einstellungen öffnen',
       'd.autostart': 'Mit Windows starten',
       'd.autostart.desc': 'Nach jedem Neustart sofort bereit, ohne NoType selbst zu öffnen. Lässt sich in den Einstellungen jederzeit ändern.',
       'd.update': 'Nach Updates suchen',
       'd.update.desc': 'Fragt beim Start und alle 6 Stunden bei GitHub nach einer neuen Version. Geladen wird erst, wenn du zustimmst.',
-      'd.tips': 'Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, unter „Eigene Begriffe“ hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.',
+      'd.tips': 'Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, im Wörterbuch des Hauptfensters hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.',
     },
     en: {
       'skip': 'Skip', 'back': 'Back', 'next': 'Next', 'start': 'Let\'s go', 'finish': 'Done',
@@ -643,19 +645,19 @@
       't.placeholder': 'Click here and speak …',
       't.success': 'Perfect! This is how NoType works anywhere you can type.',
       's.loading': 'Loading model', 's.ready': 'Ready', 's.recording': 'Recording',
-      's.processing': 'Processing', 's.done': 'Text inserted',
+      's.processing': 'Processing', 's.done': 'Text inserted', 's.failed': 'Model not loaded',
       's.loading.detail': 'The first time can take a few minutes (download).',
       's.ready.detail': 'Hold {hotkey} and speak.', 's.ready.detail.press': 'Press {hotkey} and speak.',
       's.short': 'Too short. Keep holding the key while you speak.',
       'd.title': 'All set!',
-      'd.lead': 'NoType now runs in the background. Find it in the tray at the bottom right.',
+      'd.lead': 'NoType now runs in the background. Find it in the tray at the bottom right, and double-click the icon to open the main window.',
       'd.mic': 'Microphone', 'd.hotkey': 'Hotkey', 'd.mode': 'Mode', 'd.model': 'Model',
       'd.settings': 'Open settings',
       'd.autostart': 'Start with Windows',
       'd.autostart.desc': 'Ready after every restart without opening NoType yourself. You can change this in settings at any time.',
       'd.update': 'Check for updates',
       'd.update.desc': 'Asks GitHub for a new version at startup and every 6 hours. Nothing downloads until you say so.',
-      'd.tips': 'Tip: the Overlay tab in settings picks the look of the recording indicator, and "Custom Vocabulary" teaches NoType names and jargon so they are spelled right.',
+      'd.tips': 'Tip: the Overlay tab in settings picks the look of the recording indicator, and the Dictionary in the main window teaches NoType names and jargon so they are spelled right.',
     },
   };
   let uiLang = 'de';
@@ -686,8 +688,9 @@
   let modelReady = false;
   let userPickedModel = false;
   let lastStatusMsg = '';
-  let testState = 'loading';   // loading | ready | recording | processing | done
+  let testState = 'loading';   // loading | ready | recording | processing | done | failed
   let testDetail = '';
+  let modelFailure = null;     // model-failed data while no model could be loaded
 
   const prettyHotkey = (hk) => window.NoTypeKeys.text(hk, uiLang);
   const renderHotkeyBox = () => window.NoTypeKeys.render($('hotkeyValue'), state.hotkey, uiLang);
@@ -731,7 +734,6 @@
     const prev = step;
     step = Math.max(0, Math.min(STEPS - 1, n));
     document.querySelectorAll('.step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === step));
-    $('progressBar').style.width = ((step + 1) / STEPS * 100) + '%';
     $('stepsNav').querySelectorAll('i').forEach((dot, i) => {
       dot.classList.toggle('on', i === step);
       dot.classList.toggle('done', i < step);
@@ -753,7 +755,7 @@
       case 1: save({ mic_device_name: state.mic_device_name, mic_device_index: null }); break;
       case 2: save({ hotkey: state.hotkey, mode: state.mode }); break;
       case 3:
-        if (state.model_size !== cfg.model_size) { modelReady = false; testState = 'loading'; }
+        if (state.model_size !== cfg.model_size) { modelReady = false; modelFailure = null; testState = 'loading'; }
         save({ model_size: state.model_size });
         break;
       case STEPS - 1:
@@ -1102,12 +1104,24 @@
     $('statusText').textContent = t('s.' + testState);
     let detail = testDetail;
     if (testState === 'loading') detail = lastStatusMsg || t('s.loading.detail');
-    else if (testState === 'ready' && !detail) {
+    else if (testState === 'failed' && window.NoTypeModelStatus) {
+      const text = window.NoTypeModelStatus.failureText(modelFailure, uiLang);
+      detail = text.hint;
+      $('retryBtn').textContent = text.retry;
+    } else if (testState === 'ready' && !detail) {
       detail = t(state.mode === 'press_to_speak' ? 's.ready.detail.press' : 's.ready.detail')
         .replace('{hotkey}', prettyHotkey(state.hotkey));
     }
     $('statusDetail').textContent = detail || '';
+    $('retryBtn').hidden = testState !== 'failed' || !window.notype || !window.notype.retryModel;
+    $('retryBtn').disabled = false;
   }
+  // "Try again" after a failed load: model-loading puts the step back to loading.
+  $('retryBtn').onclick = () => {
+    $('retryBtn').disabled = true;
+    setTimeout(() => { $('retryBtn').disabled = false; }, 10000);   // no answer came
+    window.notype.retryModel();
+  };
   function setTest(s, detail) { testState = s; testDetail = detail || ''; refreshStatus(); updateReady(); }
 
   // ── 5 · Summary ──
@@ -1162,10 +1176,29 @@
     }
     window.notype.onModelReady((data) => {
       modelReady = true;
+      modelFailure = null;
       activeModel = data && data.model;
       renderModels();
-      if (testState === 'loading') setTest('ready');
+      if (testState === 'loading' || testState === 'failed') setTest('ready');
     });
+    // Nothing could be loaded: the test step says so instead of loading on.
+    if (window.notype.onModelFailed) {
+      window.notype.onModelFailed((data) => {
+        modelReady = false;
+        modelFailure = data;
+        activeModel = null;
+        renderModels();
+        if (testState === 'loading' || testState === 'ready' || testState === 'failed') setTest('failed');
+      });
+    }
+    if (window.notype.onModelLoading) {
+      window.notype.onModelLoading(() => {
+        modelReady = false;
+        modelFailure = null;
+        lastStatusMsg = '';
+        if (testState === 'failed') setTest('loading');
+      });
+    }
     window.notype.onStatus((msg) => {
       lastStatusMsg = typeof msg === 'string' ? msg : '';
       if (testState === 'loading') refreshStatus();

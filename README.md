@@ -9,16 +9,16 @@ No cloud, no subscription, no account, no telemetry. What you say stays on your 
 
 <br/>
 
-[![Download for Windows](https://img.shields.io/badge/Download-for%20Windows-00d4aa?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/MJM-DEVS/NoType/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-for%20Windows-0f8a80?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/MJM-DEVS/NoType/releases/latest)
 &nbsp;
-[![Made by mjmads.com](https://img.shields.io/badge/Made%20by-mjmads.com-1f2937?style=for-the-badge)](https://mjmads.com)
+[![Made by mjmads.com](https://img.shields.io/badge/Made%20by-mjmads.com-24201c?style=for-the-badge)](https://mjmads.com)
 
-[![Latest release](https://img.shields.io/github/v/release/MJM-DEVS/NoType?label=latest&color=00d4aa)](https://github.com/MJM-DEVS/NoType/releases/latest)
-![Windows 11](https://img.shields.io/badge/Windows%2011-x64-0078D6?logo=windows11&logoColor=white)
-![Dictation runs locally](https://img.shields.io/badge/dictation-runs%20locally-00d4aa)
-![No telemetry](https://img.shields.io/badge/telemetry-none-00d4aa)
-![99 languages](https://img.shields.io/badge/languages-99-7f7bff)
-[![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue)](#license)
+[![Latest release](https://img.shields.io/github/v/release/MJM-DEVS/NoType?label=latest&color=0f8a80)](https://github.com/MJM-DEVS/NoType/releases/latest)
+![Windows 11](https://img.shields.io/badge/Windows%2011-x64-4b5a58?logo=windows11&logoColor=white)
+![Dictation runs locally](https://img.shields.io/badge/dictation-runs%20locally-0f8a80)
+![No telemetry](https://img.shields.io/badge/telemetry-none-0f8a80)
+![99 languages](https://img.shields.io/badge/languages-99-0f8a80)
+[![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-4b5a58)](#license)
 [![GitHub stars](https://img.shields.io/github/stars/MJM-DEVS/NoType?style=social)](https://github.com/MJM-DEVS/NoType/stargazers)
 
 <br/>
@@ -87,16 +87,26 @@ Prefer not to hold a key? Switch to **press once to start, press again to stop**
 
 ### Pick your overlay
 
-<img src="docs/assets/overlay-styles.png" alt="The nine overlay styles in the Dark and Sage designs: AMOLED Bar, Dot Matrix, Island, Halo, Line, Buddy, Slime, Dragon and Mimic" width="100%" />
+<img src="docs/assets/overlay-styles.png" alt="The twelve overlay styles in the Dark and Petrol designs: AMOLED Bar, Dot Matrix, Island, Halo, Line, Neon, Radio, Polly, Buddy, Slime, Dragon and Mimic" width="100%" />
 
-Nine styles react to the actual sound of your voice. **AMOLED Bar**, **Dot Matrix**, **Island**, **Halo** and **Line** keep it clean and minimal (Line draws your voice as one calm stroke with a soft echo). The other four are little characters that talk along while you speak:
+Twelve styles react to the actual sound of your voice. **AMOLED Bar**, **Dot Matrix**, **Island**, **Halo** and **Line** keep it clean and minimal (Line draws your voice as one calm stroke with a soft echo). Two are things you could put on a shelf:
 
+- **Neon**, a shop sign: every syllable runs through the glass tube as light.
+- **Radio**, a tube radio with a magic eye, a station dial and the timer on glowing tubes. The case comes in walnut, white or petrol.
+
+And five are little characters that talk along while you speak:
+
+- **Polly**, a cockatoo that parrots you and raises its crest when you get loud.
 - **Buddy**, an LED face that thinks while NoType works and grins when your text is in.
 - **Slime**, a jelly blob that jiggles with every syllable and hops while your text is on its way.
 - **Dragon**, a pixel dragon whose fire breath grows when you speak louder.
 - **Mimic**, a treasure chest that chews on your words and spits out gold when it's done.
 
-NoType comes in two designs. **Dark** sets every style on deep black, in one of seven accent colors. **Sage** is made for bright desktops: paper-colored surfaces and olive tones, and not just on the overlay but in the settings, notifications and setup too. Pick one, or let NoType follow your Windows theme. Start and stop sounds are optional. Place the overlay at the bottom, top or center of your screen. The settings show a live preview, so you can see it before you choose it.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-overlay-dark.png"><img src="docs/assets/settings-overlay-petrol.png" alt="Overlay settings: live preview, twelve styles, accent colors with one of your own, case, size and position" width="80%" /></picture></p>
+
+**Make it yours.** Take one of seven accent colors or any color you like, choose one of three sizes, and place the overlay at the bottom, top or center of your screen. A live preview in the settings shows every choice before you save it. Start and stop sounds are optional.
+
+NoType comes in two designs. **Dark** is deep black, and what is on glows in your accent color. **Petrol** is made for bright desktops: a cool light ground and deep teal tones, on the overlay as well as in every window. There it brings its own colors. Pick one, or let NoType follow your Windows theme.
 
 ### It learns your words
 
@@ -129,6 +139,21 @@ Dictating a prompt into ChatGPT or Claude Code? Copy what you mean while you spe
 Anything you copied up to a minute before you started counts too, so with hold-to-talk you can take the screenshot first and then speak. In AI apps and terminals this goes for text and images, everywhere else for images only. Up to five copies go along per dictation, three of them images.
 
 Email, Word, WhatsApp and every other app are left alone. Command mode never takes anything along either. You can switch this off under **Settings → General**.
+
+### Extensions: add what you need
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/extensions-dark.png"><img src="docs/assets/extensions-petrol.png" alt="The library of extensions in the settings" width="100%" /></picture>
+
+NoType dictates, and stays small. What goes beyond that is an extension. Four come with NoType and are off until you click **Install** under **Settings → Extensions**:
+
+| Extension | What it does |
+|---|---|
+| **Snippets** | Say a short phrase and NoType types the whole text behind it: your address, a reply you send every day, today's date. |
+| **Voice commands** | "Open calendar" opens the page, folder or program you put behind that name. |
+| **Notes** | "Note to self …" goes into a folder of Markdown files instead of the window in front, "New task …" becomes a task to tick off. Works with an Obsidian vault. |
+| **Audio files** | Turns recordings and videos into text, on your PC. Copy it or save it as text or subtitles. |
+
+You can also install an extension from a file somebody gave you, or write your own: the smallest one is two short files. An extension is a program and may do everything NoType may do, so install only what you trust. **[How extensions work and how to make one](docs/extensions.md)**
 
 ### AI cleanup that never slows you down
 
@@ -225,24 +250,26 @@ Replies are cut to 200 characters on one line; a long one scrolls through once. 
 
 ### Everything in one place
 
-<img src="docs/assets/settings.png" alt="NoType settings with live overlay preview" width="100%" />
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/main-window-dark.png"><img src="docs/assets/main-window-petrol.png" alt="Main window: words, time saved and the last 30 days, with the latest dictations below" width="100%" /></picture>
+
+Double-click the tray icon for the main window: today's numbers, the last 30 days, your dictations to search and copy, and the dictionary. The settings have a window of their own.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/settings-models.png" alt="Speech model cards next to the detected graphics card" /></td>
-<td width="50%"><img src="docs/assets/settings-dictionary.png" alt="Dictionary with learned corrections" /></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-models-dark.png"><img src="docs/assets/settings-models-petrol.png" alt="Speech model cards next to the detected graphics card" /></picture></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-cleanup-dark.png"><img src="docs/assets/settings-cleanup-petrol.png" alt="Text cleanup settings" /></picture></td>
 </tr>
 <tr>
 <td><sub><b>Speech models:</b> ten free models as cards, with a recommendation for your graphics card</sub></td>
-<td><sub><b>Dictionary:</b> learned corrections and words NoType should know</sub></td>
-</tr>
-<tr>
-<td><img src="docs/assets/settings-command.png" alt="Command mode settings" /></td>
-<td><img src="docs/assets/settings-cleanup.png" alt="Text cleanup settings" /></td>
-</tr>
-<tr>
-<td><sub><b>Command mode:</b> its own shortcut, can be switched off</sub></td>
 <td><sub><b>Text cleanup:</b> Off, Fast or AI, plus spoken punctuation</sub></td>
+</tr>
+<tr>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dictionary-dark.png"><img src="docs/assets/dictionary-petrol.png" alt="Dictionary with learned corrections" /></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/audio-files-dark.png"><img src="docs/assets/audio-files-petrol.png" alt="A recording turned into text in the main window" /></picture></td>
+</tr>
+<tr>
+<td><sub><b>Dictionary:</b> learned corrections and words NoType should know</sub></td>
+<td><sub><b>Audio files:</b> one of the <a href="#extensions-add-what-you-need">extensions</a>, turns recordings into text</sub></td>
 </tr>
 </table>
 
@@ -251,9 +278,7 @@ Replies are cut to 200 characters on one line; a long one scrolls through once. 
 - **Changed your mind? Press <kbd>Esc</kbd>.** The dictation is dropped and nothing is typed.
 - **Your microphone stays put:** NoType remembers it by name, so plugging in a headset or a dock doesn't switch you to a different input. While it is unplugged, NoType tells you once and records from the Windows default.
 - **Quiet while you talk:** if you like, NoType mutes music and videos while you dictate and brings the sound back right after. Switch it on under **Settings → System**.
-- **History and stats:** your last dictations and daily word counts are one click away in the system tray.
 - **Starts with Windows if you want:** NoType then waits in the tray after you sign in. Switch it on or off under **Settings → General** or right in the tray menu.
-- **Updates with one click:** when a new version is out, a small notice offers it. Click **Update now** and NoType downloads it in the background, installs it and starts again, with your settings and dictionary as they were. It never restarts in the middle of a dictation. The portable ZIP links you to the download page instead.
 - **No invented words:** background noise does not turn into imaginary sentences. The phrases speech models like to make up from silence, such as "Thanks for watching!" or subtitle credits, are filtered out in ten languages, and repetitive or low-confidence output is dropped before it reaches your screen.
 - **Long dictations, faster:** on an NVIDIA card, anything over 30 seconds is transcribed in parallel chunks. An 80 second dictation takes about 3.3 instead of 4.7 seconds, with the same text.
 - **Works in stubborn apps:** if pasting is blocked (some terminals, remote desktops), NoType types the text key by key instead.
@@ -313,19 +338,20 @@ Everything else stays in `%APPDATA%\NoType\` on your PC:
 | Data | Where it lives |
 |---|---|
 | Settings | `settings.json` (with automatic backups) |
-| Dictation history & stats | `history.json`, the last 10 entries; switch saving off or clear it under **Settings → Dictionary** (the stats stay) |
+| Dictation history & stats | `history.json`, the last 30 days. Switch it off under **Settings → System** |
 | Diagnostic log | `notype.log`, rotating; timings and errors only, never your dictated text |
 | AI engine & model | the `ollama\` subfolder |
+| Extensions you installed | the `extensions\` subfolder. Notes go to the folder you choose, by default one in your documents |
 | Screenshots and copied text for AI apps | the `attachments\` subfolder, each file deleted after roughly 24 hours |
 | Safety copy of the running dictation | the `rescue\` subfolder as a WAV file, deleted as soon as the text is in. A recording that could not be transcribed stays until you transcribe or delete it, for 7 days at most. Switch it off under **Settings → System** |
 
-**Uninstalling removes this whole folder**, NoType's autostart entry and its update cache in `%LOCALAPPDATA%\notype-updater\` (updates keep all three). The speech models are the exception: they live in the shared Hugging Face cache at `%USERPROFILE%\.cache\huggingface\hub\`, which other apps may use too, so the uninstaller leaves it alone. To free the space, delete the folders of the models you downloaded in NoType there; their names contain `whisper`, for example `models--mobiuslabsgmbh--faster-whisper-large-v3-turbo`. The portable version has no uninstaller: delete its folder and `%APPDATA%\NoType\` by hand.
+**Uninstalling removes this whole folder** and NoType's autostart entry. The speech models are the exception: they live in the shared Hugging Face cache at `%USERPROFILE%\.cache\huggingface\hub\`, which other apps may use too, so the uninstaller leaves it alone. To free the space, delete the folders of the models you downloaded in NoType there; their names contain `whisper`, for example `models--mobiuslabsgmbh--faster-whisper-large-v3-turbo`. The portable version has no uninstaller: delete its folder and `%APPDATA%\NoType\` by hand.
 
 NoType pastes through the clipboard, so the dictated text stays there afterwards and you can paste it again. If you use Windows clipboard history, it ends up there too, and with sync across devices turned on Windows can upload it to your Microsoft account and your other devices. To keep the clipboard out of it, choose **Always type** under **Settings → System**.
 
 To send screenshots and copied text along to AI apps ([see above](#show-ai-apps-what-you-are-talking-about)), NoType notes when something is copied. It reads the clipboard only while you dictate into an AI app, a terminal, a code editor or a browser, and only copies made from a minute before the start until your text is in. Terminals and editors need a file to open, so those copies are saved to `attachments\` and cleaned up once they are older than 24 hours. The log only notes whether an item was an image or text, never its content. You can switch this off under **Settings → General**.
 
-To suggest corrections, NoType reads the text field you dictated into for up to a minute afterwards and compares only the dictated part. It stops as soon as you switch fields or start a new dictation. It never reads password fields and keeps nothing unless you click **Learn**. You can switch this off under **Settings → Dictionary**.
+To suggest corrections, NoType reads the text field you dictated into for up to a minute afterwards and compares only the dictated part. It stops as soon as you switch fields or start a new dictation. It never reads password fields and keeps nothing unless you click **Learn**. You can switch this off in the **Dictionary** of the main window.
 
 <br/>
 
@@ -363,7 +389,7 @@ Not at the moment. NoType is built for Windows 11.
 
 <br/>
 
-Only once, to download the speech model (and the AI engine, if you want it). After that NoType works fully offline. When you are online it also looks for updates; without a connection it simply skips the check.
+Only once, to download the speech model (and the AI engine, if you want it). After that NoType works fully offline.
 
 </details>
 
@@ -394,7 +420,7 @@ Wait until the model has finished loading; the tray icon's tooltip shows the sta
 
 <br/>
 
-Fix the word once where you dictated it, and click **Learn** when NoType asks. You can also add terms under **Settings → Dictionary**, or click a word in a recent dictation under **Learn from recent dictations** and type the correct spelling.
+Fix the word once where you dictated it, and click **Learn** when NoType asks. You can also add terms in the **Dictionary** of the main window, or click a word in a recent dictation under **Learn from recent dictations** and type the correct spelling.
 
 </details>
 

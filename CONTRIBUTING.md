@@ -17,8 +17,9 @@ Security problems do not belong in a public issue; see [SECURITY.md](SECURITY.md
 How to run NoType from source, build the installer and test the platform-neutral parts on Linux is in [docs/development.md](docs/development.md). In short:
 
 - NoType is a Windows 11 app. Audio, hotkeys, text insertion, UI Automation, the Electron UI and the installer can only be tested on Windows.
-- `config.py`, `dictionary.py`, `spoken_punctuation.py`, `hallucinations.py`, `postprocess.py` and `agent_webhook.py` import on any OS with only numpy installed, and `pytest` runs on Linux.
-- Before a pull request, run `pytest`, `ruff check .`, `python tools/gen_config_docs.py --check` and `node --check` on the JavaScript files you touched. Install the tools with `pip install -r requirements-dev.txt` if that file is present, otherwise `pip install numpy pytest ruff`.
+- `config.py`, `dictionary.py`, `spoken_punctuation.py`, `hallucinations.py`, `postprocess.py` and `agent_webhook.py` import on any OS with only numpy installed.
+- Before a pull request, run `pytest`, `ruff check .`, `python tools/gen_config_docs.py --check` and, in `electron/`, `npm run check` and `npm test`. The tools come with `pip install -r requirements-dev.txt`.
+- A feature that not everyone needs is better off as an [extension](docs/extensions.md) than in the core.
 
 ## Ground rules
 

@@ -110,7 +110,12 @@ def _rms(audio, start: float, end: float) -> float:
 
 
 def filter_segments(segments, audio=None) -> list[str]:
-    """Texts of the segments that survive both tiers, in order.
+    """Texts of the segments that survive both tiers, in order."""
+    return [text for _, text in kept_segments(segments, audio)]
+
+
+def kept_segments(segments, audio=None) -> list:
+    """(segment, text) of the segments that survive both tiers, in order.
 
     `segments` are faster-whisper segments (text, start, end, avg_logprob,
     no_speech_prob); `audio` is the 16 kHz signal they were decoded from
@@ -137,4 +142,4 @@ def filter_segments(segments, audio=None) -> list[str]:
         kept.pop()
     while kept and suspicious(0):
         kept.pop(0)
-    return [text for _, text in kept]
+    return kept

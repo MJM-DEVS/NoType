@@ -25,14 +25,17 @@ python tools/gen_config_docs.py --check   # exit 1 if it is out of date
 | `auto_language_detect` | `true` | also recognize languages outside `languages` |
 | `spoken_punctuation` | `true` | "Fragezeichen", "neue Zeile" … become characters |
 | `overlay_enabled` | `true` | Currently has no effect: nothing reads it |
-| `overlay_style` | `"amoled"` | amoled \| matrix \| island \| halo \| buddy \| slime \| dragon \| mimic \| line (retired ids are migrated by the Electron app) |
+| `overlay_style` | `"amoled"` | amoled \| matrix \| island \| halo \| buddy \| slime \| dragon \| mimic \| line \| neon \| radio \| polly (retired ids are migrated by the Electron app) |
 | `overlay_position` | `"bottom"` | bottom \| top \| center – applies to every style |
-| `overlay_accent` | `"mint"` | mint \| mono \| aurora \| blue \| violet \| red \| amber |
+| `overlay_accent` | `"mint"` | mint \| mono \| aurora \| blue \| violet \| red \| amber \| custom |
+| `overlay_color` | `"#ff5c8a"` | the color for "custom", as #rrggbb |
+| `overlay_size` | `"normal"` | small \| normal \| large |
+| `overlay_radio_case` | `"auto"` | the Radio style: auto \| walnut \| white \| petrol (auto: walnut in Dark, white in Petrol) |
 | `overlay_sounds` | `true` | start/stop chimes |
 | `initial_prompt` | `""` | custom-vocab bias for Whisper |
 | `dictionary` | `[]` | learned corrections [{"from": heard, "to": meant}] |
 | `learn_corrections` | `true` | offer fixes typed right after a dictation |
-| `save_history` | `true` | keep the last 10 dictations in history.json (Electron side) |
+| `keep_dictations` | `true` | keep dictations for 30 days (main window); off: nothing on disk |
 | `command_enabled` | `true` | command mode: rewrite the selection by voice |
 | `command_hotkey` | `"ctrl+alt+space"` | Command mode hotkey |
 | `agent_enabled` | `false` | agent hotkey: POST the dictation to agent_url instead of typing it |
@@ -45,12 +48,15 @@ python tools/gen_config_docs.py --check   # exit 1 if it is out of date
 | `llm_min_words` | `8` | below this, "ai" mode uses rules only (latency) |
 | `insert_method` | `"auto"` | auto (Ctrl+V, fallback typing) \| type |
 | `mic_device_name` | `null` | input device by name, None = system default (replaces mic_device_index) |
+| `mic_keep_ready` | `true` | keep the mic opened (not recording) between dictations: starts at once |
 | `mute_while_dictating` | `false` | mute the speakers while recording |
 | `ai_context` | `true` | copies around a dictation into an AI app/terminal go along |
 | `live_preview_enabled` | `true` | rolling transcript in the overlay while recording |
 | `rescue_audio` | `true` | keep a copy on disk until a dictation came out as text |
 | `success_toast` | `false` | popup after successful dictation (errors always show) |
 | `gpu_safe_mode` | `false` | disable HW acceleration (flaky-driver escape hatch) |
+| `extensions_library` | `[]` | ids of the extensions switched on from the library that comes with NoType |
+| `extensions_off` | `[]` | ids of installed extensions that stay unloaded |
 | `first_run_complete` | `false` | False opens the setup guide on start |
 
 ## Other keys

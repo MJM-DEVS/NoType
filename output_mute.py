@@ -20,7 +20,8 @@ from ctypes.wintypes import BOOL, DWORD, LPCWSTR, LPWSTR
 
 logger = logging.getLogger("NoType.OutputMute")
 
-E_RENDER, E_MULTIMEDIA = 0, 1
+E_RENDER, E_CAPTURE = 0, 1
+E_CONSOLE, E_MULTIMEDIA = 0, 1
 CLSCTX_ALL = 0x17
 
 _ifaces = None

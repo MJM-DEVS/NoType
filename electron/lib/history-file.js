@@ -3,22 +3,28 @@
 //
 // Stored shape:
 //   {
-//     "history": [ { text, time }, ... up to MAX_HISTORY ],
-//     "stats":   { "Mon May 14 2026": { count, words }, ... }
+//     "history": [ { text, time }, ... the last days, newest first ],
+//     "stats":   { "Mon May 14 2026": { count, words, langs: { de: 120 } }, ... }
 //   }
 // Written atomically (tmp + rename). Robust to corrupt files: if the JSON
 // can't be parsed, the caller starts fresh and keeps going.
-// With save_history off (`enabled` false) the dictations stay in memory
+// With keep_dictations off (`enabled` false) the dictations stay in memory
 // until quit and the file keeps the stats only (counts, no text).
 const fs = require('fs');
 
 const STATS_DAYS = 90;
 
+// The dictations of the last `days` days, at most `max`.
+function keepRecent(list, { days = Infinity, max = Infinity, now = Date.now() } = {}) {
+  const cutoff = now - days * 24 * 3600 * 1000;
+  return list.filter((e) => e && typeof e.text === 'string' && !(e.time < cutoff)).slice(0, max);
+}
+
 // Returns { history, stats, rewrite, error }. `rewrite` is true when the file
-// still holds dictation text although saving is off (stored before it was
-// switched off, or a broken file whose text can't be told apart): the caller
-// writes it again without the text.
-function loadHistoryFile(file, { enabled, max }) {
+// holds dictation text it should not hold any more (too old, stored before
+// saving was switched off, or a broken file whose text can't be told apart):
+// the caller writes it again without that text.
+function loadHistoryFile(file, { enabled, max, days, now }) {
   const result = { history: [], stats: {}, rewrite: false, error: null };
   if (!fs.existsSync(file)) return result;
   let raw;
@@ -30,9 +36,10 @@ function loadHistoryFile(file, { enabled, max }) {
   }
   try {
     const data = JSON.parse(raw);
-    if (enabled && Array.isArray(data.history)) result.history = data.history.slice(0, max);
+    const stored = Array.isArray(data.history) ? data.history : [];
+    if (enabled) result.history = keepRecent(stored, { days, max, now });
     if (data.stats && typeof data.stats === 'object') result.stats = data.stats;
-    result.rewrite = !enabled && Array.isArray(data.history) && data.history.length > 0;
+    result.rewrite = result.history.length !== stored.length;
     return result;
   } catch (e) {
     // Only the error name: a SyntaxError message quotes the file's content,
@@ -77,4 +84,4 @@ function debouncedSave(save, delay) {
   };
 }
 
-module.exports = { loadHistoryFile, saveHistoryFile, pruneStats, debouncedSave, STATS_DAYS };
+module.exports = { loadHistoryFile, keepRecent, saveHistoryFile, pruneStats, debouncedSave, STATS_DAYS };

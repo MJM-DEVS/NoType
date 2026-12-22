@@ -11,25 +11,22 @@
 // A settings.json that exists but cannot be read (locked by a virus scanner
 // or a sync client: EBUSY, EPERM, EACCES) is not broken: it is left alone and
 // the backup is used from memory only.
+// The bytes are decoded like config.py does it (lib/settings-decode.js): BOM,
+// UTF-16 and ANSI from an editor or PowerShell are read, not called broken.
 const fs = require('fs');
+const { decodeSettings } = require('./settings-decode');
 
 const BACKUP_SUFFIXES = ['.bak1', '.bak2', '.bak3', '.bak'];
 
-// A UTF-8 BOM (Notepad, PowerShell) is not part of the JSON; config.py reads
-// with utf-8-sig and skips it too.
-function stripBom(text) {
-  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-}
-
 function readUsable(file) {
-  let text;
+  let bytes;
   try {
-    text = stripBom(fs.readFileSync(file, 'utf-8'));
+    bytes = fs.readFileSync(file);
   } catch (e) {
     return { error: (e && e.code) || 'unreadable', broken: false };
   }
   try {
-    const data = JSON.parse(text);
+    const data = JSON.parse(decodeSettings(bytes));
     if (data && typeof data === 'object' && !Array.isArray(data) && 'hotkey' in data) {
       return { data };
     }
@@ -74,4 +71,4 @@ function loadSettingsFile(file) {
   return result;
 }
 
-module.exports = { loadSettingsFile, stripBom, BACKUP_SUFFIXES };
+module.exports = { loadSettingsFile, BACKUP_SUFFIXES };

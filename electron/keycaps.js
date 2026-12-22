@@ -1,6 +1,7 @@
 // Hotkeys as keycap chips: one <kbd> per key, labelled the way the key is
 // called in the UI language. Settings and the setup wizard share this so a
-// combination looks the same everywhere.
+// combination looks the same everywhere. The main process only takes the names
+// (`keys`), for the tray and the toasts.
 (function () {
   const LABELS = {
     de: {
@@ -59,5 +60,7 @@
     }
   }
 
-  window.NoTypeKeys = { keys, text: (hk, lang) => keys(hk, lang).join(' + '), render, fill };
+  const api = { keys, text: (hk, lang) => keys(hk, lang).join(' + '), render, fill };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else window.NoTypeKeys = api;
 })();

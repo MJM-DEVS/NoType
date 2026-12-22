@@ -47,6 +47,20 @@ from PyInstaller.utils.hooks import collect_submodules
 comtypes.client.GetModule('UIAutomationCore.dll')
 comtypes_hidden = collect_submodules('comtypes.gen')
 
+# Extensions (docs/extensions.md) run inside this backend, but PyInstaller never
+# sees them. What they may import from outside their own folder has to be named
+# here, also when NoType itself doesn't need it. Taking something out breaks
+# extensions that are already installed.
+for_extensions = [
+    'av',
+    'base64', 'collections', 'concurrent.futures', 'contextlib', 'csv', 'ctypes', 'dataclasses',
+    'datetime', 'difflib', 'functools', 'glob', 'hashlib', 'hmac', 'html', 'http.client', 'io',
+    'itertools', 'json', 'logging', 'math', 'os', 'pathlib', 'queue', 're', 'shutil', 'socket',
+    'sqlite3', 'statistics', 'string', 'subprocess', 'tempfile', 'threading', 'time', 'unicodedata',
+    'urllib.error', 'urllib.parse', 'urllib.request', 'uuid', 'wave', 'xml.etree.ElementTree',
+    'zipfile', 'zoneinfo',
+]
+
 block_cipher = None
 
 a = Analysis(
@@ -58,7 +72,7 @@ a = Analysis(
         'sounddevice',
         'soundfile',
         'numpy',
-    ] + fw_hidden + ct_hidden + comtypes_hidden,
+    ] + for_extensions + fw_hidden + ct_hidden + comtypes_hidden,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
