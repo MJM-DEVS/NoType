@@ -146,7 +146,7 @@ NoType/
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── RELEASING.md
-├── .github/               # issue and pull request templates
+├── .github/               # issue and pull request templates, the workflow that builds a release
 ├── docs/
 │   ├── assets/            # screenshots and demo used in the README
 │   ├── configuration.md   # settings.json reference (generated)

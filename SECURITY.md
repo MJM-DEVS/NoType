@@ -64,7 +64,7 @@ With `learn_corrections` on, `correction_watch.py` reads the text field the user
 The installed version uses `electron-updater` with the GitHub provider: 20 seconds after start (on the first run, 20 seconds after the setup guide, which asks about it) and every 6 hours (unless `update_check` is off) it reads `latest.yml` from the newest release of `MJM-DEVS/NoType`. Nothing is downloaded before the user clicks **Update now**; the installer then runs silently.
 
 - `electron-updater` checks the downloaded installer against the SHA-512 in `latest.yml`. Both come from the same GitHub release.
-- The installers are not code-signed and no publisher check is configured. The trust anchor is HTTPS and the GitHub account that can publish releases: whoever can publish a release there can ship code to every installed copy.
+- The installers are not code-signed and no publisher check is configured. The trust anchor is HTTPS and the GitHub account that can publish releases: whoever can publish a release there can ship code to every installed copy. Pushing a version tag does that too: [a workflow](.github/workflows/release-windows.yml) builds the release from the tagged commit, from Python and npm packages with fixed versions and hashes.
 - The portable ZIP does not update itself, but it runs the same check against GitHub (unless `update_check` is off) and, when a newer version exists, links to the release page. Dev runs (`npm start`) do not check.
 
 ### Ollama

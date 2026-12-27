@@ -1,0 +1,208 @@
+# Builds NoType for Windows and publishes it, see RELEASING.md.
+#
+#   a tag v<version> is pushed   checks, builds, tries the installer, publishes
+#   started by hand              the same without publishing; the four files are
+#                                at the run for a week, to try them on a real PC
+#
+# Until all four files are on GitHub and proven to be what was built, the
+# release is a draft that nobody sees. Actions are pinned to a commit: whoever
+# can change this build can ship code to every installed copy.
+name: Release for Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Version and changelog
+        run: python tools/release.py version
+
+      - name: The tag is this version, on main and not published yet
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/release.py version "$GITHUB_REF_NAME"
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::$GITHUB_REF_NAME is published already. Installed copies may have it, so it stays as it is: take a new version."
+            exit 1
+          fi
+
+      - name: Tests
+        run: |
+          pip install --disable-pip-version-check -r requirements-dev.txt
+          ruff check .
+          pytest
+          python tools/gen_config_docs.py --check
+
+      - name: Tests of the Electron part
+        working-directory: electron
+        run: |
+          npm run check
+          npm test
+
+  build:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The backend is there twice while the app is packed (about 2 GB each),
+      # then come the installer, the ZIP and one installed NoType.
+      - name: Make room
+        shell: pwsh
+        run: |
+          "$env:RUNNER_TOOL_CACHE\CodeQL", "$env:RUNNER_TOOL_CACHE\PyPy", $env:ANDROID_HOME, $env:CONDA, $env:VCPKG_INSTALLATION_ROOT |
+            Where-Object { $_ -and (Test-Path $_) } |
+            ForEach-Object { "Removing $_"; cmd /c rd /s /q "$_" }
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          exit 0
+
+      - name: Line ends as in the repository
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Build the backend
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary :all: -r requirements-release.txt
+          python -m PyInstaller --noconfirm backend.spec
+          rm -rf build
+
+      # Not signed, like every release so far.
+      - name: Build the installer
+        working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build -- --publish never
+
+      - name: Check the packaged app, pack the portable ZIP
+        run: |
+          python tools/release.py zip
+          rm -rf dist/win-unpacked dist/backend
+          python tools/release.py assets dist
+
+      - name: Install it, start it, load a speech model
+        run: |
+          for pause in 20 60 0; do
+            python -c "from faster_whisper import download_model; download_model('tiny')" && break
+            sleep $pause
+          done
+          python tools/release.py try dist
+
+      # Only this job runs code of others (pip, npm), only the next one may
+      # write to the repository. The files are compressed already.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/NoType-Setup-*.exe
+            dist/NoType-Setup-*.exe.blockmap
+            dist/NoType-*-portable.zip
+            dist/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ github.event_name == 'push' && 1 || 7 }}
+          overwrite: true
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: files
+
+      - name: Check the files, write the release notes
+        run: |
+          python tools/release.py assets files
+          python tools/release.py notes files notes.md
+
+      # Run again after a failure, this takes the draft that is there. A
+      # published release is never changed, only compared.
+      - name: Draft with all files
+        run: |
+          title=$(python tools/release.py title)
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2> error.txt); then
+            if [ "$draft" = false ]; then echo "$TAG is published already"; exit 0; fi
+            gh release edit "$TAG" --title "$title" --notes-file notes.md
+          else
+            grep -q "release not found" error.txt || { cat error.txt; exit 1; }
+            gh release create "$TAG" --verify-tag --draft --title "$title" --notes-file notes.md
+          fi
+          gh release upload "$TAG" files/* --clobber
+
+      - name: GitHub has what was built
+        run: gh release view "$TAG" --json assets | python tools/release.py uploaded files
+
+      - name: Publish
+        run: gh release edit "$TAG" --draft=false --prerelease=false --latest
+
+      - name: Installed copies find it
+        run: |
+          for pause in 5 15 30 60 60 0; do
+            curl -fsSL -o public.yml "https://github.com/$GH_REPO/releases/latest/download/latest.yml" && cmp public.yml files/latest.yml && exit 0
+            sleep $pause
+          done
+          echo "::error::$TAG is published, but releases/latest does not lead to its latest.yml"
+          exit 1

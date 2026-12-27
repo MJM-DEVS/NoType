@@ -24,6 +24,7 @@ This file was written after the fact from the commit history. Dates are those of
 - Speech models: the cards have more room, with speed, accuracy and download size apart from each other.
 - Audio files have a real drop zone. Installed extensions have **Set up** and the switch side by side, **Remove** stands apart from them. Dictionary says how a word is corrected.
 - The Geist and Geist Mono fonts (OFL) ship with the app instead of Quicksand.
+- Releases are built by GitHub Actions from the tagged commit instead of by hand. The installer is still not code-signed.
 
 ### Fixed
 - The Audio files extension also works with PyAV 19, for builds from source that install the newest version.
