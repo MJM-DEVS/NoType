@@ -1,5 +1,5 @@
 # Everything needed to build dist/backend/ with backend.spec (Windows only).
-# Not tested on Windows in this form; see RELEASING.md.
+# Releases install requirements-release.txt instead, with fixed versions; see RELEASING.md.
 
 -r requirements.txt
 pyinstaller

@@ -8,7 +8,8 @@ Releases are built by hand on a Windows 11 x64 machine. There is no release CI.
 ## 1. Prepare
 
 - Make sure `main` contains everything for the release and the checks in [docs/development.md](docs/development.md#what-you-can-test-on-linux-or-macos) pass.
-- Move the *Unreleased* entries in `CHANGELOG.md` under a new version heading with today's date.
+- Move the *Unreleased* entries in `CHANGELOG.md` under a new version heading with today's date and leave an empty *Unreleased* above it.
+- Write `docs/release-notes/<version>.md`: the headline of the release, then what is new, with pictures by tag (`/v3.7.0/docs/assets/…`). `tools/release.py` adds the download table and the checksums. Without the file it takes the section of the changelog.
 - Bump the version in its own commit, as in the history ("Bump version to x.y.z"). The version lives only in `electron/package.json` and `electron/package-lock.json`; this updates both without creating a tag:
 
   ```bat
@@ -22,9 +23,11 @@ Releases are built by hand on a Windows 11 x64 machine. There is no release CI.
 
 ```bat
 :: repository root, venv active
-pip install -r requirements-build.txt
+pip install --require-hashes -r requirements-release.txt
 pyinstaller --noconfirm backend.spec
 ```
+
+`requirements-release.txt` holds the exact versions a release ships, among them CTranslate2 and cuBLAS; how to raise them is written at its top.
 
 This writes `dist\backend\backend.exe` with an `_internal\` folder. `backend.spec` stops if the cuBLAS DLLs from `nvidia-cublas-cu12` are missing, and generates the comtypes UI Automation wrappers, so it has to run on Windows.
 
@@ -34,7 +37,7 @@ Check that `dist\backend\backend.exe` exists before the next step. electron-buil
 
 ```bat
 cd electron
-npm install
+npm ci
 npm run build -- --publish never
 ```
 
@@ -52,14 +55,15 @@ Output in `dist\`:
 
 ## 4. Make the portable ZIP
 
-The portable ZIP is **not** an electron-builder target; `win.target` only lists `nsis`. It has to be made by hand from `dist\win-unpacked\` (*derived* from the README, which names it `NoType-<version>-portable.zip`):
+The portable ZIP is **not** an electron-builder target; `win.target` only lists `nsis`. It is packed from `dist\win-unpacked\`, with everything in one folder `NoType-<version>\` as in the releases before:
 
-```powershell
-# from the repository root
-Compress-Archive -Path dist\win-unpacked\* -DestinationPath dist\NoType-3.4.0-portable.zip
+```bat
+:: from the repository root
+python tools\release.py zip
+python tools\release.py assets dist
 ```
 
-Compare the folder layout inside with the ZIP of the previous release.
+`zip` first checks the unpacked app: the backend with its CUDA DLLs is there, and every file of NoType is as in the commit, with nothing else next to it. `assets` checks that the four files fit together, above all version, size and SHA-512 in `latest.yml`.
 
 How the app tells the two apart (`electron/main.js`): it updates itself only when `Uninstall NoType.exe` sits next to `NoType.exe`. `win-unpacked` has no uninstaller, so the portable version only links to the release page. Don't add one to the ZIP.
 
@@ -87,7 +91,12 @@ Create the GitHub release for that tag as a normal release (not a pre-release) a
 - `latest.yml`
 - `NoType-<version>-portable.zip`
 
-Paste the `CHANGELOG.md` section as release notes.
+The headline and the release notes with the checksums come from:
+
+```bat
+python tools\release.py title
+python tools\release.py notes dist release-notes.md
+```
 
 ## How installed copies find the update
 

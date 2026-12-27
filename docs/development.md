@@ -139,6 +139,7 @@ NoType/
 ├── backend.spec           # PyInstaller build
 ├── requirements.txt       # backend runtime dependencies
 ├── requirements-build.txt # + PyInstaller and cuBLAS for backend.spec
+├── requirements-release.txt # the same with fixed versions and hashes, for releases
 ├── LICENSE                # MIT with the Commons Clause
 ├── README.md
 ├── CHANGELOG.md
@@ -150,11 +151,13 @@ NoType/
 │   ├── assets/            # screenshots and demo used in the README
 │   ├── configuration.md   # settings.json reference (generated)
 │   ├── extensions.md      # using and making extensions
+│   ├── release-notes/     # what a release says on GitHub, one file per version
 │   └── development.md     # this file
 ├── tests/                 # pytest; tests/ui drives the windows (Windows only)
 ├── tools/
 │   ├── pack_extension.js  # makes a .notypeext out of an extension's folder
 │   ├── gen_config_docs.py # writes and checks docs/configuration.md
+│   ├── release.py         # checks and packs a release, see RELEASING.md
 │   ├── readme/            # makes the pictures in docs/assets from the app itself
 │   ├── overlay_art/       # how the pictures of the Radio and Polly styles were made
 │   ├── make_icon.py       # renders the app and tray icons from the SVGs (needs Pillow + Electron)

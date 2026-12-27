@@ -6,11 +6,14 @@ This file was written after the fact from the commit history. Dates are those of
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-27
+
 ### Added
 - **Five overlay styles:** **Dynamic Pill**, which grows with your words and has a button to stop, **Compact Corner Chip** at the right edge, **Pulse Line**, **Type Cursor** and **Precision VU** with segments and a red REC light. That makes seventeen. New installations start with Dynamic Pill, everybody else keeps their style.
 - The overlay settings have a large live preview that shows listening, speaking and done.
-- The setup guide has a fifth step for overlay and design, and Polly shows from the first one what NoType does.
+- The setup guide has five steps with their names at the side. The fifth is new, for overlay and design, and Polly shows from the first one what NoType does.
 - The language of a dictation is stored with it, and the lists can be filtered by it. Dictations from before have none.
+- Choosing a speech model that is not on the PC yet asks before the download starts, and says how large it is.
 
 ### Changed
 - **New look in every window.** Dark is AMOLED black now, `#000000` with fine lines. **Frosted Light** replaces Petrol: light like milk glass, and it keeps your accent color instead of bringing its own. Petrol in your settings becomes Frosted Light by itself, the petrol radio case becomes Automatic.
@@ -18,8 +21,15 @@ This file was written after the fact from the commit history. Dates are those of
 - The overlay styles are grouped: two favorites, characters, minimal and retro. Accent, design, size and position share one bar.
 - Buddy, Slime, Dragon and Mimic share one tile and speech bubble. Neon is calmer. Radio is drawn instead of a picture, in black, white or walnut.
 - Main window: figures as cards, dictations grouped by day with their actions on hover, and Polly in the side bar with the overlay in use.
+- Speech models: the cards have more room, with speed, accuracy and download size apart from each other.
 - Audio files have a real drop zone. Installed extensions have **Set up** and the switch side by side, **Remove** stands apart from them. Dictionary says how a word is corrected.
 - The Geist and Geist Mono fonts (OFL) ship with the app instead of Quicksand.
+
+### Fixed
+- The Audio files extension also works with PyAV 19, for builds from source that install the newest version.
+
+### Removed
+- The Petrol design, with its case for the radio.
 
 ## [3.6.0] - 2026-12-23
 
