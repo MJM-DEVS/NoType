@@ -1,6 +1,7 @@
 """The AI cleanup's time budget: it grows with the text, and a text that can't
 be done in time isn't waited for."""
 
+import io
 import time
 
 import pytest
@@ -38,3 +39,23 @@ def test_every_answer_measures_the_speed(monkeypatch):
     assert postprocess._llm_clean(text, "m") == text
     _, model, speed = postprocess._llm_speed
     assert model == "m" and 500 < speed < 5000
+
+
+def test_ollama_is_asked_right_after_the_pc_has_started(monkeypatch):
+    """time.monotonic() counts from the start of the PC: never checked must not
+    look like checked a moment ago."""
+    now, asked = [3.0], []
+
+    def tags(url, timeout):
+        asked.append(url)
+        return io.BytesIO(b'{"models": [{"name": "m:1"}]}')
+    monkeypatch.setattr(postprocess.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(postprocess.loopback, "urlopen", tags)
+    monkeypatch.setattr(postprocess, "_availability", postprocess._NOT_CHECKED)
+    assert postprocess._ollama_available("m:1") and len(asked) == 1
+    now[0] += postprocess.AVAILABILITY_TTL_S - 1
+    assert postprocess._ollama_available("m:1") and len(asked) == 1    # remembered
+    postprocess.reset_availability_cache()
+    assert postprocess._ollama_available("m:1") and len(asked) == 2    # Ollama was started or stopped
+    now[0] += postprocess.AVAILABILITY_TTL_S + 1
+    assert postprocess._ollama_available("m:1") and len(asked) == 3

@@ -118,15 +118,18 @@ def _llm_budget(length: int, model: str) -> float:
     return budget
 
 
-# Cached Ollama availability: (checked_at, available: bool)
-_availability = (0.0, False)
+# Cached Ollama availability: (checked_at, available: bool). Not checked yet is
+# minus infinity: time.monotonic() starts with the PC, so 0.0 would count as
+# just checked during the first minute after Windows has started.
+_NOT_CHECKED = (float("-inf"), False)
+_availability = _NOT_CHECKED
 
 
 def reset_availability_cache() -> None:
     """Forget the cached Ollama verdict – call right after starting/stopping
     the server so the next cleanup re-probes immediately."""
     global _availability
-    _availability = (0.0, False)
+    _availability = _NOT_CHECKED
 
 
 def rule_clean(text: str) -> str:

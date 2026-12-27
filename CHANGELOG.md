@@ -6,6 +6,9 @@ This file was written after the fact from the commit history. Dates are those of
 
 ## [Unreleased]
 
+### Fixed
+- AI cleanup and command mode right after Windows has started: for the first minute NoType took Ollama for not running without asking it, so the text got only the simple cleanup and the language model was not loaded ahead.
+
 ## [3.7.0] - 2026-12-27
 
 ### Added
