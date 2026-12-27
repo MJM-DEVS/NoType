@@ -252,6 +252,21 @@ def notes(folder, out):
 
 # ── Does it run? ──
 
+# What an installed NoType finds when it starts for the test: the smallest speech
+# model, no setup guide, no update check. The hotkey has to be in there, without
+# one NoType takes the file for broken and starts with its defaults.
+TRY_SETTINGS = {"hotkey": "ctrl+shift+space", "model_size": "tiny", "first_run_complete": True, "update_check": False}
+
+
+def started(backend_log, main_log):
+    """True once the speech model of TRY_SETTINGS is loaded, False while not yet."""
+    need("Config unreadable" not in main_log, "NoType doesn't accept the settings of this test")
+    need("CRITICAL" not in backend_log + main_log, "NoType reports a crash")
+    model = re.search(r"Speech engine ready: (\S+) on ", backend_log)
+    need(model is None or model[1] == TRY_SETTINGS["model_size"], f"NoType loaded another model: {model and model[1]}")
+    return model is not None
+
+
 def try_it(folder):
     """Installs like the updater does, starts NoType and waits until its backend
     has loaded the smallest speech model (about 75 MB from Hugging Face)."""
@@ -265,8 +280,7 @@ def try_it(folder):
     check_app(home, installed=True)
 
     data.mkdir(parents=True)
-    (data / "settings.json").write_text(json.dumps(
-        {"model_size": "tiny", "first_run_complete": True, "update_check": False}), encoding="utf-8")
+    (data / "settings.json").write_text(json.dumps(TRY_SETTINGS), encoding="utf-8")
     logs = [data / "notype.log", data / "main.log"]
 
     def log(path):
@@ -274,13 +288,13 @@ def try_it(folder):
     app = subprocess.Popen([home / "NoType.exe"])
     try:
         until = time.monotonic() + 420
-        while "Speech engine ready: tiny" not in log(logs[0]):
+        while not started(*map(log, logs)):
             need(app.poll() is None, f"NoType ended by itself ({app.returncode})")
             need(time.monotonic() < until, "no speech model after seven minutes")
             time.sleep(2)
         time.sleep(5)
         need(app.poll() is None, f"NoType ended by itself ({app.returncode})")
-        need("CRITICAL" not in log(logs[0]) + log(logs[1]), "NoType reports a crash")
+        started(*map(log, logs))        # nothing went wrong right afterwards
         print("Installed, started, speech model loaded")
     finally:
         for path in logs:

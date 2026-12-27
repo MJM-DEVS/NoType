@@ -5,6 +5,8 @@ import importlib.util
 import json
 import os
 import re
+import shutil
+import subprocess
 import zipfile
 from base64 import b64encode
 from pathlib import Path
@@ -158,3 +160,35 @@ def test_trying_it_is_for_ci_only(rel, monkeypatch):
     monkeypatch.delenv("CI", raising=False)
     with pytest.raises(rel.Wrong, match="only for a Windows PC in CI"):
         rel.try_it("dist")
+
+
+def test_notype_accepts_the_settings_it_is_tried_with(rel, tmp_path, monkeypatch):
+    """Both readers of settings.json, the backend's and the one of the main process."""
+    import config
+    file = tmp_path / "settings.json"
+    file.write_text(json.dumps(rel.TRY_SETTINGS), encoding="utf-8")
+    monkeypatch.setattr(config, "CONFIG_FILE", str(file))
+    monkeypatch.setattr(config, "_config", None)
+    assert config.load_config() == {**config.DEFAULT_CONFIG, **rel.TRY_SETTINGS}
+    assert config.DEFAULT_CONFIG["model_size"] != rel.TRY_SETTINGS["model_size"]
+    if not shutil.which("node"):
+        pytest.skip("no Node.js for the other reader")
+    script = "console.log(JSON.stringify(require(process.argv[1]).loadSettingsFile(process.argv[2])))"
+    out = subprocess.run(["node", "-e", script, str(REPO / "electron/lib/settings-file.js"), str(file)], check=True, capture_output=True)
+    read = json.loads(out.stdout)
+    assert read["config"] == rel.TRY_SETTINGS and read["error"] is None and read["corrupt"] is None
+
+
+def test_when_it_counts_as_started(rel):
+    ready = "[NoType.Engine] INFO: Speech engine ready: {} on CPU (int8)\n"
+    assert not rel.started("", "")
+    assert not rel.started("INFO: Loading model: tiny (compute_type auto)", "")
+    assert rel.started(ready.format("tiny"), "")
+    for backend_log, main_log, why in [
+        (ready.format("small"), "", "another model: small"),
+        (ready.format("tiny"), "ERROR: Config unreadable (not a settings object), kept as settings.json.corrupt", "settings"),
+        ("[NoType.Backend] CRITICAL: Backend failed to start", "", "crash"),
+        (ready.format("tiny"), "2026-12-27 CRITICAL: Error: x", "crash"),
+    ]:
+        with pytest.raises(rel.Wrong, match=why):
+            rel.started(backend_log, main_log)
