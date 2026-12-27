@@ -68,7 +68,7 @@ contextBridge.exposeInMainWorld('notype', {
   restartApp: () => ipcRenderer.send('restart-app'),
 
   // Send messages to main process
-  // Main window: 'minimize' | 'maximize' | 'close'.
+  // Title bar of the main window and the settings: 'minimize' | 'maximize' | 'close'.
   getMainState: () => ipcRenderer.send('main-get-state'),
   mainWindow: (action) => ipcRenderer.send('main-window', String(action)),
   // Dictations: 'copy' | 'delete' by their time, 'clear' for all of them.
@@ -77,6 +77,7 @@ contextBridge.exposeInMainWorld('notype', {
   rescueAction: (action, id) => ipcRenderer.send('rescue-action', String(action), id == null ? '' : String(id)),
   saveConfig: (config) => ipcRenderer.send('save-config', config),
   dictationsCount: () => ipcRenderer.invoke('dictations-count'),
+  recordingsCount: () => ipcRenderer.invoke('recordings-count'),
   getConfig: () => ipcRenderer.send('get-config'),
   listDevices: () => ipcRenderer.send('list-devices'),
   listModels: () => ipcRenderer.send('list-models'),
@@ -84,6 +85,9 @@ contextBridge.exposeInMainWorld('notype', {
   retryModel: () => ipcRenderer.send('retry-model'),
   // While a page captures a new hotkey, the global shortcut must not fire.
   setHotkeyCapture: (active) => ipcRenderer.send('hotkey-capture', !!active),
+  // The overlay lets clicks through, except on its stop button.
+  overlayPointer: (on) => ipcRenderer.send('overlay-pointer', !!on),
+  stopRecording: () => ipcRenderer.send('overlay-stop'),
   openOnboarding: () => ipcRenderer.send('open-onboarding'),
   closeOnboarding: () => ipcRenderer.send('close-onboarding'),
   openSettings: (pane) => ipcRenderer.send('open-settings', pane ? String(pane) : null),

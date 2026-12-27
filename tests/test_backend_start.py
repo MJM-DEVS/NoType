@@ -152,3 +152,34 @@ def test_a_dictation_an_extension_takes_is_not_typed(monkeypatch, bare):
     assert not inserted
     done = [m for m in bare.send if m[0] == "transcription_done"][-1][1]
     assert done["text"] == "Notiz Milch kaufen" and done["taken"] == "Notiert"
+
+
+@needs_backend
+def test_the_held_hotkey_after_the_stop_button(bare, monkeypatch):
+    """The take ended with the button in the overlay: `hotkey_up` comes once
+    all keys are up, also while no recording runs any more."""
+    down = {0x11, 0x20}   # Ctrl and Space
+    user32 = types.SimpleNamespace(GetAsyncKeyState=lambda vk: 0x8000 if vk in down else 0)
+    monkeypatch.setattr(backend.ctypes, "windll", types.SimpleNamespace(user32=user32), raising=False)
+    monkeypatch.setattr(backend.sys, "platform", "win32")
+    bare._running = True
+    bare.recorder = None
+    bare.handle_watch_hotkey_up("ctrl+space")
+    time.sleep(0.05)
+    down.discard(0x20)
+    time.sleep(0.05)
+    assert bare.send.kinds() == []
+    down.clear()
+    for _ in range(100):
+        if bare.send.kinds():
+            break
+        time.sleep(0.01)
+    assert bare.send.kinds() == ["hotkey_up"]
+
+
+@needs_backend
+def test_a_hotkey_it_cannot_watch_says_nothing(bare, monkeypatch):
+    monkeypatch.setattr(backend.sys, "platform", "linux")
+    bare._running = True
+    bare.handle_watch_hotkey_up("ctrl+space")
+    assert bare.send.kinds() == []

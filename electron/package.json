@@ -38,6 +38,7 @@
       "sprites.js",
       "lib/**",
       "*.html",
+      "*.css",
       "assets/**",
       "!node_modules/electron-builder/**",
       "!node_modules/**/{CHANGELOG.md,README.md,readme.md,*.d.ts,*.map,*.tsbuildinfo}"

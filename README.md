@@ -77,7 +77,7 @@ From version 2.9.0 on, the installed version keeps itself up to date: when a new
 2. **Speak naturally.** The overlay shows what is being recognized while you talk.
 3. **Let go.** Your words are transcribed at full quality, cleaned up and typed where your cursor is.
 
-On first launch a short setup guide walks you through language (English or German), microphone, shortcut and speech model. It recommends a model for your graphics card and ends with a test dictation. After the model download, everything works offline.
+On first launch a short setup guide walks you through five steps: language (English or German), microphone, shortcut, speech model and overlay. It recommends a model for your graphics card and ends with a test dictation. After the model download, everything works offline.
 
 Prefer not to hold a key? Switch to **press once to start, press again to stop**.
 
@@ -87,14 +87,14 @@ Prefer not to hold a key? Switch to **press once to start, press again to stop**
 
 ### Pick your overlay
 
-<img src="docs/assets/overlay-styles.png" alt="The twelve overlay styles in the Dark and Petrol designs: AMOLED Bar, Dot Matrix, Island, Halo, Line, Neon, Radio, Polly, Buddy, Slime, Dragon and Mimic" width="100%" />
+<img src="docs/assets/overlay-styles.png" alt="The seventeen overlay styles in the Dark AMOLED and Frosted Light designs: Dynamic Pill, Compact Corner Chip, Polly, Buddy, Slime, Dragon, Mimic, AMOLED Bar, Island, Line, Pulse Line, Type Cursor, Neon, Radio, Precision VU, Dot Matrix and Halo" width="100%" />
 
-Twelve styles react to the actual sound of your voice. **AMOLED Bar**, **Dot Matrix**, **Island**, **Halo** and **Line** keep it clean and minimal (Line draws your voice as one calm stroke with a soft echo). Two are things you could put on a shelf:
+Seventeen styles react to the actual sound of your voice. Two are the ones to start with:
 
-- **Neon**, a shop sign: every syllable runs through the glass tube as light.
-- **Radio**, a tube radio with a magic eye, a station dial and the timer on glowing tubes. The case comes in walnut, white or petrol.
+- **Dynamic Pill** is small while it listens, grows with your words, and has a button to stop.
+- **Compact Corner Chip** does the same in the bottom right corner, out of your way.
 
-And five are little characters that talk along while you speak:
+Five are little characters that talk along while you speak:
 
 - **Polly**, a cockatoo that parrots you and raises its crest when you get loud.
 - **Buddy**, an LED face that thinks while NoType works and grins when your text is in.
@@ -102,11 +102,13 @@ And five are little characters that talk along while you speak:
 - **Dragon**, a pixel dragon whose fire breath grows when you speak louder.
 - **Mimic**, a treasure chest that chews on your words and spits out gold when it's done.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-overlay-dark.png"><img src="docs/assets/settings-overlay-petrol.png" alt="Overlay settings: live preview, twelve styles, accent colors with one of your own, case, size and position" width="80%" /></picture></p>
+And ten keep it minimal or a little retro: **AMOLED Bar**, **Island**, **Line**, **Pulse Line**, **Type Cursor**, **Neon**, **Radio** (its case in black, white or walnut), **Precision VU** with segments and a red REC light, **Dot Matrix** and **Halo**.
 
-**Make it yours.** Take one of seven accent colors or any color you like, choose one of three sizes, and place the overlay at the bottom, top or center of your screen. A live preview in the settings shows every choice before you save it. Start and stop sounds are optional.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-overlay-dark.png"><img src="docs/assets/settings-overlay-frosted.png" alt="Overlay settings: a large live preview, the two favorites, characters and minimal styles, and one bar for accent, design, size and position" width="80%" /></picture></p>
 
-NoType comes in two designs. **Dark** is deep black, and what is on glows in your accent color. **Petrol** is made for bright desktops: a cool light ground and deep teal tones, on the overlay as well as in every window. There it brings its own colors. Pick one, or let NoType follow your Windows theme.
+**Make it yours.** Take one of seven accent colors or any color you like, choose one of three sizes, and place the overlay at the bottom, top or center of your screen. A large live preview in the settings shows every choice while it listens, while you speak and when it is done. Changes apply right away, there is nothing to save. Start and stop sounds are optional.
+
+NoType comes in two designs. **Dark · AMOLED** is pure black with fine lines. **Frosted Light** is made for bright desktops, light like milk glass. Both keep the accent color you chose, on the overlay as well as in every window. Pick one, or let NoType follow your Windows theme with **Auto**.
 
 ### It learns your words
 
@@ -142,7 +144,7 @@ Email, Word, WhatsApp and every other app are left alone. Command mode never tak
 
 ### Extensions: add what you need
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/extensions-dark.png"><img src="docs/assets/extensions-petrol.png" alt="The library of extensions in the settings" width="100%" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/extensions-dark.png"><img src="docs/assets/extensions-frosted.png" alt="The library of extensions in the settings" width="100%" /></picture>
 
 NoType dictates, and stays small. What goes beyond that is an extension. Four come with NoType and are off until you click **Install** under **Settings → Extensions**:
 
@@ -250,22 +252,22 @@ Replies are cut to 200 characters on one line; a long one scrolls through once. 
 
 ### Everything in one place
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/main-window-dark.png"><img src="docs/assets/main-window-petrol.png" alt="Main window: words, time saved and the last 30 days, with the latest dictations below" width="100%" /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/main-window-dark.png"><img src="docs/assets/main-window-frosted.png" alt="Main window: words today, in 7 and in 30 days, words per day, and the latest dictations below" width="100%" /></picture>
 
 Double-click the tray icon for the main window: today's numbers, the last 30 days, your dictations to search and copy, and the dictionary. The settings have a window of their own.
 
 <table>
 <tr>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-models-dark.png"><img src="docs/assets/settings-models-petrol.png" alt="Speech model cards next to the detected graphics card" /></picture></td>
-<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-cleanup-dark.png"><img src="docs/assets/settings-cleanup-petrol.png" alt="Text cleanup settings" /></picture></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-models-dark.png"><img src="docs/assets/settings-models-frosted.png" alt="Speech model cards next to the detected graphics card" /></picture></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/settings-cleanup-dark.png"><img src="docs/assets/settings-cleanup-frosted.png" alt="Text cleanup settings" /></picture></td>
 </tr>
 <tr>
 <td><sub><b>Speech models:</b> ten free models as cards, with a recommendation for your graphics card</sub></td>
 <td><sub><b>Text cleanup:</b> Off, Fast or AI, plus spoken punctuation</sub></td>
 </tr>
 <tr>
-<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dictionary-dark.png"><img src="docs/assets/dictionary-petrol.png" alt="Dictionary with learned corrections" /></picture></td>
-<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/audio-files-dark.png"><img src="docs/assets/audio-files-petrol.png" alt="A recording turned into text in the main window" /></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dictionary-dark.png"><img src="docs/assets/dictionary-frosted.png" alt="Dictionary with learned corrections" /></picture></td>
+<td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/audio-files-dark.png"><img src="docs/assets/audio-files-frosted.png" alt="A recording turned into text in the main window" /></picture></td>
 </tr>
 <tr>
 <td><sub><b>Dictionary:</b> learned corrections and words NoType should know</sub></td>

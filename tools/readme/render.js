@@ -1,6 +1,6 @@
 'use strict';
-// Makes the pictures in docs/assets from the app itself. Windows only, needs
-// ffmpeg for the demo. From electron/:
+// Makes the pictures in docs/assets from the app itself. Needs ffmpeg for the
+// demo, and on Linux a display (xvfb-run). From electron/:
 //
 //   npx electron ../tests/ui/ui_harness.js --pictures     the windows and pills
 //   npx electron ../tools/readme/render.js                all pictures
@@ -143,7 +143,7 @@ async function main() {
   for (const [scene, [file, width]] of Object.entries(STILLS)) if (want(scene)) await still(scene, file, width);
   if (want('windows')) {
     for (const [file, shot] of Object.entries(WINDOWS)) {
-      for (const look of ['dark', 'petrol']) {
+      for (const look of ['dark', 'frosted']) {
         const png = path.join(SHOTS, `${shot}-${look}-en.png`);
         const win = await open(`shot=${encodeURIComponent('file:///' + png.replace(/\\/g, '/'))}`, 1400, 900);
         await sleep(400);

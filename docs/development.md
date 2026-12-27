@@ -167,6 +167,8 @@ NoType/
     ├── keycaps.js         # draws hotkeys as key caps in settings and setup
     ├── sprites.js         # pixel art for the Dragon and Mimic overlays
     ├── overlay.html       # 12 overlay styles that follow the voice + live transcript
+    ├── theme.css          # both designs, fonts and shared controls of every window
+    ├── pop.css            # the shape of toast, suggest and update
     ├── main-window.html   # main window: Start, dictations, dictionary
     ├── settings.html      # settings window
     ├── extension-loader.js # puts extension scripts into main window and settings
@@ -175,8 +177,8 @@ NoType/
     ├── update.html        # "new version available" prompt
     ├── toast.html         # notification toast
     ├── installer.nsh      # uninstaller step: autostart entry and update cache
-    ├── lib/, test/        # helper modules and their tests (lib/overlay-look.js: sizes, cases and colors of the overlay)
-    ├── assets/            # icons, tray icons, Quicksand font (OFL), overlay/ with the pictures of Radio and Polly
+    ├── lib/, test/        # helper modules and their tests (lib/overlay-look.js: styles, sizes, cases and colors of the overlay)
+    ├── assets/            # icons, tray icons, Geist and Geist Mono fonts (OFL), overlay/ with the pictures of Polly
     └── package.json       # electron-builder (NSIS installer, GitHub update feed)
 ```
 

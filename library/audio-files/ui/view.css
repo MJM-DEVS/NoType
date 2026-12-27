@@ -1,17 +1,46 @@
 /* The audio files in the main window. Colours and small parts are the page's. */
-.af { position: relative; display: flex; flex-direction: column; }
-.af[hidden] { display: none; }
-.af-hint { font-size: 12px; color: var(--fg-dim); }
-.af-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 16px 16px; }
+.af { position: relative; display: flex; flex-direction: column; padding: 4px 40px 0; }
+.af-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -12px; padding: 12px 12px 20px; }
 
-.af-row { border-radius: 8px; }
+/* Where files go. The view takes them anywhere; the frame says so. */
+.af-mark {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--accent-soft, var(--hover-bg)); color: var(--accent);
+}
+.af-mark svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.af-bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  border: 1.5px dashed var(--input-border-hover); border-radius: 14px; background: var(--card-bg);
+}
+.af-words { flex: 1 1 auto; min-width: 0; }
+.af-words strong { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--fg); }
+.af-words span { display: block; font-size: 12px; line-height: 1.4; color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-empty {
+  flex: 1 1 auto; min-height: 0; margin-bottom: 28px; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  border: 1.5px dashed var(--input-border-hover); border-radius: 18px; background: var(--card-bg);
+}
+.af-empty .af-mark { width: 64px; height: 64px; margin-bottom: 10px; border-radius: 19px; }
+.af-empty .af-mark svg { width: 30px; height: 30px; }
+.af-empty h3 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; }
+.af-empty p { max-width: 52ch; margin-bottom: 14px; font-size: 13.5px; line-height: 1.55; color: var(--fg-dim); text-wrap: balance; }
+.af-formats { margin-top: 8px; font-size: 12px; color: var(--fg-dim); }
+/* While a file is held over the view */
+.af-drop {
+  position: absolute; inset: 4px 28px 16px; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  border: 2px dashed var(--accent); border-radius: 18px; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--bg) 92%, transparent)); font-size: 17px; font-weight: 600;
+}
+.af.over .af-drop { display: flex; }
+
+.af-row { border-radius: 10px; }
 .af-row + .af-row { margin-top: 2px; }
-.af-row.open { background: var(--card-bg); box-shadow: inset 0 0 0 1px var(--card-border); }
-.af-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 8px 9px 10px; border-radius: 8px; transition: background 0.15s; }
+.af-row.open { background: var(--card-bg); box-shadow: inset 0 0 0 1px var(--card-border); border-radius: 14px; }
+.af-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 12px; border-radius: 10px; transition: background 0.15s; }
 .af-head:hover { background: var(--hover-bg); }
 .af-open {
   flex: 1 1 auto; min-width: 0; padding: 0; border: none; background: none; color: inherit; text-align: left;
-  display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 10px; align-items: start; border-radius: 6px;
+  display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 12px; align-items: start; border-radius: 6px;
 }
 .af-open:not(:disabled) { cursor: pointer; }
 .af-open > svg {
@@ -20,30 +49,24 @@
 }
 .af-open:disabled > svg { visibility: hidden; }
 .af-open[aria-expanded="true"] > svg { transform: rotate(90deg); }
-.af-name { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.af-meta { display: block; margin-top: 1px; font-size: 12px; line-height: 1.45; color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.af-name { display: block; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.af-meta { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.45; color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .af-row[data-state="failed"] .af-meta { color: var(--danger); white-space: normal; }
-.af-side { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+.af-side { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
 .af-side .icon-btn svg[viewBox="0 0 10 10"] { width: 10px; height: 10px; }
-.af-state { margin-right: 6px; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+.af-state { margin-right: 6px; font-size: 12.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+/* A finished one keeps its buttons to itself until you are on it. */
+.af-row[data-state="done"]:not(.open) .icon-btn { opacity: 0; transition: opacity 0.12s, background 0.15s, color 0.15s; }
+.af-row[data-state="done"]:is(:hover, :focus-within) .icon-btn { opacity: 1; }
+@media (hover: none) { .af-row[data-state="done"] .icon-btn { opacity: 1; } }
 
-.af-track { height: 3px; margin: 0 10px 8px 34px; border-radius: 2px; background: var(--bar-track, var(--card-border)); overflow: hidden; }
+.af-track { height: 3px; margin: 0 12px 10px 38px; border-radius: 2px; background: var(--bar-track, var(--card-border)); overflow: hidden; }
 .af-track i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 
-.af-text { padding: 4px 10px 14px; }
-.af-part { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; padding: 5px 0; }
-.af-part time { padding-top: 3px; font-size: 11.5px; color: var(--fg-dim); text-align: right; font-variant-numeric: tabular-nums; }
+.af-text { padding: 4px 14px 16px; }
+.af-part { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 6px 0; }
+.af-part time { padding-top: 4px; font-size: 11.5px; color: var(--fg-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .af-part p { max-width: 76ch; font-size: 14px; line-height: 1.6; color: var(--fg); overflow-wrap: anywhere; user-select: text; cursor: text; }
 
-/* Nothing here yet: the whole view takes files, the frame says so. */
-.af-empty { flex: 1 1 auto; min-height: 0; margin: 20px 24px 24px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; border: 1.5px dashed var(--input-border-hover); border-radius: 12px; }
-.af-empty h3 { font-size: 16px; font-weight: 650; }
-.af-empty p { max-width: 52ch; margin-bottom: 10px; font-size: 13px; line-height: 1.55; color: var(--fg-dim); text-wrap: balance; }
-.af-drop { position: absolute; inset: 8px; display: none; align-items: center; justify-content: center; border: 1.5px dashed var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); font-size: 15px; font-weight: 600; pointer-events: none; }
-.af.over .af-drop { display: flex; }
-
-[data-theme="dark"] .af-empty h3 { font: 700 19px/1.25 'Quicksand', 'Segoe UI', sans-serif; }
-[data-theme="dark"] .af-empty { border-color: var(--glass); }
-[data-theme="dark"] .af-track { overflow: visible; }
-[data-theme="dark"] .af-track i { background: var(--core); box-shadow: var(--halo); }
+@container stage (max-width: 860px) { .af { padding-inline: 28px; } }
 @media (prefers-reduced-motion: reduce) { .af-track i, .af-open > svg { transition: none; } }

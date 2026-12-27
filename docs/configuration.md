@@ -25,12 +25,12 @@ python tools/gen_config_docs.py --check   # exit 1 if it is out of date
 | `auto_language_detect` | `true` | also recognize languages outside `languages` |
 | `spoken_punctuation` | `true` | "Fragezeichen", "neue Zeile" … become characters |
 | `overlay_enabled` | `true` | Currently has no effect: nothing reads it |
-| `overlay_style` | `"amoled"` | amoled \| matrix \| island \| halo \| buddy \| slime \| dragon \| mimic \| line \| neon \| radio \| polly (retired ids are migrated by the Electron app) |
+| `overlay_style` | `"pill"` | pill \| chip \| pulseline \| cursor \| vu \| amoled \| matrix \| island \| halo \| line \| neon \| radio \| polly \| buddy \| slime \| dragon \| mimic (retired ids are migrated by the Electron app) |
 | `overlay_position` | `"bottom"` | bottom \| top \| center – applies to every style |
 | `overlay_accent` | `"mint"` | mint \| mono \| aurora \| blue \| violet \| red \| amber \| custom |
 | `overlay_color` | `"#ff5c8a"` | the color for "custom", as #rrggbb |
 | `overlay_size` | `"normal"` | small \| normal \| large |
-| `overlay_radio_case` | `"auto"` | the Radio style: auto \| walnut \| white \| petrol (auto: walnut in Dark, white in Petrol) |
+| `overlay_radio_case` | `"auto"` | the Radio style: auto \| walnut \| white (auto: black in the dark design, white in Frosted Light) |
 | `overlay_sounds` | `true` | start/stop chimes |
 | `initial_prompt` | `""` | custom-vocab bias for Whisper |
 | `dictionary` | `[]` | learned corrections [{"from": heard, "to": meant}] |
@@ -66,7 +66,7 @@ These are read or written by the app but have no default in `DEFAULT_CONFIG`. Th
 | Key | Default | Meaning |
 |---|---|---|
 | `languages` | unset | The languages the user speaks with optional shares, `[{"code": "de", "share": 80}, ...]`. Without it, `language` counts at 100 % |
-| `overlay_theme` | unset (= `system`) | Design: `dark`, `light` (Sage) or `system` (follow Windows). Electron only |
+| `overlay_theme` | unset (= `system`) | Design of the overlay and the windows: `dark` (AMOLED), `light` (Frosted Light) or `system` (follow Windows). Electron only |
 | `compute_type` | `auto` (backend) | faster-whisper compute type (CUDA: int8_float16, float16, int8; CPU: int8, float32). The backend persists a working fallback here after a cuBLAS refusal |
 | `beam_size` | `auto` (backend) | Beam size for the final pass, `auto` or a number |
 | `vad_sensitivity` | `300` (backend) | Minimum silence in ms the VAD needs to split speech |

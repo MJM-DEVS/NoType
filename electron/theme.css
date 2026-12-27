@@ -1,0 +1,224 @@
+/* The look every NoType window shares: the two designs, Geist, and the small
+   parts (switches, buttons, fields, keycaps) that appear in more than one.
+
+   data-theme="dark" is AMOLED: a true black ground, cards one step above it,
+   and hairlines instead of grey surfaces. Without it the window is Frosted
+   Light. Both keep the user's accent; main.js sends it as --gas (set-theme).
+   Page styles come after this file and only hold what is theirs. */
+
+/* Geist and Geist Mono (OFL, assets/fonts/OFL.txt), bundled as variable fonts. */
+@font-face {
+  font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url('assets/fonts/geist.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url('assets/fonts/geist-mono.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+  --font: 'Geist', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Consolas, monospace;
+
+  --gas: #2fdcb6;
+  /* On a light ground the accent has to be darker to be read: same hue,
+     lightness capped. 0.5 carries text (4.5:1), also on a tint of itself, 0.62 lines and dots (3:1). */
+  --accent: oklch(from var(--gas) min(l, 0.5) c h);
+  --accent-line: oklch(from var(--gas) min(l, 0.62) c h);
+  --accent-fill: var(--gas);
+  --on-accent: oklch(from var(--gas) 0.24 min(c, 0.045) h);
+  --accent-soft: color-mix(in srgb, var(--accent-line) 13%, transparent);
+
+  --bg: #f4f5f6;
+  --bg-solid: #ffffff;
+  --side: #fafbfb;
+  --fg: #111214;
+  --fg-muted: #3c4147;
+  --fg-dim: #5f656c;
+  --card-bg: #ffffff;
+  --card-2: #f7f8f8;
+  --card-border: rgba(17, 18, 20, 0.09);
+  --line-2: rgba(17, 18, 20, 0.14);
+  --input-bg: #ffffff;
+  --input-border: rgba(17, 18, 20, 0.15);
+  --input-border-hover: rgba(17, 18, 20, 0.32);
+  --input-focus: var(--accent-line);
+  --hover-bg: rgba(17, 18, 20, 0.045);
+  --active-bg: rgba(17, 18, 20, 0.075);
+  --seg-on: #ffffff;
+  --toggle-off: rgba(17, 18, 20, 0.2);
+  --toggle-knob: #ffffff;
+  --bar-track: rgba(17, 18, 20, 0.09);
+  --scroll-thumb: rgba(17, 18, 20, 0.2);
+  --scroll-thumb-hover: rgba(17, 18, 20, 0.36);
+  --save-bg: var(--accent-fill);
+  --save-bg-hover: oklch(from var(--gas) calc(l - 0.05) c h);
+  --save-fg: var(--on-accent);
+  --meter: var(--accent-line);
+  --ok: var(--accent);
+  --ok-text: var(--accent);
+  --warn: #8a5a10;
+  --danger: #c2352b;
+  --rec: #dd3b34;
+  --shadow: rgba(17, 18, 20, 0.16);
+  --pop: 0 0 0 1px rgba(17, 18, 20, 0.08), 0 18px 48px -12px rgba(17, 18, 20, 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: var(--gas);
+  --accent-line: var(--gas);
+  --accent-soft: color-mix(in srgb, var(--gas) 12%, transparent);
+
+  --bg: #000000;
+  --bg-solid: #050505;
+  --side: #000000;
+  --fg: #f2f3f4;
+  --fg-muted: #b7bcc2;
+  --fg-dim: #868d95;
+  --card-bg: #050505;
+  --card-2: #0a0a0a;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --input-bg: #0a0a0a;
+  --input-border: rgba(255, 255, 255, 0.14);
+  --input-border-hover: rgba(255, 255, 255, 0.3);
+  --input-focus: var(--gas);
+  --hover-bg: rgba(255, 255, 255, 0.045);
+  --active-bg: rgba(255, 255, 255, 0.075);
+  --seg-on: #1a1a1a;
+  --toggle-off: rgba(255, 255, 255, 0.18);
+  --toggle-knob: #ffffff;
+  --bar-track: rgba(255, 255, 255, 0.09);
+  --scroll-thumb: rgba(255, 255, 255, 0.16);
+  --scroll-thumb-hover: rgba(255, 255, 255, 0.32);
+  --save-bg-hover: oklch(from var(--gas) calc(l + 0.05) c h);
+  --meter: var(--gas);
+  --warn: #fbbf24;
+  --danger: #ff6b66;
+  --rec: #ff4d4f;
+  --shadow: rgba(0, 0, 0, 0.7);
+  --pop: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px -12px rgba(0, 0, 0, 0.9);
+}
+
+[hidden] { display: none !important; }
+body, button, input, select, textarea { font-family: var(--font); font-feature-settings: 'ss01'; }
+body { -webkit-font-smoothing: antialiased; }
+.mono, time { font-family: var(--mono); font-feature-settings: normal; }
+::selection { background: color-mix(in srgb, var(--accent-line) 30%, transparent); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+
+/* ── Keyboard focus: one ring on everything Tab reaches ── */
+:is(button, select, input, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+:is(select, input, textarea):focus-visible { outline-offset: 1px; }
+
+/* ── Sidebar entries, the same in the main window and in the settings ── */
+.nav-item {
+  position: relative; display: flex; align-items: center; gap: 11px; flex: 0 0 auto;
+  width: 100%; height: 38px; padding: 0 11px;
+  border: none; border-radius: 9px; background: none; cursor: pointer;
+  font-size: 14px; font-weight: 500; text-align: left; color: var(--fg-muted);
+  transition: background 0.15s, color 0.15s;
+}
+.nav-item:hover { background: var(--hover-bg); color: var(--fg); }
+.nav-item:is(.active, [aria-current="page"]) { background: var(--active-bg); color: var(--fg); }
+.nav-item:focus-visible { outline-offset: -2px; }
+.nav-item > svg, .nav-item .nav-ico { flex: 0 0 auto; width: 17px; height: 17px; color: var(--fg-dim); transition: color 0.15s; }
+.nav-item .nav-ico { display: inline-flex; align-items: center; justify-content: center; }
+.nav-item svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item:is(.active, [aria-current="page"]) :is(svg, .nav-ico) { color: var(--accent-line); }
+.nav-item:is(.active, [aria-current="page"]) > svg { color: var(--accent-line); }
+.nav-label {
+  padding: 16px 11px 7px; font-size: 11px; font-weight: 500; line-height: 1.2;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-dim);
+}
+/* An extension's own icon, drawn in the colour of what is around it. */
+.ext-mask {
+  display: block; width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+
+/* ── Buttons ── */
+.btn-sm {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;
+  min-height: 32px; padding: 6px 12px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--input-border); border-radius: 8px; background: transparent;
+  font-size: 12.5px; font-weight: 500; color: var(--fg-muted);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-sm:hover { border-color: var(--input-border-hover); background: var(--hover-bg); color: var(--fg); }
+.btn-sm:disabled { opacity: 0.45; cursor: default; }
+/* The one step that matters. */
+.btn-primary, .btn-sm.go {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+  border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  background: var(--save-bg); color: var(--save-fg); font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-primary { min-height: 36px; padding: 8px 18px; border-radius: 10px; font-size: 13px; }
+:is(.btn-primary, .btn-sm.go):hover { background: var(--save-bg-hover); color: var(--save-fg); border-color: transparent; }
+:is(.btn-primary, .btn-sm.go):active { transform: scale(0.98); }
+:is(.btn-primary, .btn-sm.go):disabled { opacity: 0.45; cursor: default; transform: none; }
+.btn-danger {
+  min-height: 36px; padding: 8px 16px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: 10px; cursor: pointer;
+  background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); font-size: 13px; font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 20%, transparent); }
+
+/* ── Switch ── */
+.toggle { position: relative; width: 40px; height: 24px; flex-shrink: 0; }
+.toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.toggle .slider { position: absolute; inset: 0; background: var(--toggle-off); border-radius: 24px; cursor: pointer; transition: background 0.18s; }
+.toggle .slider::before {
+  content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+  background: var(--toggle-knob); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s;
+}
+.toggle input:checked + .slider { background: var(--accent-fill); }
+.toggle input:checked + .slider::before { transform: translateX(16px); background: var(--on-accent); }
+.toggle input:focus-visible + .slider { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+.toggle input:disabled + .slider { opacity: 0.45; cursor: default; }
+
+/* ── One of a few: a segmented control ── */
+.seg {
+  display: inline-flex; gap: 2px; padding: 3px; flex-shrink: 0;
+  border: 1px solid var(--card-border); border-radius: 9px; background: var(--card-2);
+}
+.seg button {
+  min-height: 26px; padding: 4px 11px; border: none; border-radius: 6.5px; background: none; cursor: pointer;
+  font-size: 12.5px; font-weight: 500; color: var(--fg-dim); white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.seg button:hover { color: var(--fg); }
+.seg button:is(.on, [aria-pressed="true"], [aria-checked="true"]) { background: var(--seg-on); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+
+/* ── Fields ── */
+select {
+  appearance: none; max-width: 100%; min-width: 0; min-height: 34px; padding: 7px 32px 7px 12px; cursor: pointer; outline: none;
+  border: 1px solid var(--input-border); border-radius: 8px; background-color: var(--input-bg);
+  font-size: 13px; color: var(--fg); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23808790' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  transition: border-color 0.15s;
+}
+select:hover { border-color: var(--input-border-hover); }
+select:focus { border-color: var(--input-focus); }
+select :is(option, optgroup) { background: var(--bg-solid); color: var(--fg); }
+
+/* ── Keycaps ── */
+kbd {
+  display: inline-block; min-width: 26px; padding: 5px 8px;
+  border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; background: var(--card-2);
+  font-family: var(--font); font-size: 12px; font-weight: 500; line-height: 1; text-align: center; color: var(--fg-muted);
+}
+.keys { display: inline-flex; gap: 4px; vertical-align: baseline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle .slider, .toggle .slider::before, .nav-item, .btn-primary { transition: none; }
+}

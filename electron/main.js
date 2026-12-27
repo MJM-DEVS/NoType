@@ -192,7 +192,7 @@ let statsByDate = {};  // { "Mon May 14 2026": { count, words }, ... }
 
 // ── Theme ──
 // Returns 'dark' or 'light' based on Windows system setting (or explicit user override).
-// 'light' is the Petrol world: a cool ground and petrol ink in every window and overlay.
+// 'dark' is AMOLED (true black), 'light' is Frosted Light, in every window and overlay.
 function currentTheme() {
   const override = config.overlay_theme;  // 'dark' | 'light' | 'system' (or undefined)
   if (override === 'dark' || override === 'light') return override;
@@ -207,20 +207,15 @@ function syncThemeSource() {
   if (nativeTheme.themeSource !== src) nativeTheme.themeSource = src;
 }
 
-// The Dark world lights its controls in the overlay's accent, like a neon
-// tube filled with that gas. Petrol ignores it.
-const GAS = {
-  mint: '#00d4aa', mono: '#f4f1ea', aurora: '#ff4fb4', blue: '#409cff',
-  violet: '#bf5af2', red: '#ff5a4e', amber: '#ffb340',
-};
+// The overlay's accent also colors the windows, in both designs (theme.css
+// darkens it where it has to be read on white).
 function currentGas() {
-  if (config.overlay_accent === 'custom') return overlayLook.palette(config.overlay_color).bar[0];
-  return GAS[config.overlay_accent] || GAS.mint;
+  return overlayLook.accentOf(config.overlay_accent, config.overlay_color).bar[0];
 }
 
-// Settings and setup paint an opaque wall in both designs; the window gets
-// the same colour so opening or resizing never flashes another one.
-function wallColor() { return currentTheme() === 'dark' ? '#0f0e0d' : '#eef2f1'; }
+// The window's own ground, the same as --bg in theme.css: opening or resizing
+// never flashes another color.
+function wallColor() { return currentTheme() === 'dark' ? '#000000' : '#f4f5f6'; }
 
 function broadcastTheme() {
   const theme = currentTheme();
@@ -249,6 +244,10 @@ function loadConfig() {
   } catch (e) {
     console.error('Config load error:', e.message);
   }
+  // Whoever has settings but never picked a style has seen the AMOLED Bar so far
+  // and keeps it. Only a new install starts with the Dynamic Pill.
+  const unpicked = Object.keys(config).length > 0 && !config.overlay_style;
+  if (unpicked) config.overlay_style = 'amoled';
   config = {
     language: 'de',
     model_size: 'small',
@@ -259,7 +258,7 @@ function loadConfig() {
     auto_language_detect: true,
     spoken_punctuation: true,
     overlay_enabled: true,
-    overlay_style: 'amoled',
+    overlay_style: 'pill',
     overlay_accent: 'mint',
     overlay_color: overlayLook.DEFAULT_COLOR,
     overlay_size: 'normal',
@@ -285,7 +284,7 @@ function loadConfig() {
   };
   // Legacy AMOLED style ids → style + position (persist so the backend and
   // the settings page read the migrated file from now on).
-  if (normalizeOverlayConfig()) writeConfigToDisk();
+  if (normalizeOverlayConfig() || unpicked) writeConfigToDisk();
   return config;
 }
 
@@ -444,6 +443,7 @@ function startPython() {
 function backendEnded(code, startedAt, spawnError) {
   console.log(`Python exited (code ${code})`);
   pythonProcess = null;
+  unconfirmedSaves = [];   // the next one reads them from the file
   modelLoaded = false;
   modelFailure = null;   // a new backend loads again
   rescueRunning = null;
@@ -592,6 +592,12 @@ function handlePythonMessage(line) {
         if (isRecording && (config.mode || 'hold_to_speak') === 'hold_to_speak') stopRecording();
         break;
 
+      case 'hotkey_up':
+        // Let go after the stop button in the overlay.
+        stoppedByClick = false;
+        hotkeyQuietUntil = 0;
+        break;
+
       case 'escape_pressed':
         // Esc (swallowed by the backend's keyboard hook) during a dictation.
         if (isRecording) cancelRecording();
@@ -713,7 +719,7 @@ function handlePythonMessage(line) {
           // An extension did something with the words instead of typing them:
           // the overlay says what, the words stay in the history.
           finishAgent({ ok: true, message: data.taken });
-          addToHistory(data.text);
+          addToHistory(data.text, data.language);
           trackStats(data.text, data.language);
           break;
         }
@@ -727,7 +733,7 @@ function handlePythonMessage(line) {
           else if (data.reason === 'command_failed') showToast(trayT().commandFailed, 'error');
           else if (data.reason === 'too_short') showToast(trayT().tooShort, 'warning');
         } else if (data && data.text && !data.empty) {
-          addToHistory(data.text);
+          addToHistory(data.text, data.language);
           trackStats(data.text, data.language);
           // Success popup is opt-in – the inserted text IS the feedback.
           // Warnings and errors always show.
@@ -828,20 +834,24 @@ function handlePythonMessage(line) {
         // If the backend's hotkey/mode differ from what we registered at boot, re-register.
         {
           const prevKeys = hotkeySignature(config);
-          config = data;
+          config = withUnconfirmed(data);
           if (normalizeOverlayConfig()) writeConfigToDisk();
-          if (hotkeySignature(data) !== prevKeys) registerHotkeys();
+          if (hotkeySignature(config) !== prevKeys) registerHotkeys();
         }
-        if (settingsWin && !settingsWin.isDestroyed()) {
-          settingsWin.webContents.send('config', configForSettings(data));
-        }
+        sendConfigToSettings();
         pushMainState(mainConfig());
         break;
 
       case 'config_saved':
-        config = data;
-        normalizeOverlayConfig();
-        registerHotkeys();
+        {
+          const prevKeys = hotkeySignature(config);
+          unconfirmedSaves.shift();
+          config = withUnconfirmed(data);
+          normalizeOverlayConfig();
+          // Only when they differ: another one may just be pressed in the
+          // settings, and that has the hotkeys switched off (hotkey-capture).
+          if (hotkeySignature(config) !== prevKeys) registerHotkeys();
+        }
         pushMainState(mainConfig());
         break;
 
@@ -918,21 +928,8 @@ function handlePythonMessage(line) {
 // window carries transparent padding so glows fade out inside it instead of
 // being clipped into a hard rectangle (sizes match the fixed layouts in
 // overlay.html).
-const OVERLAY_STYLES = {
-  amoled: { w: 708, h: 92,  bottom: 14, top: 2 },   // pill 680×64
-  matrix: { w: 708, h: 104, bottom: 14, top: 2 },   // card 680×76
-  island: { w: 648, h: 116, bottom: 6,  top: 0 },   // morphing shape, ≤600×72
-  halo:   { w: 616, h: 118, bottom: 0,  top: 0 },   // capsule 560×58 + rim glow
-  buddy:  { w: 652, h: 108, bottom: 10, top: 0 },   // face 90×80 + bubble 500×50
-  slime:  { w: 640, h: 112, bottom: 8,  top: 0 },   // blob 104×92 + bubble 500×50
-  dragon: { w: 612, h: 100, bottom: 8,  top: 0 },   // pixel dragon 136×80, bubble 476×50 tucked under its fire
-  mimic:  { w: 666, h: 116, bottom: 8,  top: 0 },   // pixel chest 128×96 + bubble 500×50
-  line:   { w: 700, h: 96,  bottom: 10, top: 0 },   // pill 660×60 + its drop shadow (Petrol)
-  neon:   { w: 716, h: 100, bottom: 10, top: 0 },   // plate 688×72
-  radio:  { w: 732, h: 112, bottom: 6,  top: 0 },   // case 704×83 + its shadow
-  polly:  { w: 640, h: 130, bottom: 8,  top: 0 },   // cockatoo 96×110 + bubble 500×50
-};
-const DEFAULT_OVERLAY_STYLE = 'amoled';
+const OVERLAY_STYLES = overlayLook.STYLES;
+const DEFAULT_OVERLAY_STYLE = 'pill';
 const OVERLAY_POSITIONS = ['bottom', 'top', 'center'];
 // Room for the AI context chips: above the shape, below it when the overlay
 // sits at the top. The shape itself keeps its place on screen.
@@ -940,7 +937,8 @@ const CHIP_STRIP = 40;
 const OVERLAY_ACCENTS = ['mint', 'mono', 'aurora', 'blue', 'violet', 'red', 'amber', 'custom'];
 // Retired style ids → [successor, position]. Pre-2.6 the AMOLED placement was
 // baked into the id; 2.7 replaced the classic visualizers (and dropped the Orb);
-// in 3.1 the light Sage style became Line, which exists in both worlds.
+// in 3.1 the light Sage style became Line, which exists in both worlds. "pulse"
+// is one of the old ones: the Pulse Line of today is `pulseline`.
 const LEGACY_OVERLAY_STYLES = {
   sage:          ['line', null],
   amoled_top:    ['amoled', 'top'],
@@ -971,6 +969,10 @@ function normalizeOverlayConfig() {
     config.overlay_style = DEFAULT_OVERLAY_STYLE;
     changed = true;
   }
+  // The light design was called Sage and then Petrol; it is Frosted Light now,
+  // stored as 'light' all along. A name in the file from elsewhere counts too.
+  const theme = { petrol: 'light', sage: 'light', frosted: 'light', amoled: 'dark', auto: 'system' }[config.overlay_theme];
+  if (theme) { config.overlay_theme = theme; changed = true; }
   if (!OVERLAY_POSITIONS.includes(config.overlay_position)) {
     config.overlay_position = 'bottom';
     changed = true;
@@ -993,7 +995,10 @@ function normalizeOverlayConfig() {
 // itself by the same factor.
 function getStyleConfig(name) {
   const s = OVERLAY_STYLES[name] || OVERLAY_STYLES[DEFAULT_OVERLAY_STYLE], k = overlayLook.sizeOf(config.overlay_size);
-  return { w: Math.ceil(s.w * k), h: Math.ceil(s.h * k), bottom: Math.round(s.bottom * k), top: Math.round(s.top * k) };
+  return {
+    w: Math.ceil(s.w * k), h: Math.ceil(s.h * k), bottom: Math.round(s.bottom * k), top: Math.round(s.top * k),
+    right: s.right === undefined ? null : Math.round(s.right * k),   // null: centered
+  };
 }
 
 // Apply the right size + anchor for the current overlay style.
@@ -1008,7 +1013,7 @@ function applyOverlayBounds() {
 
   overlayWin.setBounds({ width: s.w, height: s.h + strip, x: 0, y: 0 });
 
-  const posX = x + Math.round((width - s.w) / 2);
+  const posX = s.right === null ? x + Math.round((width - s.w) / 2) : x + width - s.w - s.right;
   let posY;
   switch (config.overlay_position) {
     case 'top':    posY = y + s.top; break;
@@ -1022,6 +1027,16 @@ function applyOverlayBounds() {
 function chipStrip() {
   return config.ai_context !== false ? Math.ceil(CHIP_STRIP * overlayLook.sizeOf(config.overlay_size)) : 0;
 }
+
+// Clicks go through the overlay. While the Dynamic Pill records, Windows also
+// tells the page where the pointer is, and on its stop button the window takes
+// the click (it still never takes the focus: the text goes where it went before).
+function overlayMouse(mode) {
+  if (!overlayWin || overlayWin.isDestroyed()) return;
+  if (mode === 'take') overlayWin.setIgnoreMouseEvents(false);
+  else overlayWin.setIgnoreMouseEvents(true, { forward: mode === 'watch' });
+}
+const overlayHasButton = () => config.overlay_style === 'pill';
 
 function createOverlay() {
   const initial = getStyleConfig(config.overlay_style);
@@ -1047,7 +1062,7 @@ function createOverlay() {
   });
 
   overlayReady = false;
-  overlayWin.setIgnoreMouseEvents(true);
+  overlayMouse('through');
   overlayWin.loadFile(path.join(__dirname, 'overlay.html'));
   overlayWin.webContents.once('did-finish-load', () => { overlayReady = true; });
 
@@ -1100,6 +1115,7 @@ function showOverlay(agentHint = null) {
   if (!overlayWin || overlayWin.isDestroyed()) createOverlay();
   applyOverlayBounds();
   overlayWin.showInactive();
+  overlayMouse(overlayHasButton() && isRecording ? 'watch' : 'through');
   pushOverlayState(agentHint);
 }
 
@@ -1197,12 +1213,15 @@ function hotkeyTaken(keys, { fallback = false, invalid = false } = {}) {
   showToast([title.replace('{keys}', keycaps.keys(keys, appLang()).join('+')), fallback ? subFallback : invalid ? T.hotkeyInvalid[1] : sub], 'warning', null, 'settings:general');
 }
 
+function keysOf(kind) {
+  return kind === 'command' ? config.command_hotkey : kind === 'agent' ? config.agent_hotkey : dictateKeys;
+}
+
 // One handler for every hotkey: dictation, command mode and the agent
 // hotkey (the text goes to a URL instead of being typed).
 function onHotkey(kind) {
   const mode = config.mode || 'hold_to_speak';
-  const keys = kind === 'command' ? config.command_hotkey
-    : kind === 'agent' ? config.agent_hotkey : dictateKeys;
+  const keys = keysOf(kind);
   if (mode === 'hold_to_speak') {
     // Cancelled with Esc while the hotkey is still held: its key repeats
     // must not start a new recording. Every repeat extends the quiet time,
@@ -1353,6 +1372,7 @@ function stopRecording({ auto = '' } = {}) {
   isRecording = false;
   isPaused = false;
   isTranscribing = true;  // Prevent re-trigger during transcription
+  overlayMouse('through');
   // The overlay stays up in a "processing" state until the final pass is
   // done (finishTranscription hides it) – the flow reads record → process →
   // inserted instead of the indicator vanishing on key-release.
@@ -1402,12 +1422,31 @@ function cancelRecording() {
   isPaused = false;
   if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   if ((config.mode || 'hold_to_speak') === 'hold_to_speak') hotkeyQuietUntil = Date.now() + 700;
+  overlayMouse('through');
   sendToPython('cancel_recording');
   if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('recording-cancelled');
   sendToOnboarding('transcription-done', { text: '', empty: true, cancelled: true });
   hideOverlay();
   registerHotkeys();
   updateTray('ready');
+}
+
+// The stop button in the overlay ends the take like letting go of the hotkey.
+let stoppedByClick = false;
+function stopFromOverlay() {
+  if (!isRecording) return;
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+  stoppedByClick = (config.mode || 'hold_to_speak') === 'hold_to_speak';
+  if (stoppedByClick) sendToPython('watch_hotkey_up', { hotkey: keysOf(activeKind()) });
+  stopRecording();
+}
+// The hotkeys come back once the text is in. Still held down then, their
+// repeats must not start the next take, see onHotkey(). The backend says when
+// they are up ('hotkey_up'), from then on the next press counts.
+function hotkeysBack() {
+  if (stoppedByClick) hotkeyQuietUntil = Date.now() + 700;
+  stoppedByClick = false;
+  registerHotkeys();
 }
 
 // Single place to reset post-recording state. Called from `transcription_done`,
@@ -1419,16 +1458,19 @@ function finishTranscription(ok = false, text = '') {
   isPaused = false;
   const showText = ok && !!text && config.live_preview_enabled !== false;
   if (overlayWin && !overlayWin.isDestroyed()) {
-    overlayWin.webContents.send('transcription-done', { ok, text: showText ? String(text) : '' });
+    // The number of words is there without the live text too: the pill shows it.
+    const words = ok && text ? String(text).trim().split(/\s+/).length : 0;
+    overlayWin.webContents.send('transcription-done', { ok, text: showText ? String(text) : '', words });
   }
   // Success: the overlay shows the inserted sentence for a moment (mint
   // "done" state) before fading – long enough to read what landed, short
-  // enough not to be in the way. Without live text: just a brief flash.
+  // enough not to be in the way. Without live text: just a brief flash, a
+  // little longer where a word count is there to be read.
   // Guard: the user may already be recording again by then.
-  const hold = showText ? 1400 : (ok ? 420 : 0);
+  const hold = showText ? 1400 : ok ? (['pill', 'chip'].includes(config.overlay_style) ? 900 : 420) : 0;
   if (hold) hideOverlayIn(hold);
   else hideOverlay();
-  registerHotkeys();
+  hotkeysBack();
   updateTray('ready');
 }
 
@@ -1463,7 +1505,7 @@ function finishAgent(result) {
     overlayWin.webContents.send('agent-result', agentOverlayData(result, hold));
   }
   hideOverlayIn(hold);
-  registerHotkeys();
+  hotkeysBack();
   updateTray('ready');
 }
 
@@ -1885,11 +1927,12 @@ function openSettings(pane) {
     return;
   }
 
+  const { workAreaSize: area } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   settingsWin = new BrowserWindow({
-    width: 920,
-    height: 700,
-    minWidth: 780,
-    minHeight: 560,
+    width: Math.min(1280, area.width),
+    height: Math.min(860, area.height),
+    minWidth: 860,
+    minHeight: 580,
     show: false,
     resizable: true,
     frame: false,
@@ -1903,9 +1946,6 @@ function openSettings(pane) {
   });
 
   settingsWin.loadFile(path.join(__dirname, 'settings.html'));
-  // With unsaved changes the page holds the window open and asks (its
-  // beforeunload). Quitting NoType must not wait for that answer.
-  settingsWin.webContents.on('will-prevent-unload', (e) => { if (quitRequested) e.preventDefault(); });
   whenShowable(settingsWin, () => {
     settingsWin.webContents.send('set-theme', currentTheme(), currentGas());
     settingsWin.show();
@@ -1935,11 +1975,12 @@ function openOnboarding() {
     onboardingWin.focus();
     return;
   }
+  const { workAreaSize: area } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
   onboardingWin = new BrowserWindow({
-    width: 800,
-    height: 640,
-    minWidth: 720,
-    minHeight: 580,
+    width: Math.min(1240, area.width),
+    height: Math.min(800, area.height),
+    minWidth: 860,
+    minHeight: 600,
     show: false,
     resizable: true,
     frame: false,
@@ -2013,10 +2054,21 @@ function handleIpc(channel, handler) {
 // copy then, instead of letting the form open blank.
 function pushConfigToSettings() {
   if (pythonProcess && pythonProcess.stdin.writable) sendToPython('get_config');
-  else if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('config', configForSettings(config));
+  else sendConfigToSettings();
+}
+function sendConfigToSettings() {
+  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('config', configForSettings(config));
 }
 
-onIpc('save-config', (_, input) => {
+// The settings save every change at once. What the backend answers is as old as
+// the save it answers: the ones it has not seen yet are put on top again. One
+// that got no answer (the backend could not write) counts for a few seconds.
+let unconfirmedSaves = [];
+function withUnconfirmed(data) {
+  unconfirmedSaves = unconfirmedSaves.filter((s) => Date.now() - s.at < 10000);
+  return Object.assign({}, data, ...unconfirmedSaves.map((s) => s.patch));
+}
+onIpc('save-config', (event, input) => {
   // Known keys with a fitting type only; the log names the rest, no values.
   const { config: newConfig, rejected } = filterConfig(input, extensionDefaults());
   if (rejected.length) console.warn(`save-config: ignored ${rejected.join(', ')}`);
@@ -2052,6 +2104,8 @@ onIpc('save-config', (_, input) => {
     pushMainState({ history: clipboardHistory });
   }
   pushMainState(mainConfig());
+  // Saved by the setup guide: the settings may be open behind it.
+  if (!settingsWin || settingsWin.isDestroyed() || event.sender !== settingsWin.webContents) sendConfigToSettings();
   // The setup guide's last step saves first_run_complete before it closes.
   scheduleFirstUpdateCheck(config);
 
@@ -2068,6 +2122,7 @@ onIpc('save-config', (_, input) => {
   //    too big for the machine, so the circuit breaker gets a fresh start.
   //    One that is still ending restarts by itself and reads it as well.
   if (pythonProcess && pythonProcess.stdin.writable) {
+    unconfirmedSaves.push({ patch: newConfig, at: Date.now() });
     sendToPython('save_config', newConfig);
   } else if (!pythonProcess && !quitRequested) {
     restartBackend();
@@ -2083,6 +2138,9 @@ onIpc('hotkey-capture', (_, active) => {
   if (active) globalShortcut.unregisterAll();
   else if (!isRecording && !isTranscribing) registerHotkeys();
 });
+// The overlay's stop button: is the pointer on it, and was it pressed.
+onIpc('overlay-pointer', (_, on) => { if (isRecording && overlayHasButton()) overlayMouse(on ? 'take' : 'watch'); });
+onIpc('overlay-stop', () => stopFromOverlay());
 onIpc('open-onboarding', () => openOnboarding());
 onIpc('open-settings', (_, pane) => openSettings(pane || undefined));
 onIpc('close-onboarding', () => {
@@ -2220,8 +2278,9 @@ function trackStats(text, language) {
 }
 
 // ── Clipboard History ──
-function addToHistory(text) {
-  clipboardHistory.unshift({ text, time: Date.now() });
+// `language`: the one Whisper heard ("de"), for the filter in the main window.
+function addToHistory(text, language) {
+  clipboardHistory.unshift({ text, time: Date.now(), ...(language ? { lang: String(language) } : {}) });
   pruneHistory();
   historySaver.schedule();
   updateTray('ready');  // Refresh menu with new history
@@ -2712,7 +2771,10 @@ function mainStats() {
 }
 
 function mainConfig() {
-  return { keep: keepDictations(), hotkey: dictateHotkey() };
+  return {
+    keep: keepDictations(), hotkey: dictateHotkey(), hold: (config.mode || 'hold_to_speak') === 'hold_to_speak',
+    overlay: { style: config.overlay_style, accent: config.overlay_accent, color: config.overlay_color },
+  };
 }
 
 onIpc('main-get-state', () => {
@@ -2732,14 +2794,17 @@ onIpc('main-get-state', () => {
   });
 });
 
-onIpc('main-window', (_, action) => {
-  if (!mainWin || mainWin.isDestroyed()) return;
-  if (action === 'minimize') mainWin.minimize();
-  else if (action === 'maximize') { if (mainWin.isMaximized()) mainWin.unmaximize(); else mainWin.maximize(); }
-  else if (action === 'close') mainWin.close();
+// The buttons in the title bar of the window they are in.
+onIpc('main-window', (event, action) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed()) return;
+  if (action === 'minimize') win.minimize();
+  else if (action === 'maximize') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); }
+  else if (action === 'close') win.close();
 });
 
 handleIpc('dictations-count', () => clipboardHistory.length);
+handleIpc('recordings-count', () => rescueItems.length);
 
 // One dictation by its time, or all of them.
 onIpc('dictation', (_, action, time) => {
@@ -2821,6 +2886,17 @@ function loadExtensions() {
 function extensionsOff() { return Array.isArray(config.extensions_off) ? config.extensions_off : []; }
 function libraryChosen() { return Array.isArray(config.extensions_library) ? config.extensions_library : []; }
 
+// An extension's own window lies outside the app folder once installed and
+// cannot name NoType's fonts by itself: it gets them here.
+function giveFonts(win) {
+  if (!win || win.isDestroyed()) return;
+  const face = (family, file) => `@font-face { font-family: '${family}'; font-weight: 100 900; font-display: block; `
+    + `src: url('${pathToFileURL(path.join(__dirname, 'assets', 'fonts', file)).href}') format('woff2'); }`;
+  whenLoaded(win, () => win.webContents
+    .insertCSS(face('Geist', 'geist.woff2') + face('Geist Mono', 'geist-mono.woff2'))
+    .catch(() => { /* closed meanwhile */ }));
+}
+
 // What NoType offers an extension in the main process.
 function extensionHost(x) {
   const named = (which) => (which === 'main' ? mainWin : which === 'settings' ? settingsWin : which);
@@ -2840,8 +2916,9 @@ function extensionHost(x) {
     on: (type, fn) => { x.on[type] = fn; },
     handle: (type, fn) => { x.handle[type] = fn; },
     window: (which) => { const w = named(which); return w && !w.isDestroyed() ? w : null; },
-    // Theme and language for a window of its own.
+    // Font, theme and language for a window of its own.
     dress: (win) => {
+      giveFonts(win);
       sendToWindow(win, 'set-theme', currentTheme(), currentGas());
       sendToWindow(win, 'app-lang', config.app_language || 'de');
     },

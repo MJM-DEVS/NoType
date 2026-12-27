@@ -27,10 +27,9 @@
   const T = {
     de: {
       grp: { whisper: 'OpenAI Whisper · 99 Sprachen', distil: 'Distil-Whisper · nur Englisch, schneller', special: 'Spezialisiert' },
-      langs: { multi: '99 Sprachen', en: 'Nur Englisch', de: 'Nur Deutsch' },
       download: 'Download', vram: 'VRAM', speed: 'Tempo', acc: 'Genauigkeit',
-      rec: 'Empfohlen', active: 'Aktiv', offline: 'Offline bereit', notdl: 'Wird beim ersten Laden heruntergeladen',
-      tight: 'Braucht mehr VRAM als deine GPU hat',
+      rec: 'Empfohlen', active: 'Aktiv', offline: 'Offline bereit',
+      tight: 'Braucht mehr VRAM als deine GPU hat', tightShort: 'zu wenig VRAM',
       hw_gpu: 'Grafikkarte', hw_cpu: 'Keine NVIDIA-GPU erkannt · CPU-Modus', hw_unknown: 'Hardware wird erkannt …',
       desc: {
         'tiny': 'Sehr schnell, Basis-Qualität. Für alte Rechner und kurze Notizen.',
@@ -48,10 +47,9 @@
     },
     en: {
       grp: { whisper: 'OpenAI Whisper · 99 languages', distil: 'Distil-Whisper · English only, faster', special: 'Specialized' },
-      langs: { multi: '99 languages', en: 'English only', de: 'German only' },
       download: 'download', vram: 'VRAM', speed: 'Speed', acc: 'Accuracy',
-      rec: 'Recommended', active: 'Active', offline: 'Offline ready', notdl: 'Downloaded on first load',
-      tight: 'Needs more VRAM than your GPU has',
+      rec: 'Recommended', active: 'Active', offline: 'Offline ready',
+      tight: 'Needs more VRAM than your GPU has', tightShort: 'not enough VRAM',
       hw_gpu: 'Graphics card', hw_cpu: 'No NVIDIA GPU detected · CPU mode', hw_unknown: 'Detecting hardware …',
       desc: {
         'tiny': 'Very fast, basic quality. For old machines and quick notes.',
@@ -69,70 +67,47 @@
     },
   };
 
-  // Colors come from the host page's tokens (settings.html, onboarding.html),
-  // so each design world shows its own accent. --warn is optional per host.
+  // Colors come from theme.css. A card says one thing per line: what it is,
+  // what it is good for, how it does, what it takes.
   const CSS = `
-  .model-cards { display: flex; flex-direction: column; gap: 14px; }
-  .model-cards .mgrp-title {
-    font-size: 12px; font-weight: 600;
-    color: var(--fg-dim); margin: 2px 0 -4px 2px;
-  }
-  .model-cards .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 10px; }
+  .model-cards { display: flex; flex-direction: column; gap: 10px; }
+  .model-cards .mgrp-title { font-size: 12px; font-weight: 500; color: var(--fg-dim); }
+  .model-cards .mgrp-title:not(:first-child) { margin-top: 14px; }
+  .model-cards .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .mcard {
-    position: relative; cursor: pointer; outline: none;
-    background: var(--input-bg); border: 1px solid var(--input-border);
-    border-radius: 12px; padding: 12px 14px 11px;
-    display: flex; flex-direction: column; gap: 7px;
-    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 15px; cursor: pointer; outline: none;
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
   .mcard:hover { border-color: var(--input-border-hover); }
-  .mcard:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-  .mcard.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 6px 18px color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-  .mcard.selected::after {
-    content: ''; position: absolute; top: 12px; right: 12px;
-    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  .mcard-head { display: flex; align-items: center; gap: 8px; padding-right: 16px; flex-wrap: wrap; }
-  .mcard-name { font-size: 13px; font-weight: 600; color: var(--fg); }
-  .mbadge {
-    font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 99px; white-space: nowrap;
-  }
-  /* Active (loaded now) is solid, Recommended a tint, Offline neutral. */
-  .mbadge.rec { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-  .mbadge.active { background: var(--accent); color: var(--save-fg, #fff); }
-  .mbadge.offline { background: var(--hover-bg); color: var(--fg-muted); }
-  .mcard-desc { font-size: 12px; line-height: 1.4; color: var(--fg-dim); }
-  .mcard-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-  .mcard-meta span {
-    font-size: 11.5px; color: var(--fg-muted);
-    background: var(--hover-bg); border-radius: 6px; padding: 2px 7px;
-  }
-  .mcard-meta span.tight { color: var(--warn, #8f5418); }
-  [data-theme="dark"] .mcard-meta span.tight { color: var(--warn, #fbbf24); }
-  .mcard-rating { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--fg-dim); }
-  .mcard-rating .rt { display: inline-flex; align-items: center; gap: 5px; }
-  .mcard-rating .dots { display: inline-flex; gap: 3px; }
-  .mcard-rating .dots b { width: 6px; height: 6px; border-radius: 50%; background: var(--toggle-off); }
-  .mcard-rating .dots b.on { background: var(--accent); }
-  [data-theme="dark"] .mcard-rating .dots b:not(.on) { background: rgba(241, 235, 225, 0.2); }
-  .mcard-note { font-size: 11.5px; color: var(--fg-dim); }
-  /* Settings stacks the cards on two translucent layers; plain --fg-dim lands
-     at 4.3:1 there, so dark lifts it a step toward --fg-muted. */
-  [data-theme="dark"] .mcard-desc, [data-theme="dark"] .mcard-rating, [data-theme="dark"] .mcard-note {
-    color: color-mix(in srgb, var(--fg-dim) 75%, var(--fg-muted));
-  }
+  .mcard:focus-visible { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+  .mcard.selected { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 5px var(--accent-soft); }
+  .mcard-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 20px; padding-right: 26px; }
+  .mcard-name { min-width: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--fg); }
+  .mcard-mark { flex: none; width: 18px; height: 18px; position: absolute; top: 1px; right: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--input-border); display: grid; place-items: center; }
+  .mcard.selected .mcard-mark { background: var(--accent-fill); box-shadow: none; }
+  .mcard-mark svg { display: none; width: 10px; height: 10px; fill: none; stroke: var(--on-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mcard.selected .mcard-mark svg { display: block; }
+  .mbadge { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+  /* Active (loaded now) is solid, Recommended a tint. */
+  .mbadge.rec { background: var(--accent-soft); color: var(--accent); }
+  .mbadge.active { background: var(--accent-fill); color: var(--on-accent); }
+  .mcard-desc { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--fg-muted); }
+  .mcard-rating { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 7px 14px; margin-top: auto; padding-top: 14px; font-size: 12px; color: var(--fg-dim); }
+  .mcard-rating .rt { display: contents; }
+  .mcard-rating .dots { display: flex; gap: 4px; max-width: 150px; }
+  .mcard-rating .dots b { flex: 1 1 0; height: 4px; border-radius: 2px; background: var(--bar-track); }
+  .mcard-rating .dots b.on { background: var(--accent-line); }
+  .mcard-meta { display: flex; flex-wrap: wrap; gap: 3px 0; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--card-border); font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .mcard-meta span + span::before { content: '·'; margin: 0 7px; }
+  .mcard-meta .offline { color: var(--accent); }
+  .mcard-meta .tight { color: var(--warn); }
   .hw-badge {
-    font-size: 11px; color: var(--fg-muted); white-space: nowrap; flex-shrink: 0;
-    background: var(--hover-bg); border-radius: 8px; padding: 5px 10px;
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
-    overflow: hidden; text-overflow: ellipsis;
+    display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; max-width: 100%; padding: 6px 11px;
+    border: 1px solid var(--card-border); border-radius: 8px; background: var(--card-2);
+    font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .hw-badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: 0 0 auto; }
+  .hw-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: 0 0 auto; }
   `;
 
   function ensureCss() {
@@ -230,7 +205,10 @@
         head.appendChild(name);
         if (m.id === rec) head.appendChild(badge('rec', L.rec));
         if (m.id === opts.active) head.appendChild(badge('active', L.active));
-        if (st.downloaded) head.appendChild(badge('offline', L.offline));
+        const mark = document.createElement('span');
+        mark.className = 'mcard-mark';
+        mark.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 5.3l2.2 2.2L8.3 2.8"/></svg>';
+        head.appendChild(mark);
         card.appendChild(head);
 
         const desc = document.createElement('div');
@@ -238,29 +216,24 @@
         desc.textContent = L.desc[m.id] || '';
         card.appendChild(desc);
 
-        const meta = document.createElement('div');
-        meta.className = 'mcard-meta';
-        meta.appendChild(chip(L.langs[m.langs]));
-        const sizeMb = st.downloaded && st.size_mb ? st.size_mb : m.dl_mb;
-        meta.appendChild(chip(fmtSize(sizeMb, lang) + (st.downloaded ? '' : ' ' + L.download)));
-        const tight = vram && m.vram_gb * 1024 > vram;
-        const v = chip('~' + m.vram_gb + ' GB ' + L.vram);
-        if (tight) { v.classList.add('tight'); v.title = L.tight; }
-        meta.appendChild(v);
-        card.appendChild(meta);
-
         const rating = document.createElement('div');
         rating.className = 'mcard-rating';
         rating.appendChild(rt(L.speed, m.speed));
         rating.appendChild(rt(L.acc, m.acc));
         card.appendChild(rating);
 
-        if (!st.downloaded && opts.info) {
-          const note = document.createElement('div');
-          note.className = 'mcard-note';
-          note.textContent = tight ? L.tight : L.notdl;
-          card.appendChild(note);
-        }
+        // What it takes: the group already says which languages it knows.
+        const meta = document.createElement('div');
+        meta.className = 'mcard-meta';
+        const sizeMb = st.downloaded && st.size_mb ? st.size_mb : m.dl_mb;
+        meta.appendChild(note(fmtSize(sizeMb, lang) + (st.downloaded ? '' : ' ' + L.download)));
+        const tight = vram && m.vram_gb * 1024 > vram;
+        const v = note('~' + m.vram_gb + ' GB ' + L.vram);
+        if (tight) { v.classList.add('tight'); v.title = L.tight; }
+        meta.appendChild(v);
+        if (st.downloaded) meta.appendChild(note(L.offline, 'offline'));
+        else if (tight) meta.appendChild(note(L.tightShort, 'tight'));
+        card.appendChild(meta);
 
         const pick = () => { if (typeof opts.onSelect === 'function') opts.onSelect(m.id); };
         card.addEventListener('click', pick);
@@ -277,9 +250,10 @@
       b.textContent = text;
       return b;
     }
-    function chip(text) {
+    function note(text, cls) {
       const s = document.createElement('span');
       s.textContent = text;
+      if (cls) s.className = cls;
       return s;
     }
     function rt(label, n) {
@@ -313,5 +287,8 @@
     return m ? m.name : id;
   }
 
-  window.NoTypeModels = { CATALOG, render, renderHardwareBadge, recommend, nameOf, hardwareLabel };
+  // What has to be downloaded for it, in words.
+  const downloadSize = (id, lang) => fmtSize((CATALOG.find((x) => x.id === id) || { dl_mb: 0 }).dl_mb, lang);
+
+  window.NoTypeModels = { CATALOG, render, downloadSize, renderHardwareBadge, recommend, nameOf, hardwareLabel };
 })();

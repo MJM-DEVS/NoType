@@ -212,7 +212,9 @@ test('the main window shows a failed model, not "Ready"', () => {
   assert.match(mainWindow, /\.status\[data-state="failed"\] \.status-dot \{ background: var\(--danger\); \}/);
   assert.match(mainWindow, /<button class="btn-sm" id="statusRetry" type="button" hidden><\/button>/);
   assert.match(mainWindow, /api\.retryModel\(\)/);
-  assert.match(mainWindow, /'status' in p \|\| 'model' in p \|\| 'failure' in p/);
+  // Any of the three alone brings the line up to date.
+  const render = /if \(\[([^\]]*)\]\.some\(\(k\) => k in p\)\) renderStatus\(\);/.exec(mainWindow);
+  for (const key of ['status', 'model', 'failure']) assert.ok(render[1].includes(`'${key}'`), key);
   // main.js hands it on: at the first request and with every tray change.
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf-8').replace(/\r\n/g, '\n');
   assert.match(main, /status: !modelLoaded && trayStatus === 'ready' \? \(modelFailure \? 'failed' : 'loading'\) : trayStatus,/);

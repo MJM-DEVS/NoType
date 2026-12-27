@@ -6,343 +6,146 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NoType · Einstellungen</title>
+<link rel="stylesheet" href="theme.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* Petrol, the light world: a cool ground and deep petrol ink, like the overlays */
-  :root {
-    --bg: #eef2f1;
-    --bg-solid: #f7f9f8;
-    --fg: #16211f;
-    --fg-muted: #2a3836;
-    --fg-dim: #566664;
-    --accent: #0e6e6b;
-    --card-bg: #f7f9f8;
-    --card-border: rgba(20, 70, 70, 0.12);
-    --input-bg: #fcfdfd;
-    --input-border: rgba(20, 70, 70, 0.2);
-    --input-border-hover: rgba(20, 70, 70, 0.42);
-    --input-focus: #0e6e6b;
-    --hover-bg: rgba(14, 110, 107, 0.08);
-    --toggle-off: rgba(20, 70, 70, 0.22);
-    --toggle-on: #0e6e6b;
-    --toggle-knob: #fcfdfd;
-    --scroll-thumb: rgba(20, 70, 70, 0.24);
-    --scroll-thumb-hover: rgba(20, 70, 70, 0.42);
-    --save-bg: #0e6e6b;
-    --save-bg-hover: #0b5c5a;
-    --save-fg: #f7f9f8;
-    --bar-track: rgba(20, 70, 70, 0.12);
-    --meter: linear-gradient(90deg, #1b8a85, #6fb3ae);
-    --ok: #0e6e6b;
-    --danger: #a63d24;
-    --warn: #8f5418;
-    --shadow: rgba(12, 32, 32, 0.22);
-  }
-
-  /* Dark, the neon workshop: a flat soot wall. What is on glows like a tube
-     filled with the overlay's accent (the "gas", set from JS); what is off
-     is cold glass. */
-  [data-theme="dark"] {
-    --gas: #00d4aa;
-    --core: color-mix(in srgb, var(--gas) 45%, #ffffff);
-    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent),
-            0 0 9px color-mix(in srgb, var(--gas) 55%, transparent),
-            0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
-    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
-                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
-    --glass: rgba(241, 235, 225, 0.42);
-    --bg: #0f0e0d;
-    --bg-solid: #171513;
-    --fg: #f1ebe1;
-    --fg-muted: #d6cec1;
-    --fg-dim: #a39a8c;
-    --accent: var(--gas);
-    --card-bg: #171513;
-    --card-border: rgba(241, 235, 225, 0.08);
-    --input-bg: #1d1a17;
-    --input-border: rgba(241, 235, 225, 0.14);
-    --input-border-hover: rgba(241, 235, 225, 0.32);
-    --input-focus: var(--gas);
-    --hover-bg: rgba(241, 235, 225, 0.06);
-    --toggle-off: transparent;
-    --toggle-on: var(--gas);
-    --toggle-knob: var(--core);
-    --scroll-thumb: rgba(241, 235, 225, 0.14);
-    --scroll-thumb-hover: rgba(241, 235, 225, 0.30);
-    --save-bg: transparent;
-    --save-bg-hover: transparent;
-    --save-fg: var(--fg-muted);
-    --bar-track: rgba(241, 235, 225, 0.08);
-    --meter: var(--core);
-    --ok: #4ade80;
-    --danger: #ff6b5e;
-    --warn: #ffb547;
-    --shadow: rgba(0, 0, 0, 0.55);
-  }
-
-  /* Quicksand: monoline like bent tube lettering. Headings in Dark only. */
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-  }
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-
   body {
-    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--fg);
-    -webkit-font-smoothing: antialiased;
+    background: var(--bg); color: var(--fg);
     user-select: none;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
-
-  ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
-
-  /* ── Scrollbar ── */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
   /* ── Titlebar ── */
   .titlebar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    -webkit-app-region: drag;
-    border-bottom: 1px solid var(--card-border);
-    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex: 0 0 44px;
+    padding-left: 20px; -webkit-app-region: drag;
+    background: var(--side); border-bottom: 1px solid var(--card-border);
   }
-  .titlebar h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
-  .titlebar .close-btn {
-    -webkit-app-region: no-drag;
-    width: 28px; height: 28px;
-    border: none; background: none; cursor: pointer;
-    border-radius: 6px; font-size: 16px; color: var(--fg-dim);
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.15s;
+  .titlebar h1 { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+  .titlebar h1 .lit { color: var(--accent); }
+  .titlebar h1 .where { font-weight: 400; color: var(--fg-dim); }
+  .logo { width: 18px; height: 18px; flex: none; display: block; }
+  .logo rect { fill: var(--accent-fill); }
+  .logo path { fill: var(--on-accent); }
+  .logo path + path { fill: none; stroke: var(--on-accent); }
+  .win-btns { display: flex; height: 100%; -webkit-app-region: no-drag; }
+  .win-btns button {
+    width: 46px; border: none; background: none; cursor: pointer;
+    display: grid; place-items: center; color: var(--fg-muted); transition: background 0.12s, color 0.12s;
   }
-  .titlebar .close-btn:hover { background: var(--hover-bg); color: var(--fg); }
+  .win-btns button:hover { background: var(--hover-bg); color: var(--fg); }
+  .win-btns .close-btn:hover { background: #d8453d; color: #fff; }
+  .win-btns button:focus-visible { outline-offset: -3px; }
+  .win-btns svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
 
   /* ── Layout: sidebar + panes ── */
   .layout { flex: 1 1 auto; display: flex; min-height: 0; }
-
   .sidebar {
-    flex: 0 0 208px;
-    padding: 16px 12px;
-    border-right: 1px solid var(--card-border);
-    display: flex; flex-direction: column; gap: 4px;
-    overflow-y: auto;
+    flex: 0 0 236px; padding: 6px 12px 14px;
+    background: var(--side); border-right: 1px solid var(--card-border);
+    display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
   }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px;
-    border: none; background: none; cursor: pointer;
-    border-radius: 8px;
-    font-size: 13px; font-weight: 500; font-family: inherit;
-    color: var(--fg-muted);
-    text-align: left;
-    transition: background 0.15s, color 0.15s;
-    position: relative;
+  .nav-group { display: flex; flex-direction: column; gap: 2px; flex: none; }
+  /* What the extensions bring sits below the entry that manages them. */
+  #navExtensions .nav-item:not([data-pane="extensions"]) { padding-left: 22px; }
+  .side-foot {
+    margin-top: auto; padding: 16px 11px 0; min-height: 34px;
+    display: flex; align-items: center; gap: 7px; font-size: 11.5px; line-height: 1.4; color: var(--fg-dim);
   }
-  .nav-item:hover { background: var(--hover-bg); }
-  /* As on the main window's rail: a fill and more weight. */
-  .nav-item.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--save-bg-hover); font-weight: 650; }
-  .nav-item .nav-ico {
-    width: 18px; height: 18px; flex: 0 0 auto; opacity: 0.75;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .nav-item .nav-ico svg {
-    width: 16px; height: 16px; fill: none; stroke: currentColor;
-    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .nav-item.active .nav-ico { opacity: 1; }
-  /* An extension's own icon, drawn in the colour of what is around it. */
-  .ext-mask {
-    display: block; width: 16px; height: 16px; background: currentColor;
-    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
-  }
+  .side-foot.saved { color: var(--accent); }
+  .side-foot.saved::before { content: ''; flex: none; width: 11px; height: 11px; background: currentColor; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  :root { --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.4l2.4 2.4L8.5 2.6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
-  .panes { flex: 1 1 auto; overflow-y: auto; padding: 20px; }
-  .pane { display: none; flex-direction: column; gap: 20px; }
+  .panes { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 28px 36px 32px; }
+  .pane { display: none; flex-direction: column; gap: 16px; max-width: 860px; }
+  .pane.wide { max-width: 1240px; gap: 18px; }
   .pane.active { display: flex; }
 
+  /* Pane heading: the section name and what it is for. */
+  .pane-head { margin-bottom: 4px; }
+  .pane-head h2 { font-size: 26px; font-weight: 620; line-height: 1.2; letter-spacing: -0.03em; }
+  .pane-head p { margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--fg-dim); }
+
   /* ── Cards ── */
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 18px;
-  }
-  .card-title {
-    font-size: 13px; font-weight: 650; line-height: 1.3;
-    color: var(--fg); margin-bottom: 8px;
-  }
+  .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; }
+  .card-title { font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; margin-bottom: 6px; }
   .field {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--card-border);
-    gap: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 12px 0; border-bottom: 1px solid var(--card-border);
   }
-  .field:last-child, .field:has(+ .field[hidden]:last-child) { border-bottom: none; }
+  .card > .field:first-child { padding-top: 2px; }
+  .field:last-child, .field:has(+ .field[hidden]:last-child) { border-bottom: none; padding-bottom: 2px; }
   .field > div:first-child { flex: 1 1 auto; min-width: 0; }
-  .field-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
-  .field-desc {
-    font-size: 12px; line-height: 1.45; color: var(--fg-dim); margin-top: 2px;
-    overflow-wrap: anywhere;
-  }
-
-  /* ── Select ── */
-  select {
-    appearance: none;
-    background-color: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: 8px;
-    padding: 8px 32px 8px 12px;
-    font-size: 13px; font-family: inherit;
-    color: var(--fg); cursor: pointer; outline: none;
-    transition: border-color 0.15s;
-    max-width: 280px; width: 280px; min-width: 0;
-    text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23566664' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    flex-shrink: 0;
-  }
-  select:hover { border-color: var(--input-border-hover); }
-  select:focus { border-color: var(--input-focus); }
-
-  /* ── Toggle Switch ── */
-  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
-  .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle .slider {
-    position: absolute; inset: 0;
-    background: var(--toggle-off);
-    border-radius: 24px; cursor: pointer;
-    transition: background 0.2s;
-  }
-  .toggle .slider::before {
-    content: '';
-    position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
-    background: var(--toggle-knob); border-radius: 50%;
-    transition: transform 0.2s, background 0.2s;
-    box-shadow: 0 1px 3px var(--shadow);
-  }
-  .toggle input:checked + .slider { background: var(--toggle-on); }
-  .toggle input:checked + .slider::before { transform: translateX(20px); }
+  .field-label { font-size: 13.5px; font-weight: 500; color: var(--fg); }
+  .field-desc { max-width: 62ch; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--fg-dim); overflow-wrap: anywhere; }
+  .field > select { width: 280px; flex-shrink: 0; }
 
   /* ── Hotkey ── */
   .hotkey-display { display: flex; align-items: center; gap: 8px; flex-shrink: 1; min-width: 0; }
   .hotkey-value {
-    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 5px;
     min-height: 34px; padding: 0 2px; min-width: 0;
     border: 1px solid transparent; border-radius: 8px;
-    font-size: 12px; color: var(--fg-dim);
-    white-space: nowrap; overflow: hidden;
+    font-size: 12.5px; color: var(--fg-dim); white-space: nowrap; overflow: hidden;
   }
-  /* Waiting for keys: the accent, calm. Red is kept for a clash. */
-  .hotkey-value.recording {
-    border-color: var(--accent); color: var(--fg-muted); padding: 0 10px;
-    background: var(--hover-bg);
-  }
-  .hotkey-value.clash {
-    border-color: var(--warn); color: var(--warn); padding: 0 10px;
-    animation: hotkey-pulse 1s infinite;
-  }
-  @media (prefers-reduced-motion: reduce) { .hotkey-value.clash { animation: none; } }
-  kbd {
-    display: inline-block; min-width: 26px; padding: 5px 8px;
-    font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1;
-    text-align: center; color: var(--fg-muted);
-    background: var(--input-bg);
-    border: 1px solid var(--input-border); border-radius: 6px;
-    box-shadow: inset 0 -1px 0 var(--input-border);
-  }
-  .keys { display: inline-flex; gap: 3px; vertical-align: baseline; }
-  .field-desc kbd { min-width: 0; padding: 2px 5px; font-size: 11px; border-radius: 5px; }
+  /* Waiting for keys: the accent, calm. Amber is kept for a clash. */
+  .hotkey-value.recording { border-color: var(--accent-line); color: var(--fg-muted); padding: 0 10px; background: var(--accent-soft); }
+  .hotkey-value.clash { border-color: var(--warn); border-style: dashed; color: var(--warn); padding: 0 10px; }
+  .field-desc kbd { min-width: 0; padding: 2px 5px; font-size: 11px; border-radius: 5px; border-bottom-width: 1px; }
   .field-desc.warn { color: var(--danger); }
   /* A hotkey clash is a caution, not an error: amber, as in the setup wizard. */
   .field:has(.hotkey-value) .field-desc.warn { color: var(--warn); }
-  .field-desc.hint { color: var(--accent); }
-  @keyframes hotkey-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 22%, transparent); }
-    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 12%, transparent); }
-  }
-
-  .btn-sm {
-    padding: 8px 14px;
-    border: 1px solid var(--input-border);
-    background: var(--input-bg);
-    border-radius: 8px;
-    font-size: 12px; font-family: inherit;
-    cursor: pointer; transition: all 0.15s;
-    color: var(--fg-muted);
-    flex-shrink: 0;
-  }
-  .btn-sm:hover { border-color: var(--input-focus); background: var(--hover-bg); }
-  .btn-sm:disabled { opacity: 0.5; cursor: default; }
+  .field-desc.hint, .field-desc.ok { color: var(--accent); }
 
   .cmd-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .cmd-examples span {
+  .cmd-examples span, .spoken-examples > span {
     font-size: 12px; color: var(--fg-muted); padding: 5px 10px; border-radius: 999px;
-    background: var(--input-bg); border: 1px solid var(--input-border);
+    background: var(--card-2); border: 1px solid var(--card-border);
   }
   .cmd-note { margin-top: 12px; }
   /* Switched off: the examples and controls step back, the words stay readable. */
   .card.off .cmd-examples span, .card.off .spoken-examples > span { opacity: 0.55; }
   .card.off #cmdHotkeyField :is(.hotkey-value, button),
   .card.off .agent-body :is(input, select, button, .toggle) { opacity: 0.5; }
+
   /* One-line text input on the right of a field, as wide as a select. */
   .text-input {
-    width: 280px; max-width: 280px; min-width: 0; flex-shrink: 0;
-    padding: 8px 12px; font-size: 13px; font-family: inherit;
+    width: 280px; max-width: 280px; min-width: 0; min-height: 34px; flex-shrink: 0; padding: 7px 12px; font-size: 13px;
     background: var(--input-bg); color: var(--fg);
     border: 1px solid var(--input-border); border-radius: 8px; outline: none;
-    transition: border-color 0.15s;
-    user-select: text;
+    transition: border-color 0.15s; user-select: text;
   }
   .text-input:hover { border-color: var(--input-border-hover); }
   .text-input:focus { border-color: var(--input-focus); }
   .text-input::placeholder { color: var(--fg-dim); opacity: 1; }
-  .field-desc.ok { color: var(--ok); }
   .x-btn {
     border: none; background: none; cursor: pointer; flex: 0 0 auto;
-    width: 20px; height: 20px; border-radius: 50%;
-    color: var(--fg-dim); font-size: 12px; line-height: 1;
+    width: 24px; height: 24px; border-radius: 7px; color: var(--fg-dim);
     display: flex; align-items: center; justify-content: center;
   }
   .x-btn:hover { background: var(--hover-bg); color: var(--danger); }
 
-  .field[hidden] { display: none; }
-
-  /* ── Extensions ── */
-  .ext-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
-  .ext-row > .ext-ico { margin-top: 1px; color: var(--fg-dim); }
+  /* ── Extensions: what it is on the left, what you do with it and whether it
+     is on to the right. Removing is a link below the text, away from the switch. ── */
+  .ext-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 14px 0; }
+  .ext-row > .ext-ico { display: grid; place-items: center; width: 38px; height: 38px; align-self: start; border: 1px solid var(--card-border); border-radius: 10px; background: var(--card-2); color: var(--fg-dim); }
   .ext-row.on > .ext-ico { color: var(--accent); }
-  .ext-ico svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .ext-row > .ext-actions { align-self: center; }
-  .card-lead { margin: -8px 0 6px; font-size: 12px; line-height: 1.45; color: var(--fg-dim); }
-  [data-theme="dark"] .card-lead { margin-top: -5px; }
+  .ext-ico svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ext-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--fg-dim); }
+  .ext-foot .link-btn { color: var(--fg-dim); }
+  .ext-foot .link-btn:hover { color: var(--danger); }
+  .ext-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .ext-switch { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 78px; padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--card-border); cursor: pointer; }
+  .ext-switch .says { min-width: 22px; text-align: right; font-size: 12px; font-weight: 500; color: var(--fg-dim); }
+  .ext-row:has(.toggle input:checked) .ext-switch .says { color: var(--accent); }
+  .card-lead { margin: -2px 0 8px; max-width: 68ch; font-size: 12.5px; line-height: 1.45; color: var(--fg-dim); }
   .link-btn {
     border: none; background: none; padding: 0; cursor: pointer; font: inherit;
     color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
   }
   .link-btn:hover { text-decoration-thickness: 2px; }
-  .ext-version { margin-left: 6px; font-weight: 400; color: var(--fg-dim); }
-  .ext-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  /* The one step that matters in a row. */
-  .btn-sm.go { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
-  .btn-sm.go:hover { background: var(--save-bg-hover); }
+  .ext-version { font-variant-numeric: tabular-nums; }
 
   /* ── A list the user writes: what to say, what happens then ── */
   .rows { display: grid; gap: 8px; margin-top: 14px; }
@@ -352,15 +155,15 @@
   .rows-row .text-input { flex: 1 1 auto; width: 100%; max-width: none; min-height: 36px; }
   .rows-row textarea.text-input { display: block; resize: none; line-height: 1.45; max-height: 180px; field-sizing: content; }
   .rows-row .text-input.twice { border-color: var(--warn); }
-  .rows-row .x-btn { width: 28px; height: 28px; margin-top: 3px; border-radius: 8px; }
-  .rows-row .btn-sm { padding: 8px 10px; }
+  .rows-row .x-btn { width: 28px; height: 28px; margin-top: 4px; }
+  .rows-row .btn-sm { min-height: 36px; padding: 8px 10px; }
   .rows-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; }
   .rows-foot .field-desc { margin-top: 0; }
   .rows-foot .field-desc.warn { color: var(--warn); }
   #extInstallDesc.warn { color: var(--danger); }
   .chip-btn {
     padding: 4px 9px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px;
-    color: var(--fg-muted); background: var(--input-bg); border: 1px solid var(--input-border);
+    color: var(--fg-muted); background: var(--card-2); border: 1px solid var(--input-border);
     transition: border-color 0.15s;
   }
   .chip-btn:hover { border-color: var(--input-border-hover); }
@@ -368,34 +171,21 @@
   /* ── My languages: one row per language with an optional share, the bar
      above shows the mix the backend will actually use ── */
   .field.stack { flex-direction: column; align-items: stretch; gap: 10px; }
+  .field.stack .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .lang-mix { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; }
-  .lang-mix[hidden] { display: none; }
-  .lang-mix span {
-    flex: 0 1 0; min-width: 4px; background: var(--accent);
-    transition: flex-grow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  .lang-mix span { flex: 0 1 0; min-width: 4px; background: var(--accent-line); transition: flex-grow 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
   .lang-list { display: flex; flex-direction: column; gap: 6px; }
   .lang-row {
     display: flex; align-items: center; gap: 10px;
-    padding: 5px 8px 5px 12px; min-height: 40px; font-size: 13px;
-    background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px;
+    padding: 5px 8px 5px 12px; min-height: 42px; font-size: 13.5px;
+    background: var(--card-2); border: 1px solid var(--card-border); border-radius: 10px;
   }
-  .lang-row .dot {
-    width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto;
-    background: var(--accent); opacity: var(--o, 1);
-  }
-  .lang-row .name {
-    flex: 1; min-width: 0; color: var(--fg); font-weight: 500;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .lang-row .share {
-    display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
-    font-size: 12px; color: var(--fg-dim);
-  }
+  .lang-row .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--accent-line); opacity: var(--o, 1); }
+  .lang-row .name { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-row .share { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; font-size: 12px; color: var(--fg-dim); }
   .lang-row .share input {
-    width: 54px; padding: 5px 8px; text-align: right;
-    font-size: 13px; font-family: inherit; font-variant-numeric: tabular-nums;
-    background: var(--card-bg); color: var(--fg);
+    width: 54px; padding: 5px 8px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums;
+    background: var(--input-bg); color: var(--fg);
     border: 1px solid var(--input-border); border-radius: 6px; outline: none;
     transition: border-color 0.15s; user-select: text;
   }
@@ -405,322 +195,239 @@
   .lang-row .share input::-webkit-inner-spin-button,
   .lang-row .share input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .lang-row.solo .share, .lang-row.solo .x-btn { display: none; }
-  .lang-row .x-btn:focus-visible { outline: 2px solid var(--input-focus); outline-offset: 1px; }
   .lang-foot { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .lang-foot select { width: 280px; }
   .lang-foot .field-desc { margin-top: 0; }
 
   /* ── Spoken punctuation: what to say, what comes out ── */
   .spoken-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .spoken-examples > span {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-size: 12px; color: var(--fg-muted); padding: 5px 11px 5px 10px; border-radius: 999px;
-    background: var(--input-bg); border: 1px solid var(--input-border);
-  }
+  .spoken-examples > span { display: inline-flex; align-items: center; gap: 7px; }
   .spoken-examples b { color: var(--accent); font-weight: 700; font-size: 12.5px; line-height: 1; }
-  .spoken-examples svg {
-    width: 13px; height: 13px; display: block; fill: none; stroke: var(--accent);
-    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-  }
+  .spoken-examples svg { width: 13px; height: 13px; display: block; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ── Save bar ── */
-  .save-bar {
-    padding: 14px 20px;
-    display: flex; justify-content: flex-end;
-    border-top: 1px solid var(--card-border);
-    flex: 0 0 auto;
-  }
-  .btn-save {
-    padding: 10px 28px;
-    background: var(--save-bg); color: var(--save-fg);
-    border: none; border-radius: 10px;
-    font-size: 13px; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px;
-  }
-  .btn-save:hover { background: var(--save-bg-hover); }
-  .btn-save:active { transform: scale(0.98); }
-  .btn-save:disabled { opacity: 0.85; cursor: default; transform: none; }
-  /* Unsaved-changes hint: a dot on the Save button that pops in once and
-     then stays still (closing asks anyway). */
-  .btn-save.dirty::after {
-    content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 9px;
-    border-radius: 50%; background: currentColor; vertical-align: middle;
-    animation: dirty-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .btn-save.saved::after {
-    content: ''; display: inline-block; width: 11px; height: 11px; margin-left: 7px;
-    vertical-align: -1px; background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.4l2.4 2.4L8.5 2.6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
-  @keyframes dirty-in { from { transform: scale(0); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .btn-save.dirty::after { animation: none; } }
+  input[type="range"] { width: 100%; accent-color: var(--accent-line); }
+  #vadValue { font-size: 12.5px; color: var(--fg-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .meter { height: 8px; border-radius: 6px; overflow: hidden; background: var(--bar-track); }
+  #micTestBar { height: 100%; width: 0%; background: var(--meter); border-radius: 6px; transition: width 0.08s ease-out; }
 
-  /* ── Unsaved changes: asked before the window closes ── */
+  /* ── Asked before something is deleted or downloaded ── */
   .confirm {
-    margin: auto;
-    width: min(420px, calc(100vw - 48px));
-    padding: 22px 22px 18px;
-    border: 1px solid var(--card-border); border-radius: 14px;
-    background: var(--bg-solid); color: var(--fg);
-    box-shadow: 0 18px 48px var(--shadow);
+    margin: auto; width: min(440px, calc(100vw - 48px)); padding: 24px 24px 20px;
+    border: none; border-radius: 16px; background: var(--card-2); color: var(--fg); box-shadow: var(--pop);
   }
-  .confirm::backdrop { background: rgba(12, 32, 32, 0.28); }
-  .confirm h2 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
-  .confirm p { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
-  .confirm-actions { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
+  .confirm::backdrop { background: rgba(0, 0, 0, 0.5); }
+  .confirm h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .confirm p { font-size: 13.5px; line-height: 1.5; color: var(--fg-muted); }
+  .confirm-actions { display: flex; gap: 8px; align-items: center; margin-top: 22px; }
   .confirm-actions .grow { flex: 1; }
-  .confirm-actions .btn-save { padding: 8px 18px; }
-  .btn-danger {
-    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
-    background: var(--danger); color: #fcfdfd; font-size: 12.5px; font-weight: 600; font-family: inherit;
-    transition: filter 0.15s;
-  }
-  .btn-danger:hover { filter: brightness(0.92); }
+  .confirm-actions .btn-sm { min-height: 36px; padding: 8px 14px; border-radius: 10px; font-size: 13px; }
 
   /* ── Status badge ── */
   .status-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 11px; padding: 4px 10px; border-radius: 99px;
-    font-weight: 600; letter-spacing: 0.3px; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 500;
   }
-  .status-badge.ok::after {
-    content: ''; width: 10px; height: 10px; background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.4l2.4 2.4L8.5 2.6' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
-  .status-badge.ok { background: rgba(14, 110, 107, 0.14); color: #0b5c5a; }
-  .status-badge.loading { background: #f6e6cc; color: #94460a; }
-  .status-badge.error { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .status-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status-badge.ok { background: var(--accent-soft); color: var(--accent); }
+  .status-badge.loading { background: color-mix(in srgb, var(--warn) 13%, transparent); color: var(--warn); }
+  .status-badge.error { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger); }
 
-  /* ── Overlay pane ── */
-  /* Live preview: the real overlay.html in demo mode on a desktop-like
-     backdrop, in the chosen world (a light desktop for Petrol). */
+  .btn-ico svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ═══ Overlay ═══ */
+  .ovl-top { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 16px; }
+  /* Live preview: the real overlay.html in demo mode, over a window of some
+     other app, in the design that is chosen. */
   .ovl-stage {
-    position: relative; height: calc(214px * var(--s, 0.75)); border-radius: 14px; overflow: hidden;
-    border: 1px solid var(--card-border);
-    background:
-      radial-gradient(520px 260px at 18% 0%, #dfeae8 0%, transparent 70%),
-      radial-gradient(480px 300px at 92% 100%, #d3e2e0 0%, transparent 70%),
-      linear-gradient(160deg, #e3e9e8, #d9e0df 55%, #e0e6e5);
+    display: flex; flex-direction: column; min-width: 0; height: 302px; overflow: hidden;
+    border: 1px solid var(--card-border); border-radius: 18px; background: var(--stage);
+    --stage: #dfe2e6; --stage-dim: #555b62;
   }
-  .ovl-stage iframe {
-    position: absolute; left: 50%; top: 0; width: 860px; height: 214px; border: 0;
-    transform-origin: 50% 0; transform: translateX(-50%) scale(var(--s, 0.75));
-    pointer-events: none; background: transparent;
-  }
-  .ovl-stage .stage-tag {
-    position: absolute; left: 12px; top: 10px;
-    font-size: 12px; font-weight: 650;
-    color: rgba(22, 33, 31, 0.78);
-  }
+  [data-theme="dark"] .ovl-stage { --stage: #000; --stage-dim: var(--fg-dim); }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px 9px 18px; }
+  .stage-tag { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stage-dim); }
+  .ovl-stage iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; pointer-events: none; background: transparent; }
+  .stage-cap { padding: 9px 18px 10px; border-top: 1px solid var(--card-border); text-align: center; font-size: 12px; color: var(--stage-dim); }
 
-  /* Thumbnail colors per world; --g1..--g3 (accent or the Petrol palette)
-     are set from JS. */
-  .style-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-    --t-surf: #f1f5f4; --t-rim: rgba(20, 70, 70, 0.24); --t-sep: rgba(20, 70, 70, 0.2);
-    --t-ink: rgba(26, 38, 36, 0.8); --t-ink2: rgba(86, 102, 100, 0.55);
-    --t-dot: #1a2624; --t-dot0: rgba(26, 38, 36, 0.14);
-    --t-pop: #14807b; --t-blob: #4fa7a1; --t-eye: #a8dcd6; --t-echo: #6fb3ae;
-    --t-fire0: #f3d98f; --t-fire1: #e0a443; --t-fire2: #c06a35; --t-fire3: #8c4a32;
-    --t-plate: #0b4a48; --t-lit1: #6fe3d5; --t-lit2: #b9f7ee;
+  .ovl-meta { display: flex; flex-direction: column; border: 1px solid var(--card-border); border-radius: 18px; background: var(--card-bg); padding: 18px 20px; }
+  .ovl-meta .k { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .ovl-meta h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 21px; font-weight: 620; letter-spacing: -0.025em; }
+  .ovl-meta p { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--fg-muted); }
+  .ovl-meta ul { list-style: none; margin: 12px 0 14px; display: flex; flex-direction: column; gap: 7px; }
+  .ovl-meta li { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; line-height: 1.4; color: var(--fg-muted); }
+  .ovl-meta li::before { content: ''; flex: none; width: 12px; height: 12px; margin-top: 3px; background: var(--accent-line); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .ovl-meta .btn-sm { margin-top: auto; width: 100%; min-height: 36px; font-size: 13px; color: var(--fg); }
+  .favtag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+    background: var(--accent-fill); color: var(--on-accent);
   }
-  [data-theme="dark"] .style-grid {
-    --t-surf: #000; --t-rim: rgba(255, 255, 255, 0.16); --t-sep: rgba(255, 255, 255, 0.14);
-    --t-ink: rgba(255, 255, 255, 0.75); --t-ink2: rgba(255, 255, 255, 0.35);
-    --t-dot: #fff; --t-dot0: rgba(255, 255, 255, 0.16);
-    --t-pop: var(--g1); --t-blob: var(--g1); --t-eye: var(--g1); --t-echo: var(--g3);
-    --t-fire0: #fff; --t-fire1: var(--g2); --t-fire2: var(--g1); --t-fire3: var(--g3);
-    --t-plate: #0c0a09; --t-lit1: var(--g1); --t-lit2: var(--g3);
+  .favtag::before { content: '★'; letter-spacing: 0; }
+
+  .ovl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -6px; }
+  .ovl-head h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Colors of the little pictures per design; --g1..--g3 (the accent, for
+     lines) and --f1 (the accent as picked, for figures) are set from JS. */
+  #styleGrid {
+    display: flex; flex-direction: column; gap: 12px;
+    --t-bg: #e9ebee; --t-surf: #ffffff; --t-rim: rgba(17, 18, 20, 0.13); --t-sep: rgba(17, 18, 20, 0.16);
+    --t-ink: rgba(17, 18, 20, 0.78); --t-ink2: rgba(17, 18, 20, 0.36);
+    --t-dot: #16181b; --t-dot0: rgba(17, 18, 20, 0.15);
+  }
+  [data-theme="dark"] #styleGrid {
+    --t-bg: #000; --t-surf: #000; --t-rim: rgba(255, 255, 255, 0.2); --t-sep: rgba(255, 255, 255, 0.16);
+    --t-ink: rgba(255, 255, 255, 0.82); --t-ink2: rgba(255, 255, 255, 0.38);
+    --t-dot: #fff; --t-dot0: rgba(255, 255, 255, 0.17);
   }
   .style-card {
-    display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px;
-    border: 1px solid var(--input-border); border-radius: 12px;
-    background: var(--input-bg); cursor: pointer; text-align: left;
-    font-family: inherit; color: var(--fg); transition: border-color 0.15s, background 0.15s;
+    border: 1px solid var(--card-border); background: var(--card-bg); color: var(--fg); cursor: pointer; padding: 0; overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
   }
   .style-card:hover { border-color: var(--input-border-hover); }
-  .style-card.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  .style-card .thumb {
-    width: 100%; height: 60px; border-radius: 8px; overflow: hidden;
-    background: linear-gradient(160deg, #dfe6e5, #e1e7e6);
-  }
-  .style-card .thumb svg { display: block; width: 100%; height: 100%; }
-  .style-card .sc-name { font-size: 12.5px; font-weight: 600; padding: 0 2px; }
-  .style-card .sc-desc { font-size: 11.5px; color: var(--fg-dim); line-height: 1.4; padding: 0 2px; }
+  .style-card.active { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 5px var(--accent-soft); }
 
-  .swatches { display: flex; gap: 8px; flex: none; }
-  .swatch {
-    width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer; padding: 0;
-    position: relative; transition: transform 0.12s;
+  /* The two favorites, each in both designs. */
+  .favgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fcard { border-radius: 14px; text-align: left; }
+  .fpv { display: grid; grid-template-columns: 1fr 1fr; height: 124px; border-bottom: 1px solid var(--card-border); }
+  .half { position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px; overflow: hidden; background: #14171b; }
+  .half.l { background: #e9ebee; }
+  .half .hl { position: absolute; top: 9px; left: 10px; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255, 255, 255, 0.08); color: #c3c8ce; }
+  .half.l .hl { left: auto; right: 10px; background: rgba(0, 0, 0, 0.06); color: #4b5158; }
+  .mini-ov {
+    display: flex; align-items: center; gap: 8px; height: 38px; white-space: nowrap; font-size: 12.5px; font-weight: 500;
+    background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 28px -8px rgba(0, 0, 0, 0.8);
+    --w: var(--f1); --dim: #9aa0a7;
   }
+  .half.l .mini-ov { background: rgba(255, 255, 255, 0.86); color: #111214; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(17, 18, 20, 0.08), 0 10px 28px -8px rgba(17, 18, 20, 0.22); --w: var(--l1); --dim: #5f656c; }
+  .mini-ov .wv { display: flex; align-items: center; gap: 2.5px; height: 16px; }
+  .mini-ov .wv i { width: 2.5px; border-radius: 2px; background: var(--w); }
+  .mini-ov time { font-size: 11.5px; color: var(--dim); }
+  .mini-ov.p { padding: 0 6px 0 13px; border-radius: 999px; }
+  .mini-ov .stop { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+  .mini-ov .stop::before { content: ''; width: 8px; height: 8px; border-radius: 2.5px; background: #000; }
+  .half.l .stop { background: #111214; }
+  .half.l .stop::before { background: #fff; }
+  .mini-ov.c { padding: 0 12px 0 8px; border-radius: 12px; }
+  .mini-ov.c .ic { width: 23px; height: 23px; border-radius: 7px; display: grid; place-items: center; background: color-mix(in srgb, var(--w) 16%, transparent); }
+  .mini-ov.c .wv { gap: 2px; height: 13px; }
+  .mini-ov.c .wv i { width: 2px; }
+  /* Small window: the pill is wider than its half. */
+  .half { container-type: inline-size; }
+  @container (max-width: 196px) { .mini-ov { zoom: 0.84; } }
+  @container (max-width: 164px) { .mini-ov { zoom: 0.72; } }
+  .fcard .tx { display: block; padding: 11px 14px 13px; }
+  .fcard .nm { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; font-size: 14px; font-weight: 600; }
+  .fcard .tags { display: flex; align-items: center; gap: 8px; }
+  .fcard .ds { display: block; margin-top: 2px; font-size: 12.5px; color: var(--fg-dim); }
+  .fcard .on-mark { display: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-fill); place-items: center; }
+  .fcard .on-mark::before { content: ''; width: 10px; height: 10px; background: var(--on-accent); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .fcard.active .on-mark { display: grid; }
+
+  /* Everything else, in two groups. */
+  .ovl-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .gcard { min-width: 0; border: 1px solid var(--card-border); border-radius: 14px; background: var(--card-bg); padding: 12px 14px 14px; }
+  .gcard .gh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: 12px; color: var(--fg-dim); }
+  .gcard .gh b { font-size: 13px; font-weight: 600; color: var(--fg); }
+  .minis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .mini { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 84px; padding: 6px 2px 7px; border-radius: 10px; background: var(--t-bg); }
+  .mini .thumb { flex: 1 1 0; min-height: 0; width: 100%; display: grid; place-items: center; }
+  .mini .thumb svg { display: block; width: 100%; height: 100%; min-height: 0; }
+  .mini .sc-name { max-width: 100%; padding: 0 3px; font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini.active .sc-name { color: var(--fg); }
+  /* The characters take the height of the two rows beside them. */
+  .gcard.characters .mini { height: 176px; padding: 10px 2px 10px; }
+  .gcard.characters .mini svg { max-height: 116px; max-width: 86%; }
+  #styleGrid[data-show="characters"] :is(.favgrid, .gcard.minimal), #styleGrid[data-show="minimal"] :is(.favgrid, .gcard.characters) { display: none; }
+  #styleGrid:not([data-show="all"]) .ovl-groups { grid-template-columns: minmax(0, 1fr); }
+
+  /* Color, design, size and place, always in reach. */
+  .ovl-bar {
+    position: sticky; bottom: -20px; z-index: 5;
+    display: grid; grid-template-columns: minmax(max-content, 1fr) max-content max-content max-content;
+    border: 1px solid var(--card-border); border-radius: 14px; background: var(--card-bg); box-shadow: 0 -14px 28px -10px var(--bg);
+  }
+  .ovl-bar::after { content: ''; position: absolute; inset: calc(100% + 1px) -1px auto; height: 14px; background: var(--bg); }
+  .ovl-bar > div { min-width: 0; padding: 12px 14px 14px; border-right: 1px solid var(--card-border); }
+  .ovl-bar > div:last-child { border-right: 0; }
+  .ovl-bar .l { margin-bottom: 9px; font-size: 12px; font-weight: 500; color: var(--fg-dim); white-space: nowrap; }
+  .ovl-bar .seg { display: flex; }
+  .ovl-bar .seg button { flex: 1 1 auto; padding-inline: 10px; }
+  .swatches { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .swatch { position: relative; flex: none; width: 22px; height: 22px; border: none; border-radius: 50%; cursor: pointer; padding: 0; transition: transform 0.12s; }
   .swatch:hover { transform: scale(1.1); }
-  /* Petrol brings its own colors; the accent is kept for Dark and can't be
-     picked here. */
-  .swatches.muted .swatch { opacity: 0.35; cursor: default; box-shadow: none; }
-  .swatches.muted .swatch:hover { transform: none; }
-  .swatch.active { box-shadow: 0 0 0 2px var(--bg-solid, #fff), 0 0 0 4px var(--fg); }
+  .swatch.active { box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.5px var(--fg); }
+  .swatch:focus-visible { outline-offset: 5px; }
   /* A color of one's own: the wheel around the color picked last. */
   .swatch.own {
-    background: radial-gradient(circle, var(--own, #ff5c8a) 0 8px, var(--card-bg) 8.6px 9.6px, transparent 10.2px),
-      conic-gradient(from 90deg, #ff5a4e, #ffb340, #b8dc3c, #00d4aa, #0a84ff, #bf5af2, #ff4fb4, #ff5a4e);
+    background: radial-gradient(circle, var(--own, #ff5c8a) 0 5.5px, var(--card-bg) 6px 7px, transparent 7.6px),
+      conic-gradient(from 90deg, #fb7185, #fbbf24, #a3e635, #2fdcb6, #60a5fa, #c084fc, #f472b6, #fb7185);
   }
   .swatch.own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; padding: 0; border: 0; }
-
-  /* ── Keyboard focus: one visible ring on everything Tab reaches ── */
-  :is(button, select, input, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--input-focus); outline-offset: 2px;
-  }
-  :is(select, input, textarea):focus-visible { outline-offset: 1px; }
-  .toggle input:focus-visible + .slider { outline: 2px solid var(--input-focus); outline-offset: 2px; }
-  .nav-item:focus-visible { outline-offset: -2px; }
-  .swatch:focus-visible { outline-offset: 5px; }
   .swatch.own:has(input:focus-visible) { outline: 2px solid var(--input-focus); outline-offset: 5px; }
+  .design { display: flex; gap: 7px; }
+  .design button {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 11px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--line-2); border-radius: 9px; background: none; font-size: 12.5px; font-weight: 500; color: var(--fg-muted);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .design button:hover { border-color: var(--input-border-hover); color: var(--fg); }
+  .design button[aria-pressed="true"] { border-color: var(--accent-line); color: var(--fg); box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 4px var(--accent-soft); }
+  .design i { width: 15px; height: 15px; border-radius: 5px; }
+  .design .a i { background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
+  .design .f i { background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px rgba(17, 18, 20, 0.16); }
 
-  .btn-ico { display: inline-flex; align-items: center; gap: 6px; }
-  .btn-ico svg {
-    width: 14px; height: 14px; fill: none; stroke: currentColor;
-    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  @media (max-width: 1264px) {
+    .ovl-bar { grid-template-columns: 1fr 1fr; }
+    .ovl-bar > div:nth-child(2) { border-right: 0; }
+    .ovl-bar > div:nth-child(-n+2) { border-bottom: 1px solid var(--card-border); }
   }
-
-  /* Pane heading: the section name and what it is for. */
-  .pane-head { padding: 4px 2px 0; }
-  .pane-head h2 { font-size: 20px; font-weight: 650; line-height: 1.2; letter-spacing: -0.2px; color: var(--fg); }
-  .pane-head p { margin-top: 4px; font-size: 13px; color: var(--fg-dim); }
-
-  /* ═══ Dark: the neon workshop ═══ */
-  [data-theme="dark"] .pane-head { padding: 6px 2px 2px; }
-  [data-theme="dark"] .pane-head h2 {
-    font: 600 30px/1.1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: -0.4px;
-    color: var(--fg);
+  @media (max-width: 1020px) {
+    .panes { padding-inline: 24px; }
+    .ovl-top, .ovl-groups { grid-template-columns: minmax(0, 1fr); }
+    .gcard.characters .mini { height: 104px; }
+    .ovl-bar { grid-template-columns: max-content minmax(0, 1fr); }
+    .design { gap: 5px; }
+    .design button { flex: 1 1 auto; justify-content: center; padding-inline: 6px; }
+    .design i { display: none; }
   }
-  [data-theme="dark"] .pane-head p { margin-top: 6px; }
-  [data-theme="dark"] .titlebar h1 { font: 700 18px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.1px; }
-  [data-theme="dark"] .titlebar h1 .lit { color: var(--core); text-shadow: var(--halo-text); }
-  [data-theme="dark"] .card-title {
-    font: 700 15px/1.2 'Quicksand', 'Segoe UI', sans-serif;
-    letter-spacing: 0; color: var(--fg); margin-bottom: 8px;
-  }
-  [data-theme="dark"] .confirm h2 { font: 700 17px/1.25 'Quicksand', 'Segoe UI', sans-serif; }
-
-  /* Navigation: unlit glass icons; the open section burns, with a tube
-     under its name. */
-  [data-theme="dark"] .nav-item .nav-ico { opacity: 1; color: rgba(241, 235, 225, 0.5); }
-  [data-theme="dark"] .nav-item.active { background: none; color: var(--core); text-shadow: var(--halo-text); }
-  [data-theme="dark"] .nav-item.active:hover { background: var(--hover-bg); }
-  [data-theme="dark"] .nav-item.active .nav-ico {
-    color: var(--gas); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gas) 80%, transparent));
-  }
-  [data-theme="dark"] .nav-item.active [data-i18n] { position: relative; }
-  [data-theme="dark"] .nav-item.active [data-i18n]::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
-    border-radius: 2px; background: var(--gas); box-shadow: var(--halo);
-  }
-
-  /* Toggles: a glass tube with a hollow knob; on, the gas lights it. */
-  [data-theme="dark"] .toggle .slider { box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle .slider::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle input:checked + .slider {
-    background: color-mix(in srgb, var(--gas) 12%, transparent);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] .toggle input:checked + .slider::before { background: var(--core); box-shadow: var(--halo); }
-
-  /* Buttons: glass until they matter. Save lights up once there is
-     something to save; the dialog's Save is always the lit one. */
-  [data-theme="dark"] .btn-sm { background: transparent; }
-  [data-theme="dark"] .btn-sm:hover { border-color: var(--input-border-hover); background: var(--hover-bg); color: var(--fg); }
-  [data-theme="dark"] .btn-save { box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .btn-save:hover { color: var(--fg); background: var(--hover-bg); }
-  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.go) {
-    background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
-    border-color: transparent; text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] :is(.btn-save.dirty, .confirm .btn-save, .btn-sm.go):hover {
-    background: color-mix(in srgb, var(--gas) 20%, transparent);
-  }
-
-  /* Fields: focus is light too. */
-  [data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23a39a8c' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-  [data-theme="dark"] select option, [data-theme="dark"] select optgroup { background: #1d1a17; color: #f1ebe1; }
-  [data-theme="dark"] :is(select, .text-input, .lang-row .share input):focus {
-    box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent);
-  }
-  [data-theme="dark"] kbd { background: transparent; border-color: var(--glass); box-shadow: none; }
-  [data-theme="dark"] .hotkey-value.recording {
-    background: transparent; border-color: var(--gas); box-shadow: var(--halo);
-  }
-  /* Warnings and limits differ by form, not only hue, so an amber or red gas
-     can't pass for them: a cracked (dashed) tube that doesn't glow. */
-  [data-theme="dark"] .hotkey-value.clash {
-    background: transparent; border-style: dashed; border-color: var(--warn); box-shadow: none; animation: none;
-  }
-
-  /* Meters are tubes whose lit length is the value. */
-  /* drop-shadow, not box-shadow, so silence leaves no glowing stub. */
-  [data-theme="dark"] #micTestBar {
-    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gas) 90%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--gas) 55%, transparent));
-  }
-  [data-theme="dark"] .lang-row .dot { box-shadow: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent); }
-
-  /* Overlay pane: a flat wall for the preview; the chosen style and colour burn. */
-  [data-theme="dark"] .ovl-stage { background: #24201c; }
-  [data-theme="dark"] .ovl-stage .stage-tag {
-    font: 700 13px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.2px;
-    color: var(--fg-muted);
-  }
-  [data-theme="dark"] .style-card .thumb { background: #24201c; }
-  [data-theme="dark"] .style-card.active { border-color: var(--gas); box-shadow: inset 0 0 0 0.5px var(--gas), var(--halo); }
-  [data-theme="dark"] .swatch.active {
-    box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 3.5px var(--core),
-                0 0 16px color-mix(in srgb, var(--gas) 60%, transparent);
-  }
-
-  /* The AI engine running is an on-state, so it burns in the gas; still
-     loading is a cracked amber tube, unlit. */
-  [data-theme="dark"] .status-badge.ok {
-    background: transparent; color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] .status-badge.loading {
-    background: transparent; color: var(--warn); box-shadow: none;
-    border: 1.5px dashed var(--warn); padding: 2.5px 8.5px;
-  }
-  /* A model that failed to load: an unlit tube with a red rim. */
-  [data-theme="dark"] .status-badge.error {
-    background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger);
-  }
-  [data-theme="dark"] .confirm { background: #1d1a17; border-color: rgba(241, 235, 225, 0.12); }
-  [data-theme="dark"] .confirm::backdrop { background: rgba(8, 7, 6, 0.6); }
-  [data-theme="dark"] .btn-danger { background: transparent; color: var(--danger); border: 1.5px dashed var(--danger); }
-  [data-theme="dark"] .btn-danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 10%, transparent); }
-
-  /* Ignition: a tube that just lit flickers once, then holds. */
-  @keyframes ignite {
-    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
-    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
-  }
-  [data-theme="dark"] .ignite { animation: ignite 0.3s steps(1, end); }
-  @media (prefers-reduced-motion: reduce) { [data-theme="dark"] .ignite { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .lang-mix span, .swatch { transition: none; } }
 </style>
 </head>
 <body>
 
 <!-- Titlebar -->
 <div class="titlebar">
-  <h1>No<span class="lit">Type</span></h1>
-  <button class="close-btn" id="closeBtn" aria-label="Schließen"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  <h1><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8"/><path d="M13 6.5a2.6 2.6 0 0 0-2.6 2.6v3.6a2.6 2.6 0 0 0 5.2 0V9.1A2.6 2.6 0 0 0 13 6.5Z"/><path d="M8 12.4a5 5 0 0 0 10 0M13 17.4v2.6" stroke-width="1.7" stroke-linecap="round"/></svg><span>No<span class="lit">Type</span></span><span class="where" data-i18n="window.title">Einstellungen</span></h1>
+  <div class="win-btns">
+    <button type="button" id="minBtn" data-i18n-title="a11y.minimize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button>
+    <button type="button" id="maxBtn" data-i18n-title="a11y.maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1.2"/></svg></button>
+    <button type="button" class="close-btn" id="closeBtn" data-i18n-title="a11y.close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.8 1.8l8.4 8.4M10.2 1.8l-8.4 8.4"/></svg></button>
+  </div>
 </div>
 
 <div class="layout">
   <!-- Sidebar navigation -->
   <nav class="sidebar">
     <!-- Inline stroke icons (render identically everywhere, unlike emoji). -->
-    <button class="nav-item active" data-pane="general"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><span data-i18n="nav.general">Allgemein</span></button>
-    <button class="nav-item" data-pane="speech"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span><span data-i18n="nav.speech">Sprache &amp; Modell</span></button>
-    <button class="nav-item" data-pane="cleanup"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><span data-i18n="nav.cleanup">Text-Bereinigung</span></button>
-    <button class="nav-item" data-pane="overlay"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/></svg></span><span data-i18n="nav.overlay">Overlay</span></button>
-    <button class="nav-item" data-pane="system"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span data-i18n="nav.system">System</span></button>
-    <button class="nav-item" data-pane="extensions"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 4v6.5M13.5 7.25H20"/></svg></span><span data-i18n="nav.extensions">Erweiterungen</span></button>
+    <div class="nav-group">
+      <div class="nav-label" data-i18n="nav.app">App</div>
+      <button class="nav-item active" data-pane="general" aria-current="page"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><span data-i18n="nav.general">Allgemein</span></button>
+      <button class="nav-item" data-pane="speech"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span data-i18n="nav.speech">Sprache &amp; Modell</span></button>
+      <button class="nav-item" data-pane="cleanup"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 4.9L17.8 9.8l-4.9 1.9L11 16.6l-1.9-4.9L4.2 9.8l4.9-1.9z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><span data-i18n="nav.cleanup">Text-Bereinigung</span></button>
+      <button class="nav-item" data-pane="system"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span data-i18n="nav.system">System</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label" data-i18n="nav.appearance">Aussehen</div>
+      <button class="nav-item" data-pane="overlay"><span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/></svg></span><span data-i18n="nav.overlay">Overlay</span></button>
+    </div>
+    <!-- Extensions add their sections here (addPane). -->
+    <div class="nav-group" id="navExtensions">
+      <div class="nav-label" data-i18n="nav.extensions">Erweiterungen</div>
+      <button class="nav-item" data-pane="extensions"><span class="nav-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 4v6.5M13.5 7.25H20"/></svg></span><span data-i18n="nav.manage">Verwalten</span></button>
+    </div>
+    <div class="side-foot" id="saveNote" role="status"></div>
   </nav>
 
   <div class="panes">
@@ -762,19 +469,8 @@
         </div>
         <div class="field">
           <div>
-            <div class="field-label" data-i18n="general.design">Design</div>
-            <div class="field-desc" data-i18n="general.design.desc">Für Overlay, Einstellungen, Hinweise und Einrichtung</div>
-          </div>
-          <select id="designSelect">
-            <option value="system" data-i18n="general.design.system">Automatisch (wie Windows)</option>
-            <option value="dark" data-i18n="general.design.dark">Dark</option>
-            <option value="light" data-i18n="general.design.petrol">Petrol</option>
-          </select>
-        </div>
-        <div class="field">
-          <div>
             <div class="field-label" data-i18n="general.setup">Einrichtungsassistent</div>
-            <div class="field-desc" data-i18n="general.setup.desc">Schritt für Schritt: Mikrofon, Hotkey, Modell, Probediktat</div>
+            <div class="field-desc" data-i18n="general.setup.desc">Schritt für Schritt: Mikrofon, Hotkey, Modell und Overlay, mit Probediktat</div>
           </div>
           <button class="btn-sm" id="setupBtn" data-i18n="general.setup.btn">Starten</button>
         </div>
@@ -901,7 +597,7 @@
           <div class="field">
             <div>
               <div class="field-label" data-i18n="agent.test">Verbindung testen</div>
-              <div class="field-desc" id="agentTestDesc" data-i18n="agent.test.desc">Schickt „NoType test“ an die URL, auch ungespeichert</div>
+              <div class="field-desc" id="agentTestDesc" data-i18n="agent.test.desc">Schickt „NoType test“ an die URL</div>
             </div>
             <button class="btn-sm" id="agentTestBtn" data-i18n="agent.test.btn">Test senden</button>
           </div>
@@ -965,8 +661,8 @@
         <div class="card-title" data-i18n="speech.model.title">Modell</div>
         <!-- Model cards (shared renderer in model-catalog.js): name, use case,
              download size / VRAM, speed & accuracy, offline/active/recommended. -->
-        <div class="field" style="flex-direction: column; align-items: stretch; gap: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <div class="field stack">
+          <div class="row">
             <div>
               <div class="field-label" data-i18n="speech.model">Spracherkennungs-Modell</div>
               <div class="field-desc" data-i18n="speech.model.desc">Größer = genauer. Einsprachige Modelle fixieren ihre Sprache.</div>
@@ -1012,15 +708,15 @@
             <option value="int8">int8</option>
           </select>
         </div>
-        <div class="field" style="flex-direction: column; align-items: stretch; gap: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="field stack">
+          <div class="row">
             <div>
               <div class="field-label" data-i18n="speech.vad">VAD-Empfindlichkeit</div>
               <div class="field-desc" data-i18n="speech.vad.desc">Niedrig = aggressiver Stille-Filter</div>
             </div>
-            <span id="vadValue" style="font-size: 12px; color: var(--fg-dim); font-weight: 500;">300 ms</span>
+            <span id="vadValue">300 ms</span>
           </div>
-          <input type="range" id="vadSlider" min="100" max="500" step="50" value="300" style="width: 100%; accent-color: var(--accent);">
+          <input type="range" id="vadSlider" min="100" max="500" step="50" value="300">
         </div>
       </div>
     </section>
@@ -1083,59 +779,86 @@
     </section>
 
     <!-- ═══ Pane: Overlay ═══ -->
-    <section class="pane" id="pane-overlay">
+    <section class="pane wide" id="pane-overlay">
       <header class="pane-head"><h2 data-i18n="nav.overlay">Overlay</h2><p data-i18n="pane.overlay">So sieht NoType aus, während es zuhört.</p></header>
-      <div class="ovl-stage" id="ovlStage">
-        <iframe id="ovlPreview" tabindex="-1" aria-hidden="true"></iframe>
-        <span class="stage-tag" data-i18n="overlay.preview">Live-Vorschau</span>
-      </div>
-      <div class="card">
-        <div class="card-title" data-i18n="overlay.style">Stil</div>
-        <div class="style-grid" id="styleGrid"></div>
-      </div>
-      <div class="card">
-        <div class="card-title" data-i18n="overlay.look">Darstellung</div>
-        <div class="field">
-          <div>
-            <div class="field-label" data-i18n="overlay.accent">Akzentfarbe</div>
-            <div class="field-desc" id="accentName"></div>
+      <div class="ovl-top">
+        <div class="ovl-stage" id="ovlStage">
+          <div class="stage-bar">
+            <span class="stage-tag" data-i18n="overlay.preview">Live-Vorschau</span>
+            <div class="seg" id="ovlStates" role="group" data-i18n-title="overlay.states" data-not-a-setting>
+              <button type="button" data-state="listening" data-i18n="overlay.state.listening">Zuhören</button>
+              <button type="button" data-state="speaking" data-i18n="overlay.state.speaking">Sprechen</button>
+              <button type="button" data-state="done" data-i18n="overlay.state.done">Fertig</button>
+            </div>
           </div>
-          <div class="swatches" id="accentSwatches">
+          <iframe id="ovlPreview" tabindex="-1" aria-hidden="true"></iframe>
+          <div class="stage-cap" id="ovlCaption"></div>
+        </div>
+        <div class="ovl-meta">
+          <div class="k" data-i18n="overlay.selected">Gewählter Stil</div>
+          <h3><span id="ovlName"></span><span class="favtag" id="ovlFav" data-i18n="overlay.fav">Favorit</span></h3>
+          <p id="ovlDesc"></p>
+          <ul id="ovlPoints"></ul>
+          <button class="btn-sm" id="ovlPlay" type="button" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="ovl-head">
+        <h3 data-i18n="overlay.style">Overlay-Stil</h3>
+        <div class="seg" id="ovlFilter" role="group" data-i18n-title="overlay.style">
+          <button type="button" data-show="all" aria-pressed="true" data-i18n="overlay.all">Alle</button>
+          <button type="button" data-show="characters" aria-pressed="false" data-i18n="overlay.characters">Charaktere</button>
+          <button type="button" data-show="minimal" aria-pressed="false" data-i18n="overlay.minimal">Minimal &amp; Retro</button>
+        </div>
+      </div>
+      <div id="styleGrid" data-show="all">
+        <div class="favgrid" id="ovlFavorites"></div>
+        <div class="ovl-groups">
+          <div class="gcard characters"><div class="gh"><b data-i18n="overlay.characters">Charaktere</b><span></span></div><div class="minis" id="ovlCharacters"></div></div>
+          <div class="gcard minimal"><div class="gh"><b data-i18n="overlay.minimal">Minimal &amp; Retro</b><span></span></div><div class="minis" id="ovlMinimal"></div></div>
+        </div>
+      </div>
+      <div class="ovl-bar">
+        <div>
+          <div class="l" id="accentName"></div>
+          <div class="swatches" id="accentSwatches" role="group" aria-labelledby="accentName">
             <label class="swatch own" id="ownSwatch"><input type="color" id="ownColor"></label>
           </div>
         </div>
+        <div>
+          <div class="l" id="designLabel" data-i18n="overlay.design">Design</div>
+          <div class="design" id="designOptions" role="group" aria-labelledby="designLabel">
+            <button type="button" class="a" data-value="dark"><i aria-hidden="true"></i><span>Dark · AMOLED</span></button>
+            <button type="button" class="f" data-value="light"><i aria-hidden="true"></i><span>Frosted Light</span></button>
+            <button type="button" data-value="system" data-i18n-title="overlay.design.auto.title"><span data-i18n="overlay.design.auto">Auto</span></button>
+          </div>
+        </div>
+        <div>
+          <div class="l" id="sizeLabel" data-i18n="overlay.size">Größe</div>
+          <div class="seg" id="sizeOptions" role="group" aria-labelledby="sizeLabel">
+            <button type="button" data-value="small" data-i18n-title="overlay.size.small">S</button>
+            <button type="button" data-value="normal" data-i18n-title="overlay.size.normal">M</button>
+            <button type="button" data-value="large" data-i18n-title="overlay.size.large">L</button>
+          </div>
+        </div>
+        <div>
+          <div class="l" id="posLabel" data-i18n="overlay.pos">Position</div>
+          <div class="seg" id="positionOptions" role="group" aria-labelledby="posLabel">
+            <button type="button" data-value="bottom" data-i18n="overlay.pos.bottom">Unten</button>
+            <button type="button" data-value="center" data-i18n="overlay.pos.center">Mitte</button>
+            <button type="button" data-value="top" data-i18n="overlay.pos.top">Oben</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
         <div class="field" id="radioCaseField" hidden>
           <div>
-            <div class="field-label" data-i18n="overlay.case">Gehäuse</div>
-            <div class="field-desc" data-i18n="overlay.case.desc">Automatisch: Nussbaum in Dark, Weiß in Petrol</div>
+            <div class="field-label" data-i18n="overlay.case">Gehäuse des Radios</div>
+            <div class="field-desc" data-i18n="overlay.case.desc">Automatisch: Schwarz in AMOLED, Weiß in Frosted Light</div>
           </div>
           <select id="radioCaseSelect">
             <option value="auto" data-i18n="overlay.case.auto">Automatisch</option>
             <option value="walnut" data-i18n="overlay.case.walnut">Nussbaum</option>
             <option value="white" data-i18n="overlay.case.white">Weiß</option>
-            <option value="petrol" data-i18n="overlay.case.petrol">Petrol</option>
-          </select>
-        </div>
-        <div class="field">
-          <div>
-            <div class="field-label" data-i18n="overlay.size">Größe</div>
-            <div class="field-desc" data-i18n="overlay.size.desc">Gilt für jeden Stil</div>
-          </div>
-          <select id="overlaySizeSelect">
-            <option value="small" data-i18n="overlay.size.small">Klein</option>
-            <option value="normal" data-i18n="overlay.size.normal">Normal</option>
-            <option value="large" data-i18n="overlay.size.large">Groß</option>
-          </select>
-        </div>
-        <div class="field">
-          <div>
-            <div class="field-label" data-i18n="overlay.pos">Position</div>
-            <div class="field-desc" data-i18n="overlay.pos.desc">Wo die Anzeige auf dem Bildschirm erscheint</div>
-          </div>
-          <select id="overlayPositionSelect">
-            <option value="bottom" data-i18n="overlay.pos.bottom">Unten</option>
-            <option value="top" data-i18n="overlay.pos.top">Oben</option>
-            <option value="center" data-i18n="overlay.pos.center">Mitte</option>
           </select>
         </div>
         <div class="field">
@@ -1175,17 +898,15 @@
             <option value="" data-i18n="system.mic.default">Standard (System)</option>
           </select>
         </div>
-        <div class="field" style="flex-direction: column; align-items: stretch; gap: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="field stack">
+          <div class="row">
             <div>
               <div class="field-label" data-i18n="system.mictest">Mikrofon-Test</div>
               <div class="field-desc" data-i18n="system.mictest.desc">Prüfe ob dein Mikrofon funktioniert</div>
             </div>
             <button class="btn-sm btn-ico" id="micTestBtn"></button>
           </div>
-          <div style="background: var(--bar-track); border-radius: 6px; height: 8px; overflow: hidden; position: relative;">
-            <div id="micTestBar" style="height: 100%; width: 0%; background: var(--meter); border-radius: 6px; transition: width 0.08s ease-out;"></div>
-          </div>
+          <div class="meter"><div id="micTestBar"></div></div>
         </div>
         <div class="field">
           <div>
@@ -1210,10 +931,10 @@
         <div class="field">
           <div>
             <div class="field-label" data-i18n="system.rescue">Aufnahme zwischenspeichern</div>
-            <div class="field-desc" data-i18n="system.rescue.desc">Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.</div>
+            <div class="field-desc" data-i18n="system.rescue.desc">Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen, beim Ausschalten sofort.</div>
           </div>
           <label class="toggle">
-            <input type="checkbox" id="rescueToggle">
+            <input type="checkbox" id="rescueToggle" data-not-a-setting>
             <span class="slider"></span>
           </label>
         </div>
@@ -1223,7 +944,7 @@
             <div class="field-desc" data-i18n="system.keep.desc">Deine Diktate bleiben 30 Tage im Hauptfenster, nur auf diesem PC. Aus: Nichts wird gespeichert, vorhandene Diktate werden gelöscht.</div>
           </div>
           <label class="toggle">
-            <input type="checkbox" id="keepDictationsToggle">
+            <input type="checkbox" id="keepDictationsToggle" data-not-a-setting>
             <span class="slider"></span>
           </label>
         </div>
@@ -1259,7 +980,7 @@
     </section>
 
     <!-- ═══ Pane: Erweiterungen ═══ -->
-    <!-- Nothing here is part of the form: it applies at once, not with Save. -->
+    <!-- Nothing here is part of the form: it takes effect at the next start. -->
     <section class="pane" id="pane-extensions" data-not-a-setting>
       <header class="pane-head"><h2 data-i18n="nav.extensions">Erweiterungen</h2><p data-i18n="pane.extensions">Was NoType über das Diktieren hinaus kann.</p></header>
       <div class="card">
@@ -1296,29 +1017,25 @@
   </div>
 </div>
 
-<div class="save-bar">
-  <button class="btn-save" id="saveBtn" data-i18n="save">Speichern</button>
-</div>
-
-<dialog class="confirm" id="unsavedDlg" aria-labelledby="unsavedTitle" aria-describedby="unsavedDesc">
-  <h2 id="unsavedTitle" data-i18n="unsaved.title">Änderungen speichern?</h2>
-  <p id="unsavedDesc" data-i18n="unsaved.desc">Du hast Einstellungen geändert, aber noch nicht gespeichert.</p>
-  <div class="confirm-actions">
-    <button class="btn-sm" id="unsavedDiscard" type="button" data-i18n="unsaved.discard">Verwerfen</button>
-    <span class="grow"></span>
-    <button class="btn-sm" id="unsavedKeep" type="button" data-i18n="unsaved.keep">Weiter bearbeiten</button>
-    <button class="btn-save" id="unsavedSave" type="button" data-i18n="save" autofocus>Speichern</button>
-  </div>
-</dialog>
-
-<!-- Switching off keeping dictations deletes what is stored. -->
+<!-- Switching off keeping dictations or recordings deletes what is stored. -->
 <dialog class="confirm" id="keepOffDlg" aria-labelledby="keepOffTitle" aria-describedby="keepOffDesc">
-  <h2 id="keepOffTitle" data-i18n="keepOff.title">Gespeicherte Diktate löschen?</h2>
+  <h2 id="keepOffTitle"></h2>
   <p id="keepOffDesc"></p>
   <div class="confirm-actions">
     <span class="grow"></span>
     <button class="btn-sm" id="keepOffCancel" type="button" data-i18n="keepOff.keep" autofocus>Behalten</button>
-    <button class="btn-danger" id="keepOffGo" type="button" data-i18n="keepOff.go">Löschen und speichern</button>
+    <button class="btn-danger" id="keepOffGo" type="button" data-i18n="keepOff.go">Löschen</button>
+  </div>
+</dialog>
+
+<!-- Another speech model: a large download starts only after a yes. -->
+<dialog class="confirm" id="modelDlg" aria-labelledby="modelDlgTitle" aria-describedby="modelDlgDesc">
+  <h2 id="modelDlgTitle"></h2>
+  <p id="modelDlgDesc"></p>
+  <div class="confirm-actions">
+    <span class="grow"></span>
+    <button class="btn-sm" id="modelDlgCancel" type="button" data-i18n="ext.cancel" autofocus>Abbrechen</button>
+    <button class="btn-primary" id="modelDlgGo" type="button" data-i18n="model.ask.go">Laden</button>
   </div>
 </dialog>
 
@@ -1375,7 +1092,7 @@
       'agent.token': 'Token (optional)', 'agent.token.desc': 'Geht als „Authorization: Bearer …“ mit',
       'agent.context': 'App und Fenstertitel mitsenden',
       'agent.context.desc': 'Damit dein Agent weiß, wo du gerade bist. Kein Screenshot, keine Zwischenablage.',
-      'agent.test': 'Verbindung testen', 'agent.test.desc': 'Schickt „NoType test“ an die URL, auch ungespeichert',
+      'agent.test': 'Verbindung testen', 'agent.test.desc': 'Schickt „NoType test“ an die URL',
       'agent.test.btn': 'Test senden', 'agent.test.sending': 'Sende …',
       'agent.test.ok': 'Angekommen (HTTP {status})', 'agent.test.reply': 'Angekommen (HTTP {status}): {msg}',
       'agent.err.no_url': 'Bitte zuerst eine URL eintragen',
@@ -1400,7 +1117,7 @@
       'speech.model.title': 'Modell', 'speech.model': 'Spracherkennungs-Modell',
       'speech.model.desc': 'Größer = genauer. Einsprachige Modelle fixieren ihre Sprache.',
       'general.setup': 'Einrichtungsassistent',
-      'general.setup.desc': 'Schritt für Schritt: Mikrofon, Hotkey, Modell, Probediktat',
+      'general.setup.desc': 'Schritt für Schritt: Mikrofon, Hotkey, Modell und Overlay, mit Probediktat',
       'general.setup.btn': 'Starten',
       'update.title': 'Updates', 'update.auto': 'Automatisch nach Updates suchen',
       'update.auto.desc': 'Fragt beim Start und alle 6 Stunden bei GitHub nach. Geladen wird erst, wenn du zustimmst.',
@@ -1443,35 +1160,29 @@
       'cleanup.active': 'Aktiv', 'cleanup.ready.desc': 'Lokales LLM bereit. Der Modus „KI“ nutzt es automatisch',
       'cleanup.installed.desc': 'Installiert, aber noch nicht einsatzbereit',
       'cleanup.notinstalled.desc': 'Einmaliger Download, danach läuft die KI-Bereinigung komplett lokal',
-      'general.design': 'Design', 'general.design.desc': 'Für Overlay, Einstellungen, Hinweise und Einrichtung',
-      'general.design.system': 'Automatisch (wie Windows)', 'general.design.dark': 'Dark', 'general.design.petrol': 'Petrol',
-      'overlay.preview': 'Live-Vorschau', 'overlay.style': 'Stil', 'overlay.look': 'Darstellung',
+      'overlay.preview': 'Live-Vorschau', 'overlay.style': 'Overlay-Stil',
       'overlay.accent': 'Akzentfarbe',
-      'overlay.pos': 'Position', 'overlay.pos.desc': 'Wo die Anzeige auf dem Bildschirm erscheint',
+      'overlay.pos': 'Position',
       'overlay.pos.bottom': 'Unten', 'overlay.pos.top': 'Oben', 'overlay.pos.center': 'Mitte',
       'overlay.live': 'Live-Text im Overlay',
       'overlay.live.desc': 'Zeigt den erkannten Text schon während der Aufnahme',
       'overlay.sounds': 'Töne', 'overlay.sounds.desc': 'Kurzer Klang bei Start und Ende der Aufnahme',
-      'ovl.amoled': 'AMOLED Bar', 'ovl.amoled.desc': 'Spektrum, Live-Text und Timer in einer Pille',
-      'ovl.matrix': 'Dot Matrix', 'ovl.matrix.desc': 'LED-Punkte mit Pixel-Timer im Nothing-Stil',
-      'ovl.island': 'Island', 'ovl.island.desc': 'Kompakte Kapsel, die mit dem Text mitwächst',
-      'ovl.halo': 'Halo', 'ovl.halo.desc': 'Leuchtender Farbrand, der auf deine Stimme reagiert',
-      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel-Gesicht, das mitredet und am Ende grinst',
-      'ovl.slime': 'Schleim', 'ovl.slime.desc': 'Wackelt bei jeder Silbe und hüpft, während er nachdenkt',
-      'ovl.dragon': 'Drache', 'ovl.dragon.desc': 'Pixel-Drache, dessen Feueratem deiner Stimme folgt',
-      'ovl.mimic': 'Mimic', 'ovl.mimic.desc': 'Schatztruhe, deren Deckel mitredet, am Ende fliegt Gold',
-      'ovl.line': 'Linie', 'ovl.line.desc': 'Deine Stimme als ruhige Linie mit Echo',
-      'ovl.neon': 'Neon', 'ovl.neon.desc': 'Leuchtreklame: Jede Silbe läuft als Licht durch die Röhre',
-      'ovl.radio': 'Radio', 'ovl.radio.desc': 'Röhrenradio mit magischem Auge und Senderskala',
-      'ovl.polly': 'Polly', 'ovl.polly.desc': 'Kakadu, der dir nachplappert und die Haube aufstellt',
-      'overlay.size': 'Größe', 'overlay.size.desc': 'Gilt für jeden Stil',
+      'ovl.amoled.desc': 'Spektrum, Live-Text und Timer in einer Pille',
+      'ovl.matrix.desc': 'LED-Punkte mit Pixel-Timer im Nothing-Stil',
+      'ovl.island.desc': 'Kompakte Kapsel, die mit dem Text mitwächst',
+      'ovl.halo.desc': 'Leuchtender Farbrand, der auf deine Stimme reagiert',
+      'ovl.buddy.desc': 'Pixel-Gesicht, das mitredet und am Ende grinst',
+      'ovl.slime.desc': 'Wackelt bei jeder Silbe und hüpft, während er nachdenkt',
+      'ovl.dragon.desc': 'Pixel-Drache, dessen Feueratem deiner Stimme folgt',
+      'ovl.mimic.desc': 'Schatztruhe, deren Deckel mitredet, am Ende fliegt Gold',
+      'ovl.line.desc': 'Deine Stimme als ruhige Linie mit Echo',
+      'ovl.neon.desc': 'Eine Leuchtröhre, durch die jede Silbe als Licht läuft',
+      'ovl.radio.desc': 'Aufgeräumtes Radio mit Drehknopf, Skala und roter LED',
+      'ovl.polly.desc': 'Kakadu, der dir nachplappert und die Haube aufstellt',
+      'overlay.size': 'Größe',
       'overlay.size.small': 'Klein', 'overlay.size.normal': 'Normal', 'overlay.size.large': 'Groß',
-      'overlay.case': 'Gehäuse', 'overlay.case.desc': 'Automatisch: Nussbaum in Dark, Weiß in Petrol',
-      'overlay.case.auto': 'Automatisch', 'overlay.case.walnut': 'Nussbaum', 'overlay.case.white': 'Weiß', 'overlay.case.petrol': 'Petrol',
-      'acc.custom': 'Eigene Farbe',
-      'acc.mint': 'Mint', 'acc.mono': 'Mono', 'acc.aurora': 'Aurora', 'acc.blue': 'Blau',
-      'acc.violet': 'Violett', 'acc.red': 'Rot', 'acc.amber': 'Bernstein',
-      'acc.own': 'In Petrol haben die Overlays eigene Farben. Die Akzentfarbe gilt für Dark, dort färbt sie Overlay und Fenster.',
+      'overlay.case': 'Gehäuse des Radios', 'overlay.case.desc': 'Automatisch: Schwarz in AMOLED, Weiß in Frosted Light',
+      'overlay.case.auto': 'Automatisch', 'overlay.case.walnut': 'Nussbaum', 'overlay.case.white': 'Weiß',
       'system.audio': 'Audio', 'system.mic': 'Mikrofon', 'system.mic.desc': 'Audioeingangsgerät auswählen',
       'system.mic.default': 'Standard (System)', 'system.mic.defaulttag': ' (Standard)',
       'system.mic.missing': ' (nicht verbunden)',
@@ -1519,20 +1230,79 @@
       'system.rescue': 'Aufnahme zwischenspeichern',
       'system.keep': 'Diktate aufbewahren',
       'system.keep.desc': 'Deine Diktate bleiben 30 Tage im Hauptfenster, nur auf diesem PC. Aus: Nichts wird gespeichert, vorhandene Diktate werden gelöscht.',
-      'system.rescue.desc': 'Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen.',
+      'system.rescue.desc': 'Dein Diktat liegt beim Sprechen auch auf der Festplatte und ist weg, sobald der Text da ist. Schlägt etwas fehl, wandelst du es im Hauptfenster oder über das Tray-Menü neu um. Reste löscht NoType nach 7 Tagen, beim Ausschalten sofort.',
       'system.insert': 'Texteingabe', 'system.method': 'Einfügemethode',
       'system.method.desc': '„Tippen“ für Terminals und Apps, die Strg+V ignorieren',
       'system.method.auto': 'Automatisch (Strg+V, Fallback Tippen)', 'system.method.type': 'Immer tippen',
       'system.advanced': 'Erweitert', 'system.gpusafe': 'GPU-Sicherheitsmodus',
       'system.gpusafe.desc': 'Bei Grafik-Abstürzen aktivieren. Deaktiviert Hardware-Beschleunigung (Neustart nötig).',
-      'save': 'Speichern', 'save.done': 'Gespeichert',
-      'unsaved.title': 'Änderungen speichern?', 'unsaved.desc': 'Du hast Einstellungen geändert, aber noch nicht gespeichert.',
-      'unsaved.discard': 'Verwerfen', 'unsaved.keep': 'Weiter bearbeiten',
+      'save.done': 'Gespeichert',
       'keepOff.title': 'Gespeicherte Diktate löschen?',
       'keepOff.one': '1 Diktat wird endgültig von diesem PC gelöscht. Danach bewahrt NoType keine Diktate mehr auf.',
       'keepOff.many': '{n} Diktate werden endgültig von diesem PC gelöscht. Danach bewahrt NoType keine Diktate mehr auf.',
-      'keepOff.keep': 'Behalten', 'keepOff.go': 'Löschen und speichern',
-      'cleanup.pending': 'Neues KI-Modell gewählt. Nach dem Speichern siehst du hier, ob es noch geladen werden muss.',
+      'rescueOff.title': 'Gespeicherte Aufnahmen löschen?',
+      'rescueOff.one': '1 Aufnahme ist noch nicht umgewandelt und wird endgültig von diesem PC gelöscht. Danach speichert NoType keine Aufnahmen mehr zwischen.',
+      'rescueOff.many': '{n} Aufnahmen sind noch nicht umgewandelt und werden endgültig von diesem PC gelöscht. Danach speichert NoType keine Aufnahmen mehr zwischen.',
+      'keepOff.keep': 'Behalten', 'keepOff.go': 'Löschen',
+      'window.title': 'Einstellungen',
+      'nav.app': 'App',
+      'nav.appearance': 'Aussehen',
+      'nav.manage': 'Verwalten',
+      'a11y.minimize': 'Minimieren',
+      'a11y.maximize': 'Maximieren',
+      'save.note': 'Änderungen gelten sofort',
+      'model.ask.title': '{model} laden?',
+      'model.ask.desc': 'Das Modell ist noch nicht auf diesem PC. NoType lädt es einmal herunter, das sind {size}. Bis es bereit ist, kannst du nicht diktieren.',
+      'model.ask.go': 'Laden',
+      'overlay.selected': 'Gewählter Stil',
+      'overlay.fav': 'Favorit',
+      'overlay.states': 'Moment in der Vorschau',
+      'overlay.state.listening': 'Zuhören',
+      'overlay.state.speaking': 'Sprechen',
+      'overlay.state.done': 'Fertig',
+      'overlay.play': 'Animation abspielen',
+      'overlay.stop': 'Animation anhalten',
+      'overlay.all': 'Alle',
+      'overlay.characters': 'Charaktere',
+      'overlay.minimal': 'Minimal & Retro',
+      'overlay.count': '{n} Stile',
+      'overlay.design': 'Design · Overlay und Fenster',
+      'overlay.design.auto': 'Auto',
+      'overlay.design.auto.title': 'Hell oder dunkel wie Windows',
+      'overlay.at.bottom': 'unten mittig',
+      'overlay.at.center': 'mittig',
+      'overlay.at.top': 'oben mittig',
+      'overlay.at.bottom.right': 'unten rechts',
+      'overlay.at.center.right': 'rechts, halbe Höhe',
+      'overlay.at.top.right': 'oben rechts',
+      'overlay.point.states': 'Zuhören, Sprechen und Fertig',
+      'overlay.point.designs': 'AMOLED Black oder Frosted Light',
+      'ovl.pill.short': 'Wächst mit dem Live-Text mit',
+      'ovl.pill.desc': 'Klein beim Zuhören, wächst beim Sprechen mit dem Live-Text und zeigt nach dem Einfügen kurz einen Haken.',
+      'ovl.pill.point': 'Stopp-Button direkt im Overlay',
+      'ovl.chip.short': 'Klein in der unteren rechten Ecke',
+      'ovl.chip.desc': 'Ein kleiner Chip in der Ecke, der beim Schreiben nichts verdeckt. Beim Sprechen zeigt er den Live-Text, am Ende einen Haken.',
+      'ovl.chip.point': 'Sitzt immer am rechten Rand',
+      'ovl.pulseline.desc': 'Eine feine Linie, die bei jeder Silbe ausschlägt',
+      'ovl.pulseline.point': 'Ruhig, solange du nichts sagst',
+      'ovl.cursor.desc': 'Dein Text erscheint wie getippt, mit einem leuchtenden Cursor',
+      'ovl.cursor.point': 'Der Cursor folgt deiner Lautstärke',
+      'ovl.vu.desc': 'Pegelanzeige aus OLED-Segmenten mit roter REC-LED',
+      'ovl.vu.point': 'Zeigt, ob du zu laut oder zu leise bist',
+      'ovl.amoled.point': 'Live-Text und Timer immer im Blick',
+      'ovl.matrix.point': 'Timer in Pixelschrift',
+      'ovl.island.point': 'So breit wie dein Text',
+      'ovl.halo.point': 'Der Rand leuchtet mit deiner Stimme',
+      'ovl.line.point': 'Live-Text und Timer immer im Blick',
+      'ovl.neon.point': 'Leuchtet ruhig, ohne zu flackern',
+      'ovl.radio.point': 'Gehäuse in Schwarz, Weiß oder Nussbaum',
+      'ovl.polly.point': 'Haube in deiner Akzentfarbe',
+      'ovl.buddy.point': 'Augen und Mund folgen deiner Stimme',
+      'ovl.slime.point': 'Färbt sich in deiner Akzentfarbe',
+      'ovl.dragon.point': 'Je lauter du sprichst, desto mehr Feuer',
+      'ovl.mimic.point': 'Augen in deiner Akzentfarbe',
+      'ext.on': 'An',
+      'ext.off': 'Aus',
     },
     en: {
       'nav.general': 'General', 'nav.speech': 'Language & Model',
@@ -1574,7 +1344,7 @@
       'agent.token': 'Token (optional)', 'agent.token.desc': 'Sent as “Authorization: Bearer …”',
       'agent.context': 'Include app and window title',
       'agent.context.desc': 'So your agent knows where you are. No screenshot, no clipboard.',
-      'agent.test': 'Test the connection', 'agent.test.desc': 'Sends “NoType test” to the URL, saved or not',
+      'agent.test': 'Test the connection', 'agent.test.desc': 'Sends “NoType test” to the URL',
       'agent.test.btn': 'Send test', 'agent.test.sending': 'Sending …',
       'agent.test.ok': 'Delivered (HTTP {status})', 'agent.test.reply': 'Delivered (HTTP {status}): {msg}',
       'agent.err.no_url': 'Enter a URL first',
@@ -1599,7 +1369,7 @@
       'speech.model.title': 'Model', 'speech.model': 'Speech recognition model',
       'speech.model.desc': 'Bigger = more accurate. Single-language models pin their language.',
       'general.setup': 'Setup assistant',
-      'general.setup.desc': 'Step by step: microphone, hotkey, model, test dictation',
+      'general.setup.desc': 'Step by step: microphone, hotkey, model and overlay, with a test dictation',
       'general.setup.btn': 'Start',
       'update.title': 'Updates', 'update.auto': 'Check for updates automatically',
       'update.auto.desc': 'Asks GitHub at startup and every 6 hours. Nothing downloads until you say so.',
@@ -1642,35 +1412,29 @@
       'cleanup.active': 'Active', 'cleanup.ready.desc': 'Local LLM ready. “AI” mode uses it automatically',
       'cleanup.installed.desc': 'Installed, but not ready yet',
       'cleanup.notinstalled.desc': 'One-time download, afterwards AI cleanup runs fully locally',
-      'general.design': 'Design', 'general.design.desc': 'For the overlay, settings, notifications and setup',
-      'general.design.system': 'Automatic (like Windows)', 'general.design.dark': 'Dark', 'general.design.petrol': 'Petrol',
-      'overlay.preview': 'Live preview', 'overlay.style': 'Style', 'overlay.look': 'Appearance',
+      'overlay.preview': 'Live preview', 'overlay.style': 'Overlay style',
       'overlay.accent': 'Accent color',
-      'overlay.pos': 'Position', 'overlay.pos.desc': 'Where the indicator appears on screen',
+      'overlay.pos': 'Position',
       'overlay.pos.bottom': 'Bottom', 'overlay.pos.top': 'Top', 'overlay.pos.center': 'Center',
       'overlay.live': 'Live text in overlay',
       'overlay.live.desc': 'Shows recognized text while you are still speaking',
       'overlay.sounds': 'Sounds', 'overlay.sounds.desc': 'Short chime when recording starts and stops',
-      'ovl.amoled': 'AMOLED Bar', 'ovl.amoled.desc': 'Spectrum, live text and timer in one pill',
-      'ovl.matrix': 'Dot Matrix', 'ovl.matrix.desc': 'LED dots with a pixel timer, Nothing style',
-      'ovl.island': 'Island', 'ovl.island.desc': 'Compact capsule that grows with your text',
-      'ovl.halo': 'Halo', 'ovl.halo.desc': 'Glowing color rim that reacts to your voice',
-      'ovl.buddy': 'Buddy', 'ovl.buddy.desc': 'Pixel face that talks along and grins at the end',
-      'ovl.slime': 'Slime', 'ovl.slime.desc': 'Jiggles with every syllable and hops while it thinks',
-      'ovl.dragon': 'Dragon', 'ovl.dragon.desc': 'Pixel dragon whose fire breath follows your voice',
-      'ovl.mimic': 'Mimic', 'ovl.mimic.desc': 'A living treasure chest: the lid talks along, gold flies at the end',
-      'ovl.line': 'Line', 'ovl.line.desc': 'Your voice as a calm line with an echo',
-      'ovl.neon': 'Neon', 'ovl.neon.desc': 'A shop sign: every syllable runs through the tube as light',
-      'ovl.radio': 'Radio', 'ovl.radio.desc': 'Tube radio with a magic eye and a station dial',
-      'ovl.polly': 'Polly', 'ovl.polly.desc': 'A cockatoo that parrots you and raises its crest',
-      'overlay.size': 'Size', 'overlay.size.desc': 'Applies to every style',
+      'ovl.amoled.desc': 'Spectrum, live text and timer in one pill',
+      'ovl.matrix.desc': 'LED dots with a pixel timer, Nothing style',
+      'ovl.island.desc': 'Compact capsule that grows with your text',
+      'ovl.halo.desc': 'Glowing color rim that reacts to your voice',
+      'ovl.buddy.desc': 'Pixel face that talks along and grins at the end',
+      'ovl.slime.desc': 'Jiggles with every syllable and hops while it thinks',
+      'ovl.dragon.desc': 'Pixel dragon whose fire breath follows your voice',
+      'ovl.mimic.desc': 'A living treasure chest: the lid talks along, gold flies at the end',
+      'ovl.line.desc': 'Your voice as a calm line with an echo',
+      'ovl.neon.desc': 'A glowing tube that every syllable runs through as light',
+      'ovl.radio.desc': 'Tidy radio with a knob, a scale and a red LED',
+      'ovl.polly.desc': 'A cockatoo that parrots you and raises its crest',
+      'overlay.size': 'Size',
       'overlay.size.small': 'Small', 'overlay.size.normal': 'Normal', 'overlay.size.large': 'Large',
-      'overlay.case': 'Case', 'overlay.case.desc': 'Automatic: walnut in Dark, white in Petrol',
-      'overlay.case.auto': 'Automatic', 'overlay.case.walnut': 'Walnut', 'overlay.case.white': 'White', 'overlay.case.petrol': 'Petrol',
-      'acc.custom': 'Your own color',
-      'acc.mint': 'Mint', 'acc.mono': 'Mono', 'acc.aurora': 'Aurora', 'acc.blue': 'Blue',
-      'acc.violet': 'Violet', 'acc.red': 'Red', 'acc.amber': 'Amber',
-      'acc.own': 'In Petrol the overlays bring their own colors. The accent applies to Dark, where it colors the overlay and the windows.',
+      'overlay.case': 'Case of the radio', 'overlay.case.desc': 'Automatic: black in AMOLED, white in Frosted Light',
+      'overlay.case.auto': 'Automatic', 'overlay.case.walnut': 'Walnut', 'overlay.case.white': 'White',
       'system.audio': 'Audio', 'system.mic': 'Microphone', 'system.mic.desc': 'Select the audio input device',
       'system.mic.default': 'Default (system)', 'system.mic.defaulttag': ' (default)',
       'system.mic.missing': ' (not connected)',
@@ -1718,20 +1482,79 @@
       'system.rescue': 'Keep a safety copy of the recording',
       'system.keep': 'Keep dictations',
       'system.keep.desc': 'Your dictations stay in the main window for 30 days, on this PC only. Off: nothing is stored and existing dictations are deleted.',
-      'system.rescue.desc': 'Your dictation also goes to disk while you speak and is gone once the text is in. If something fails, transcribe it again in the main window or from the tray menu. NoType deletes leftovers after 7 days.',
+      'system.rescue.desc': 'Your dictation also goes to disk while you speak and is gone once the text is in. If something fails, transcribe it again in the main window or from the tray menu. NoType deletes leftovers after 7 days, or as soon as you switch this off.',
       'system.insert': 'Text insertion', 'system.method': 'Insert method',
       'system.method.desc': '“Type” for terminals and apps that ignore Ctrl+V',
       'system.method.auto': 'Automatic (Ctrl+V, typing fallback)', 'system.method.type': 'Always type',
       'system.advanced': 'Advanced', 'system.gpusafe': 'GPU safe mode',
       'system.gpusafe.desc': 'Enable on graphics crashes. Disables hardware acceleration (restart required).',
-      'save': 'Save', 'save.done': 'Saved',
-      'unsaved.title': 'Save changes?', 'unsaved.desc': 'You changed settings but haven’t saved them yet.',
-      'unsaved.discard': 'Discard', 'unsaved.keep': 'Keep editing',
+      'save.done': 'Saved',
       'keepOff.title': 'Delete saved dictations?',
       'keepOff.one': '1 dictation is deleted from this PC for good. After that NoType keeps no dictations.',
       'keepOff.many': '{n} dictations are deleted from this PC for good. After that NoType keeps no dictations.',
-      'keepOff.keep': 'Keep', 'keepOff.go': 'Delete and save',
-      'cleanup.pending': 'New AI model picked. After saving, this shows whether it still needs to download.',
+      'rescueOff.title': 'Delete saved recordings?',
+      'rescueOff.one': '1 recording is not transcribed yet and is deleted from this PC for good. After that NoType keeps no safety copies.',
+      'rescueOff.many': '{n} recordings are not transcribed yet and are deleted from this PC for good. After that NoType keeps no safety copies.',
+      'keepOff.keep': 'Keep', 'keepOff.go': 'Delete',
+      'window.title': 'Settings',
+      'nav.app': 'App',
+      'nav.appearance': 'Appearance',
+      'nav.manage': 'Manage',
+      'a11y.minimize': 'Minimize',
+      'a11y.maximize': 'Maximize',
+      'save.note': 'Changes apply right away',
+      'model.ask.title': 'Download {model}?',
+      'model.ask.desc': 'This model isn’t on this PC yet. NoType downloads it once, that’s {size}. You can’t dictate until it is ready.',
+      'model.ask.go': 'Download',
+      'overlay.selected': 'Selected style',
+      'overlay.fav': 'Favorite',
+      'overlay.states': 'Moment in the preview',
+      'overlay.state.listening': 'Listening',
+      'overlay.state.speaking': 'Speaking',
+      'overlay.state.done': 'Done',
+      'overlay.play': 'Play animation',
+      'overlay.stop': 'Stop animation',
+      'overlay.all': 'All',
+      'overlay.characters': 'Characters',
+      'overlay.minimal': 'Minimal & Retro',
+      'overlay.count': '{n} styles',
+      'overlay.design': 'Design · overlay and windows',
+      'overlay.design.auto': 'Auto',
+      'overlay.design.auto.title': 'Light or dark like Windows',
+      'overlay.at.bottom': 'bottom center',
+      'overlay.at.center': 'center',
+      'overlay.at.top': 'top center',
+      'overlay.at.bottom.right': 'bottom right',
+      'overlay.at.center.right': 'right, halfway up',
+      'overlay.at.top.right': 'top right',
+      'overlay.point.states': 'Listening, Speaking and Done',
+      'overlay.point.designs': 'AMOLED Black or Frosted Light',
+      'ovl.pill.short': 'Grows with your live text',
+      'ovl.pill.desc': 'Small while it listens, grows with your live text as you speak, and shows a check once it is inserted.',
+      'ovl.pill.point': 'Stop button right in the overlay',
+      'ovl.chip.short': 'Small, in the bottom right corner',
+      'ovl.chip.desc': 'A small chip in the corner that covers nothing you are writing. It shows your live text as you speak and a check at the end.',
+      'ovl.chip.point': 'Always sits at the right edge',
+      'ovl.pulseline.desc': 'A fine line that jumps with every syllable',
+      'ovl.pulseline.point': 'Calm while you say nothing',
+      'ovl.cursor.desc': 'Your text appears as if typed, behind a glowing cursor',
+      'ovl.cursor.point': 'The cursor follows how loud you are',
+      'ovl.vu.desc': 'A level meter of OLED segments with a red REC light',
+      'ovl.vu.point': 'Shows if you are too loud or too quiet',
+      'ovl.amoled.point': 'Live text and timer always in view',
+      'ovl.matrix.point': 'Timer in pixel type',
+      'ovl.island.point': 'As wide as your text',
+      'ovl.halo.point': 'The rim glows with your voice',
+      'ovl.line.point': 'Live text and timer always in view',
+      'ovl.neon.point': 'Glows calmly, never flickers',
+      'ovl.radio.point': 'Case in black, white or walnut',
+      'ovl.polly.point': 'Crest in your accent color',
+      'ovl.buddy.point': 'Eyes and mouth follow your voice',
+      'ovl.slime.point': 'Takes on your accent color',
+      'ovl.dragon.point': 'The louder you speak, the more fire',
+      'ovl.mimic.point': 'Eyes in your accent color',
+      'ext.on': 'On',
+      'ext.off': 'Off',
     },
   };
 
@@ -1765,7 +1588,7 @@
     if (recordingHotkey !== 'cmdHotkey') showHotkey('cmdHotkey', hotkeyOf('cmdHotkey'));
     if (recordingHotkey !== 'agentHotkey') showHotkey('agentHotkey', hotkeyOf('agentHotkey'));
     $('agentTestDesc').classList.remove('ok', 'warn');   // its text was just reset
-    $('closeBtn').setAttribute('aria-label', t('a11y.close'));
+    renderSaveNote();
     renderExtensions();
     renderUpdate();
   }
@@ -1806,7 +1629,6 @@
     document.querySelectorAll('.pane').forEach(p =>
       p.classList.toggle('active', p.id === 'pane-' + btn.dataset.pane));
     document.querySelector('.panes').scrollTop = 0;   // a new section starts at its top
-    ignite(btn.querySelector('[data-i18n]'));
     if (btn.dataset.pane === 'overlay') showPreview();
     else pushPreview();   // pauses the demo loop
     if (btn.dataset.pane === 'extensions') extDo('list');
@@ -1814,69 +1636,81 @@
 
   // ── State ──
   let currentConfig = {};
-  // Unsaved-changes guard. Once the user touches any control, a backend
-  // restart (which re-pushes the stored `config`) must NOT reset the form –
-  // that silently threw away e.g. a freshly picked model right before Save.
-  let dirty = false;
-  let dirtyOther = false;  // anything but the keep switch, see the keep dialog
   let configApplied = false;
-  // Controls that don't belong to the form, or call markDirty() themselves.
+  // Controls that are not saved with the rest, or call markDirty() themselves.
   const NOT_A_SETTING = '[data-not-a-setting]';
-  // Dark's ignition: a tube that just lit flickers once (CSS decides whether
-  // and how; Petrol ignores the class).
-  function ignite(el) {
-    if (!el) return;
-    el.classList.remove('ignite');
-    void el.offsetWidth;
-    el.classList.add('ignite');
-  }
-  document.addEventListener('animationend', (e) => {
-    if (e.animationName === 'ignite') e.target.classList.remove('ignite');
-  });
-  document.addEventListener('change', (e) => {
-    if (e.target.matches('.toggle input') && e.target.checked) ignite(e.target.nextElementSibling);
-  });
+  let recordingHotkey = false;
 
+  // ── Saving ──
+  // There is no Save button: every change is stored and takes effect at once.
+  // Typing and dragging wait for a pause. Only what differs from what was
+  // stored last goes out, so two windows never undo each other's settings.
+  const SAVE_SOON = 200, SAVE_TYPED = 600;
+  let stored = null;        // readForm() as it was filled in or saved last
+  let saveTimer = null;
+  let configWaits = false;  // a config came while the user was changing something
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const TYPED = 'textarea, input:not([type="checkbox"], [type="color"])';
   const markDirty = (e) => {
-    if (e && e.target && e.target.closest && e.target.closest(NOT_A_SETTING)) return;
-    if (!e || !e.target || e.target.id !== 'keepDictationsToggle') dirtyOther = true;
-    if (!dirty) ignite($('saveBtn'));
-    dirty = true; $('saveBtn').classList.add('dirty');
+    const el = e && e.target && e.target.closest ? e.target : null;
+    if (!stored || (el && el.closest(NOT_A_SETTING))) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveChanges, e && e.type === 'input' && el && el.matches(TYPED) ? SAVE_TYPED : SAVE_SOON);
   };
   document.addEventListener('change', markDirty, true);
   document.addEventListener('input', markDirty, true);
 
-  let recordingHotkey = false;
+  function saveChanges() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (!stored) return;
+    const now = readForm(), patch = {};
+    for (const key of Object.keys(now)) if (!same(now[key], stored[key])) patch[key] = now[key];
+    if (Object.keys(patch).length) {
+      stored = now;
+      // By name since 3.0; an index from an older version must not win again.
+      if ('mic_device_name' in patch) patch.mic_device_index = null;
+      currentConfig = { ...currentConfig, ...patch };
+      // The main process writes settings.json right away, also while the
+      // backend is down.
+      window.notype.saveConfig(patch);
+      showSaved();
+      // Another AI model: is it there already?
+      if (('llm_model' in patch || 'cleanup_mode' in patch) && !ollamaBusy) setTimeout(() => window.notype.ollamaStatus(), 150);
+    }
+    askConfigAgain();
+  }
+  function askConfigAgain() {
+    if (!configWaits || recordingHotkey || saveTimer) return;
+    configWaits = false;
+    window.notype.getConfig();
+  }
+  // Below the sections: that nothing has to be saved, and that it just was.
+  let savedTimer = null;
+  function renderSaveNote() {
+    $('saveNote').classList.toggle('saved', !!savedTimer);
+    $('saveNote').textContent = t(savedTimer ? 'save.done' : 'save.note');
+  }
+  function showSaved() {
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { savedTimer = null; renderSaveNote(); }, 1600);
+    renderSaveNote();
+  }
 
   // ── Close ──
-  // ✕, Esc and Alt+F4 all pass through beforeunload: with unsaved changes it
-  // keeps the window open and asks. Quitting NoType skips the question
-  // (main.js, 'will-prevent-unload').
-  const unsavedDlg = $('unsavedDlg');
-  let discardOK = false;
-  const closeWindow = () => window.notype.closeSettings();
-  let leave = closeWindow;   // what the answer leads to
-  function askUnsaved(then) {
-    leave = then;
-    if (!unsavedDlg.open) unsavedDlg.showModal();
-  }
+  // Whatever was typed last goes along, however the window closes.
+  const closeWindow = () => { saveChanges(); window.notype.closeSettings(); };
   $('closeBtn').onclick = closeWindow;
-  window.addEventListener('beforeunload', (e) => {
-    if (!dirty || discardOK) return;
-    e.preventDefault();
-    e.returnValue = '';
-    setTimeout(() => askUnsaved(closeWindow), 0);
-  });
-  $('unsavedKeep').onclick = () => unsavedDlg.close();
-  $('unsavedDiscard').onclick = () => { discardOK = true; unsavedDlg.close(); leave(); };
-  $('unsavedSave').onclick = () => { unsavedDlg.close(); requestSave(() => leave()); };
+  $('minBtn').onclick = () => window.notype.mainWindow('minimize');
+  $('maxBtn').onclick = () => window.notype.mainWindow('maximize');
+  window.addEventListener('beforeunload', () => { if (saveTimer) saveChanges(); });
 
-  // Keyboard: Esc closes, Ctrl+S saves (not while capturing a hotkey; inside
-  // the question, Esc means "keep editing" and is the dialog's own).
+  // Keyboard: Esc closes, Ctrl+S stores right now for those used to it (not
+  // while capturing a hotkey; in a question, Esc belongs to the dialog).
   document.addEventListener('keydown', (e) => {
     if (recordingHotkey || document.querySelector('dialog[open]')) return;
-    if (e.key === 'Escape') { e.preventDefault(); window.notype.closeSettings(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('saveBtn').click(); }
+    if (e.key === 'Escape') { e.preventDefault(); closeWindow(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveChanges(); showSaved(); }
   });
 
   // ── Model cards ──
@@ -1889,13 +1723,29 @@
       lang: uiLang, selected: selectedModel, active: activeModel, info: modelsInfo,
       onSelect: (id) => {
         if (id === selectedModel) return;
-        selectedModel = id;
-        markDirty();
-        renderModels();
+        const known = modelsInfo && (modelsInfo.models || []).find((m) => m.id === id);
+        if (known && known.downloaded) pickModel(id); else askModel(id);
       },
     });
     window.NoTypeModels.renderHardwareBadge($('hwBadge'), modelsInfo, uiLang);
   }
+  function pickModel(id) {
+    selectedModel = id;
+    markDirty();
+    renderModels();
+    const card = $('modelCards').querySelector('[aria-checked="true"]');
+    if (card) card.focus({ preventScroll: true });
+  }
+  // One that is not on this PC yet is a large download: that takes a yes.
+  let modelAsked = '';
+  function askModel(id) {
+    modelAsked = id;
+    $('modelDlgTitle').textContent = t('model.ask.title').replace('{model}', window.NoTypeModels.nameOf(id));
+    $('modelDlgDesc').textContent = t('model.ask.desc').replace('{size}', window.NoTypeModels.downloadSize(id, uiLang));
+    $('modelDlg').showModal();
+  }
+  $('modelDlgCancel').onclick = () => $('modelDlg').close();
+  $('modelDlgGo').onclick = () => { $('modelDlg').close(); pickModel(modelAsked); };
 
   // ── Model status ──
   // loading → ready (model · device) or failed (why, and what to do). Kept
@@ -2008,8 +1858,9 @@
     $(which + 'Value').classList.remove('recording');
     $(which + 'Btn').textContent = t('general.change');
     hotkeyNote(which, null);
-    if (combo !== hotkeyBefore) markDirty();
     showHotkey(which, combo);
+    if (combo !== hotkeyBefore) markDirty();
+    askConfigAgain();
   }
   // Esc or a second click: the previous hotkey stays as it was.
   function cancelHotkeyCapture() { endHotkeyCapture(hotkeyBefore); }
@@ -2311,20 +2162,8 @@
   // ── Ollama (KI-Bereinigung) ──
   let ollamaBusy = false;   // true while an in-app setup is running
 
-  // A model picked but not saved yet: the backend still reports the old one,
-  // so say what happens instead of showing its status.
-  const llmPending = () => configApplied &&
-    $('llmModelSelect').value !== (currentConfig.llm_model || 'qwen3:4b-instruct');
-
   function renderOllamaStatus(s) {
     const btn = $('ollamaBtn'), badge = $('ollamaBadge'), desc = $('ollamaDesc');
-    if (llmPending()) {
-      badge.style.display = 'none';
-      btn.style.display = 'none';
-      $('ollamaUpdBtn').style.display = 'none';
-      desc.textContent = t('cleanup.pending');
-      return;
-    }
     // Only NoType's own portable copy is ours to update; a system-wide
     // Ollama updates itself.
     const upd = $('ollamaUpdBtn');
@@ -2350,14 +2189,6 @@
     }
   }
 
-  // A different LLM is a setting like any other: it waits for Save (and
-  // nothing downloads before the user asks). Until then the status line
-  // says so; picking the saved one again shows its real status.
-  $('llmModelSelect').addEventListener('change', () => {
-    if (llmPending()) renderOllamaStatus({});
-    else window.notype.ollamaStatus();
-  });
-
   $('ollamaBtn').onclick = () => {
     ollamaBusy = true;
     $('ollamaBtn').disabled = true;
@@ -2374,8 +2205,17 @@
     window.notype.ollamaUpdate();
   };
 
-  // ── Overlay: style cards, accent swatches, live preview ──
-  const OVL_STYLES = ['amoled', 'matrix', 'island', 'halo', 'line', 'neon', 'radio', 'polly', 'buddy', 'slime', 'dragon', 'mimic'];
+  // ── Overlay: the styles, their look, the live preview ──
+  const Look = window.NoTypeLook;
+  const styleName = (id) => Look.styleName(id, uiLang);
+  const accentName = (id) => Look.accentName(id, uiLang);
+  // Favorites on top, everything else in two groups. Every style is in one of them.
+  const OVL_GROUPS = {
+    favorites: ['pill', 'chip'],
+    characters: ['polly', 'buddy', 'slime', 'dragon', 'mimic'],
+    minimal: ['amoled', 'island', 'line', 'pulseline', 'cursor', 'neon', 'radio', 'vu', 'matrix', 'halo'],
+  };
+  const OVL_STYLES = Object.values(OVL_GROUPS).flat();
   // Retired style ids → successor (mirrors main.js LEGACY_OVERLAY_STYLES).
   const OVL_LEGACY = {
     amoled_top: 'amoled', amoled_bottom: 'amoled', amoled_center: 'amoled', amoled_card: 'amoled',
@@ -2383,42 +2223,20 @@
     aurora: 'halo', pulse: 'halo', orb: 'halo', sage: 'line',
   };
   const OVL_LEGACY_POS = { amoled_top: 'top', amoled_bottom: 'bottom', amoled_center: 'center' };
-  const OVL_ACCENTS = {
-    mint:   ['#00d4aa', '#2ee9c6', '#4dd0ff'],
-    mono:   ['#ffffff', '#e6e6e6', '#bdbdbd'],
-    aurora: ['#ff7a45', '#ff4fb4', '#8f7bff'],
-    blue:   ['#0a84ff', '#409cff', '#64d2ff'],
-    violet: ['#bf5af2', '#a472ff', '#7d7aff'],
-    red:    ['#ff453a', '#ff5e6c', '#ff8a80'],
-    amber:  ['#ffb340', '#ffa21a', '#ffd60a'],
-  };
-  // The gas each accent fills Dark's tubes with (mirrors GAS in main.js).
-  const OVL_GAS = {
-    mint: '#00d4aa', mono: '#f4f1ea', aurora: '#ff4fb4', blue: '#409cff',
-    violet: '#bf5af2', red: '#ff5a4e', amber: '#ffb340',
-  };
-  const Look = window.NoTypeLook;
-  // Petrol's own palette (mirrors PETROL_PAL in overlay.html).
-  const OVL_PETROL = ['#0e6e6b', '#1b8a85', '#3a9e98'];
-  // The overlays follow the design: Dark unless the window shows Petrol.
-  const ovlWorld = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'petrol');
-  // Miniature previews (120×52) in the colors of the chosen world: surfaces,
-  // ink and dots via --t-* (CSS), accent strokes via --g1..--g3 (JS).
-  const svgGrad = (id, x1, x2) =>
+  // Frosted Light or AMOLED, as this window shows it right now.
+  const ovlWorld = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'frosted');
+
+  // Little pictures of the styles: surfaces, ink and dots via --t-* (CSS), the
+  // accent via --g1..--g3 for lines (darker on a light ground) and --f1..--f3
+  // for figures (as picked).
+  const svgGrad = (id, x1, x2, v = 'g') =>
     `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0">` +
-    `<stop offset="0" style="stop-color:var(--g1)"/><stop offset=".5" style="stop-color:var(--g2)"/>` +
-    `<stop offset="1" style="stop-color:var(--g3)"/></linearGradient>`;
+    `<stop offset="0" style="stop-color:var(--${v}1)"/><stop offset=".5" style="stop-color:var(--${v}2)"/>` +
+    `<stop offset="1" style="stop-color:var(--${v}3)"/></linearGradient>`;
   const SURF = 'style="fill:var(--t-surf);stroke:var(--t-rim)" stroke-width=".8"';
-  const INK = 'style="stroke:var(--t-ink)" stroke-width="2.2" stroke-linecap="round"';
-  const INK2 = 'style="stroke:var(--t-ink2)" stroke-width="2.2" stroke-linecap="round"';
-  const SEP = 'style="stroke:var(--t-sep)" stroke-width=".8"';
-  // Speech bubble for the character thumbs, its tail at x = tail.
-  const thumbBubble = (tail) => {
-    const x = tail + 13.2;
-    return `<path d="M${x} 16h${103 - x}a10 10 0 0 1 0 20h-${103 - x}a10 10 0 0 1-10-7.2l-3.2-2.8 3.2-2.8a10 10 0 0 1 10-7.2z" ${SURF}/>
-      <path d="M${x + 1} 26h${Math.round((95 - x) * 0.72)}" ${INK}/>
-      <path d="M95 26h8" ${INK2}/>`;
-  };
+  const INK = 'style="stroke:var(--t-ink)" stroke-width="2.4" stroke-linecap="round"';
+  const INK2 = 'style="stroke:var(--t-ink2)" stroke-width="2.4" stroke-linecap="round"';
+  const wide = (body) => `<svg viewBox="2 2 88 36">${body}</svg>`;
   // Pixel sprites (sprites.js) → SVG rects, one per horizontal run of a colour.
   function pixelThumb(w, h, parts, fills, px, ox, oy) {
     const g = Array.from({ length: h }, () => Array(w).fill('.'));
@@ -2439,120 +2257,105 @@
     });
     return out;
   }
-  const tint = (pct, other, v = '--g1') => `color-mix(in srgb, var(${v}) ${pct}%, ${other})`;
+  const tint = (pct, other, v = '--f1') => `color-mix(in srgb, var(${v}) ${pct}%, ${other})`;
   const OVL_THUMBS = {
     amoled: (() => {
-      const hs = [3, 5, 8, 11, 14, 11, 8, 5, 3];
-      const bars = hs.map((h, i) => `M${14 + i * 3} ${26 - h / 2}v${h}`).join('');
-      return `<svg viewBox="0 0 120 52"><defs>${svgGrad('tgAm', 14, 38)}</defs>
-        <rect x="6" y="15" width="108" height="22" rx="11" ${SURF}/>
-        <path d="${bars}" stroke="url(#tgAm)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M44 21v10" ${SEP}/>
-        <path d="M50 26h38" ${INK}/>
-        <path d="M96 26h9" ${INK2}/></svg>`;
+      const bars = [3, 5, 8, 12, 9, 13, 8, 11, 6, 4].map((h, i) => `M${15 + i * 3.2} ${20 - h / 2}v${h}`).join('');
+      return wide(`<defs>${svgGrad('tgAm', 15, 44)}</defs><rect x="4" y="9" width="84" height="22" rx="11" ${SURF}/>
+        <path d="${bars}" stroke="url(#tgAm)" stroke-width="1.9" stroke-linecap="round"/><path d="M53 20h24" ${INK}/>`);
+    })(),
+    island: wide(`<defs>${svgGrad('tgIs', 24, 36)}</defs><rect x="14" y="9" width="64" height="22" rx="11" ${SURF}/>
+        <path d="M24 18v4M28 15.5v9M32 17v6M36 18.5v3" stroke="url(#tgIs)" stroke-width="2" stroke-linecap="round"/><path d="M46 20h20" ${INK}/>`),
+    line: wide(`<rect x="4" y="9" width="84" height="22" rx="11" ${SURF}/>
+        <path d="M13 20c3 0 4-5.5 7-5.5s4 10 7 10 4-7.5 7-7.5 4 3 8 3" fill="none" style="stroke:var(--g3)" stroke-width="1.6" stroke-linecap="round" opacity=".5" transform="translate(1.4 1.6)"/>
+        <path d="M13 20c3 0 4-5.5 7-5.5s4 10 7 10 4-7.5 7-7.5 4 3 8 3" fill="none" style="stroke:var(--g1)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M53 20h24" ${INK}/>`),
+    pulseline: wide(`<rect x="4" y="9" width="84" height="22" rx="8" ${SURF}/>
+        <path d="M12 20h9l2.5-5 4 11 3.5-13 3.5 12 2.5-5h7" fill="none" style="stroke:var(--g1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M55 20h22" ${INK}/>`),
+    cursor: wide(`<rect x="4" y="9" width="84" height="22" rx="8" ${SURF}/>
+        <path d="M14 20h34" ${INK}/><rect x="54" y="13" width="5.4" height="14" rx="2.7" style="fill:var(--f1)" opacity=".22"/><rect x="55.5" y="13.6" width="2.4" height="12.8" rx="1.2" style="fill:var(--g1)"/><path d="M67 20h10" ${INK2}/>`),
+    neon: wide(`<defs>${svgGrad('tgNe', 14, 78, 'g')}<filter id="tgNg" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+        <rect x="4" y="8" width="84" height="24" rx="12" style="fill:var(--t-surf);stroke:var(--g1)" stroke-width="1"/>
+        <path d="M18 31.4h56" stroke="url(#tgNe)" stroke-width="3" stroke-linecap="round" filter="url(#tgNg)"/><path d="M17 31.7h58" stroke="url(#tgNe)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M14.6 17.4a2 2 0 0 1 4 0v2.4a2 2 0 0 1-4 0zM12.6 19.8a4 4 0 0 0 8 0M16.6 23.8v1.6" fill="none" style="stroke:var(--g1)" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M27 20h30" ${INK}/><path d="M66 18v4M69.5 16v8M73 14.6v10.8M76.5 17v6" style="stroke:var(--g1)" stroke-width="1.7" stroke-linecap="round"/>`),
+    radio: () => {
+      const [body, tick] = { walnut: ['#7a4a29', '#f4ead6'], white: ['#eeebe5', '#3b3732'], black: ['#111213', '#e8e6e0'] }[Look.radioCase(ovlCase, ovlWorld())];
+      const bars = [4, 7, 9, 6, 8, 5].map((h, i) => `<rect x="${32 + i * 2.9}" y="${24.6 - h}" width="1.9" height="${h}" rx=".6" style="fill:var(--f1)"/>`).join('');
+      return wide(`<rect x="4" y="7" width="84" height="26" rx="6" style="fill:${body};stroke:var(--t-rim)" stroke-width=".8"/>
+        <circle cx="16" cy="20" r="6" fill="#1c1d1f" stroke="rgba(255,255,255,.16)" stroke-width=".6"/><path d="M17.4 20h3.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+        <rect x="27" y="12.5" width="40" height="15" rx="3" fill="#050505" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>${bars}<path d="M53 20h9" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M71 21.5v-3M73.7 21.5v-3M76.4 21.5v-3" stroke="${tick}" stroke-width=".8" opacity=".55"/><path d="M79 21.5v-6" stroke="#ff4d4f" stroke-width="1.1"/><circle cx="83.6" cy="20" r="1.6" fill="#ff4d4f"/>`);
+    },
+    vu: (() => {
+      const hs = [4, 7, 11, 8, 13, 10, 6, 9, 12, 14, 0, 0];
+      const bars = hs.map((h, i) => `<rect x="${11 + i * 4.6}" y="${h ? 27 - h : 13}" width="3.4" height="${h || 14}" rx=".8" style="fill:${!h ? 'var(--t-dot0)' : i > 8 ? '#ff4d4f' : 'var(--g1)'}"/>`).join('');
+      return wide(`<rect x="4" y="7" width="84" height="26" rx="7" ${SURF}/>${bars}<circle cx="73" cy="24.6" r="1.9" fill="#ff4d4f"/><path d="M72 16h9" ${INK2}/>`);
     })(),
     matrix: (() => {
-      const hs = [0, 1, 1, 2, 2, 1, 2, 2, 1, 1, 0], mid = 2;
+      const hs = [0, 1, 1, 2, 2, 1, 2, 2, 1, 1, 0];
       let d = '';
       for (let c = 0; c < 11; c++) for (let r = 0; r < 5; r++) {
-        const lit = Math.abs(r - mid) <= hs[c];
-        const peak = lit && hs[c] === 2 && Math.abs(r - mid) === 2;
-        const fill = peak ? 'var(--t-pop)' : lit ? 'var(--t-dot)' : 'var(--t-dot0)';
-        d += `<circle cx="${13 + c * 3.4}" cy="${18 + r * 4}" r="${lit ? 0.95 : 0.7}" style="fill:${fill}"/>`;
+        const lit = Math.abs(r - 2) <= hs[c], peak = lit && hs[c] === 2 && Math.abs(r - 2) === 2;
+        d += `<circle cx="${12 + c * 3.5}" cy="${12 + r * 4}" r="${lit ? 1.05 : 0.75}" style="fill:${peak ? 'var(--g1)' : lit ? 'var(--t-dot)' : 'var(--t-dot0)'}"/>`;
       }
-      return `<svg viewBox="0 0 120 52"><rect x="6" y="11" width="108" height="30" rx="9" ${SURF}/>
-        ${d}<path d="M53 18v16" ${SEP}/>
-        <circle cx="60" cy="21" r="1.4" style="fill:var(--g1)"/>
-        <path d="M64 21h16" style="stroke:var(--t-ink2)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1.6 1.4"/>
-        <path d="M59 30h44" ${INK}/></svg>`;
+      return wide(`<rect x="4" y="5" width="84" height="30" rx="8" ${SURF}/>${d}<path d="M58 20h20" ${INK}/>`);
     })(),
-    island: `<svg viewBox="0 0 120 52"><defs>${svgGrad('tgIs', 37, 47)}</defs>
-        <rect x="28" y="16" width="64" height="20" rx="10" ${SURF}/>
-        <path d="M37 24v4M40.5 21.5v9M44 23v6M47.5 24.5v3" stroke="url(#tgIs)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M74 26h9" style="stroke:var(--g1)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-    line: `<svg viewBox="0 0 120 52"><rect x="6" y="15" width="108" height="22" rx="11" ${SURF}/>
-        <path d="M13 26c2.5 0 3.5-4.5 6-4.5s3.5 8 6 8 3-5 5.5-5 2.5 1.5 5 1.5" fill="none" style="stroke:var(--t-echo)" stroke-width="1.4" stroke-linecap="round" opacity=".7" transform="translate(.8 .9)"/>
-        <path d="M13 26c2.5 0 3.5-4.5 6-4.5s3.5 8 6 8 3-5 5.5-5 2.5 1.5 5 1.5" fill="none" style="stroke:var(--g1)" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M44 21v10" ${SEP}/>
-        <path d="M50 26h38" ${INK}/>
-        <path d="M96 26h9" ${INK2}/></svg>`,
-    halo: `<svg viewBox="0 0 120 52"><defs>${svgGrad('tgHa', 10, 110)}</defs>
-        <rect x="10" y="16" width="100" height="20" rx="10" fill="none" stroke="url(#tgHa)" stroke-width="7" opacity=".22"/>
-        <rect x="10" y="16" width="100" height="20" rx="10" fill="none" stroke="url(#tgHa)" stroke-width="3.5" opacity=".35"/>
-        <rect x="10" y="16" width="100" height="20" rx="10" style="fill:var(--t-surf)" stroke="url(#tgHa)" stroke-width="1.3"/>
-        <path d="M40 26h40" ${INK}/></svg>`,
+    halo: wide(`<defs>${svgGrad('tgHa', 10, 82, 'f')}</defs>
+        <rect x="9" y="9" width="74" height="22" rx="11" fill="none" stroke="url(#tgHa)" stroke-width="8" opacity=".16"/>
+        <rect x="9" y="9" width="74" height="22" rx="11" fill="none" stroke="url(#tgHa)" stroke-width="4" opacity=".3"/>
+        <rect x="9" y="9" width="74" height="22" rx="11" style="fill:var(--t-surf)" stroke="url(#tgHa)" stroke-width="1.5"/><path d="M30 20h32" ${INK}/>`),
+    polly: '<svg viewBox="0 0 96 110"><foreignObject width="96" height="110"><canvas width="192" height="220" style="display:block;width:100%;height:100%"></canvas></foreignObject></svg>',
     buddy: (() => {
       // 7 × 7 mini face (1 = lit, 2 = accent): eyes and a smile
-      const face = ['0000000', '0010100', '0010100', '0000000', '0200020', '0022200', '0000000'];
       let d = '';
-      face.forEach((row, r) => [...row].forEach((v, c) => {
-        const fill = v === '2' ? 'var(--t-pop)' : v === '1' ? 'var(--t-dot)' : 'var(--t-dot0)';
-        d += `<circle cx="${11.4 + c * 3.2}" cy="${16.4 + r * 3.2}" r="${v !== '0' ? 1 : 0.65}" style="fill:${fill}"/>`;
+      ['0000000', '0010100', '0010100', '0000000', '0200020', '0022200', '0000000'].forEach((row, r) => [...row].forEach((v, c) => {
+        d += `<circle cx="${10.4 + c * 4.2}" cy="${10.4 + r * 4.2}" r="${v !== '0' ? 1.45 : 0.9}" style="fill:${v === '2' ? 'var(--f1)' : v === '1' ? '#fff' : 'rgba(255,255,255,.17)'}"/>`;
       }));
-      return `<svg viewBox="0 0 120 52"><rect x="6" y="11" width="30" height="30" rx="9" ${SURF}/>${d}
-        <path d="M54 16h49a10 10 0 0 1 0 20h-49a10 10 0 0 1-10-7.2l-3.2-2.8 3.2-2.8a10 10 0 0 1 10-7.2z" ${SURF}/>
-        <path d="M55 26h33" ${INK}/>
-        <path d="M95 26h8" ${INK2}/></svg>`;
+      return `<svg viewBox="0 0 46 46"><rect x="2" y="2" width="42" height="42" rx="11" style="fill:#000;stroke:var(--t-rim)" stroke-width=".9"/>${d}</svg>`;
     })(),
-    slime: `<svg viewBox="0 0 120 52"><defs>
-        <radialGradient id="tgSl" cx="12" cy="20" r="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style="stop-color:${tint(40, '#fff', '--t-blob')}"/><stop offset=".38" style="stop-color:var(--t-blob)"/>
-          <stop offset="1" style="stop-color:${tint(50, '#000', '--t-blob')}"/></radialGradient></defs>
-        <ellipse cx="24" cy="42.6" rx="16" ry="1.6" fill="rgba(0,0,0,.3)"/>
-        <path d="M7.5 42c-1-8 2-17 8-21.5 5-3.8 12-3.8 17 0 6 4.5 9 13.5 8 21.5z" fill="url(#tgSl)" style="stroke:${tint(38, '#000', '--t-blob')}" stroke-width="1"/>
-        <ellipse cx="14.5" cy="25" rx="3.2" ry="1.8" transform="rotate(-40 14.5 25)" fill="rgba(255,255,255,.55)"/>
-        <ellipse cx="20" cy="32" rx="1.7" ry="2.3" fill="#16101d"/><ellipse cx="30" cy="32" rx="1.7" ry="2.3" fill="#16101d"/>
-        <circle cx="19.5" cy="31.2" r=".6" fill="#fff"/><circle cx="29.5" cy="31.2" r=".6" fill="#fff"/>
-        <path d="M23.4 36.2q1.6 1.4 3.2 0" fill="none" stroke="#16101d" stroke-width="1" stroke-linecap="round"/>
-        ${thumbBubble(48)}</svg>`,
+    slime: `<svg viewBox="4 16 38 29"><defs>
+        <radialGradient id="tgSl" cx="15" cy="24" r="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0" style="stop-color:${tint(45, '#fff')}"/><stop offset=".36" style="stop-color:var(--f1)"/>
+          <stop offset="1" style="stop-color:${tint(52, '#000')}"/></radialGradient></defs>
+        <path d="M7.5 42c-1-8 2-17 8-21.5 5-3.8 12-3.8 17 0 6 4.5 9 13.5 8 21.5-2 1.6-31 1.6-33 0z" fill="url(#tgSl)"/>
+        <ellipse cx="14.5" cy="25" rx="3.2" ry="1.8" transform="rotate(-40 14.5 25)" fill="rgba(255,255,255,.6)"/>
+        <ellipse cx="19" cy="32" rx="2" ry="2.7" fill="#0d1513"/><ellipse cx="29" cy="32" rx="2" ry="2.7" fill="#0d1513"/>
+        <circle cx="18.4" cy="31" r=".75" fill="#fff"/><circle cx="28.4" cy="31" r=".75" fill="#fff"/>
+        <path d="M22.2 35.8q1.8-1.2 3.6 0-.3 2.6-1.8 2.6t-1.8-2.6z" fill="#0d1513"/></svg>`,
     dragon: (() => {
-      const D = window.NoTypeSprites.dragon;
-      const k = tint(24, '#07070c');
+      const D = window.NoTypeSprites.dragon, k = tint(24, '#07070c');
       const art = pixelThumb(22, 21, [
         [D.wing[0].rows, ...D.wing[0].at], [D.tail.rows, ...D.tail.at], [D.body.rows, ...D.body.at],
         [['KDDMMTMMT'], 11, 10], [D.jaw.rows, D.jaw.at[0], D.jaw.at[1] + 1], [D.head.rows, ...D.head.at], [D.eye.open, ...D.eye.at],
       ], {
-        K: k, N: k, B: 'var(--g1)', D: tint(70, '#000'), L: tint(38, '#fff3d6'), H: '#fff1cf',
-        W: 'color-mix(in srgb, var(--g2) 84%, #000)', E: '#0b0b12', Q: '#fff', M: '#2a0a12', T: '#fff',
-      }, 1.55, 5, 10);
-      // a few flame pixels licking into the bubble
-      const fire = [[0, 0, 'var(--t-fire0)'], [1.55, -1.55, 'var(--t-fire1)'], [1.55, 0, 'var(--t-fire0)'], [3.1, 0, 'var(--t-fire1)'],
-        [3.1, 1.55, 'var(--t-fire2)'], [4.65, -1.55, 'var(--t-fire2)'], [6.2, 0, 'var(--t-fire3)'], [4.65, 0, 'var(--t-fire1)']]
-        .map(([dx, dy, f]) => `<rect x="${(39.2 + dx).toFixed(2)}" y="${(25.5 + dy).toFixed(2)}" width="1.6" height="1.6" style="fill:${f}"/>`).join('');
-      return `<svg viewBox="0 0 120 52"><path d="M52 16h51a10 10 0 0 1 0 20h-51a10 10 0 0 1 0-20z" ${SURF}/>
-        <path d="M54 26h33" ${INK}/>
-        <path d="M95 26h8" ${INK2}/>${art}${fire}</svg>`;
+        K: k, N: k, B: 'var(--f1)', D: tint(70, '#000'), L: tint(38, '#fff3d6'), H: '#fff1cf',
+        W: 'color-mix(in srgb, var(--f2) 84%, #000)', E: '#0b0b12', Q: '#fff', M: '#2a0a12', T: '#fff',
+      }, 1.55, 0, 0);
+      const fire = [[0, 0, '#fff'], [1.55, -1.55, 'var(--f2)'], [1.55, 0, '#fff'], [3.1, 0, 'var(--f2)'],
+        [3.1, 1.55, 'var(--f1)'], [4.65, -1.55, 'var(--f1)'], [6.2, 0, 'var(--f3)'], [4.65, 0, 'var(--f2)']]
+        .map(([dx, dy, f]) => `<rect x="${(34.2 + dx).toFixed(2)}" y="${(15.5 + dy).toFixed(2)}" width="1.6" height="1.6" style="fill:${f}"/>`).join('');
+      return `<svg viewBox="0 0 43 33">${art}${fire}</svg>`;
     })(),
     mimic: (() => {
       const M = window.NoTypeSprites.mimic;
       const mouth = ['KTTTMEEMMTTMMEEMTTTK', 'KMTMMEEMMMMMMEEMMTMK', 'KMMMMMMMMMMMMMMMMMMK', 'KMMMTTTMRRRRMTTTMMMK'];
-      const art = pixelThumb(20, 21, [[M.lid, 0, 0], [mouth, 0, 8], [M.base, 0, 12]], {
+      return `<svg viewBox="0 0 31 33">${pixelThumb(20, 21, [[M.lid, 0, 0], [mouth, 0, 8], [M.base, 0, 12]], {
         K: '#2a160c', w: '#b37b47', W: '#8a5a35', d: '#6b4226', G: '#e0a93a', g: '#9a6a1c', O: '#2a160c',
-        M: '#16080d', T: '#f5efe2', R: '#ff5d7a', E: 'var(--t-eye)',
-      }, 1.55, 8, 10.5);
-      return `<svg viewBox="0 0 120 52">${art}${thumbBubble(48)}</svg>`;
+        M: '#16080d', T: '#f5efe2', R: '#ff5d7a', E: 'var(--f1)',
+      }, 1.55, 0, 0)}</svg>`;
     })(),
-    neon: (() => {
-      const tube = 'M17.4 27.2v1.4q0 3 3 3H97', mic = 'M15.6 19.6a1.8 1.8 0 0 1 3.6 0v2.6a1.8 1.8 0 0 1-3.6 0zM13.6 22a3.8 4.2 0 0 0 7.6 0';
-      const glow = (w, o) => `<path d="${tube}${mic}" fill="none" stroke="url(#tgNe)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
-      return `<svg viewBox="0 0 120 52"><defs><linearGradient id="tgNe" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="97" y2="0"><stop style="stop-color:var(--t-lit1)"/><stop offset="1" style="stop-color:var(--t-lit2)"/></linearGradient></defs>
-        <rect x="6" y="14" width="108" height="24" rx="6" style="fill:var(--t-plate)"/>
-        ${glow(6, 0.14)}${glow(3.6, 0.3)}${glow(1.5, 1)}
-        <path d="M27 23h52" stroke="rgba(255,255,255,.85)" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M101 25.4l2.6 2.6 5-6" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    })(),
-    // The real case, close enough that the wood shows; it runs out of the picture.
-    radio: () => `<svg viewBox="0 0 120 52" style="overflow:visible">
-        <image href="assets/overlay/radio-${Look.radioCase(ovlCase, ovlWorld())}.webp" x="4" y="8" width="305.3" height="36"/>
-        <circle cx="28.7" cy="25.3" r="7.6" style="fill:color-mix(in srgb, var(--t-lit1) 80%, #06201c)"/>
-        <path d="M28.7 25.3l-2.4 7.2a7.6 7.6 0 0 0 4.8 0z" fill="#04120f"/><circle cx="28.7" cy="25.3" r="2.5" fill="#0a0806"/>
-        <path d="M55 22h44" stroke="#f4ead6" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M56 32.6v-2.2M64 32.6v-2.2M72 32.6v-2.2M80 32.6v-2.2M88 32.6v-2.2M104 32.6v-2.2M112 32.6v-2.2" stroke="rgba(244,234,214,.45)" stroke-width=".9"/>
-        <circle cx="96" cy="31" r="7" style="fill:var(--t-lit1)" opacity=".28"/><path d="M96 33v-5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    polly: `<svg viewBox="0 0 120 52"><foreignObject x="4" y="1.5" width="41.9" height="48"><canvas width="192" height="220" style="display:block;width:100%;height:100%"></canvas></foreignObject>${thumbBubble(49)}</svg>`,
   };
-  let ovlStyle = 'amoled', ovlAccent = 'mint', ovlColor = Look.DEFAULT_COLOR, ovlCase = 'auto';
-  const ovlBar = () => (ovlAccent === 'custom' ? Look.palette(ovlColor).bar : OVL_ACCENTS[ovlAccent]);
+  // The favorites in small, once in each design.
+  const wave = (hs) => `<span class="wv">${hs.map((h) => `<i style="height:${h}px"></i>`).join('')}</span>`;
+  const FAV_ART = {
+    pill: () => `<span class="mini-ov p">${wave([6, 12, 16, 9, 14, 7])}<span>${t('overlay.state.speaking')}</span><time>0:04</time><span class="stop"></span></span>`,
+    chip: () => `<span class="mini-ov c"><span class="ic">${wave([5, 10, 13, 7])}</span><span>${t('overlay.state.speaking')}</span><time>0:02</time></span>`,
+  };
+
+  let ovlStyle = 'pill', ovlAccent = 'mint', ovlColor = Look.DEFAULT_COLOR, ovlCase = 'auto';
+  let ovlSize = 'normal', ovlPosition = 'bottom', design = 'system';
 
   // Polly's thumbnail is a frame of her own sheet, painted as in the overlay.
   const pollySheets = ['polly', 'polly-tint'].map((n) => Object.assign(new Image(), { src: `assets/overlay/${n}.webp` }));
@@ -2562,107 +2365,168 @@
     if (!c || !pollySheets.every((i) => i.complete && i.naturalWidth)) return;
     const x = c.getContext('2d');
     x.clearRect(0, 0, c.width, c.height);
-    x.drawImage(Look.pollyFrame(...pollySheets, POLLY_THUMB, { accent: ovlAccent, world: ovlWorld(), bar: ovlBar() }), 0, 0);
+    x.drawImage(Look.pollyFrame(...pollySheets, POLLY_THUMB, { accent: ovlAccent, bar: Look.accentOf(ovlAccent, ovlColor).bar }), 0, 0);
   }
   for (const i of pollySheets) i.onload = paintPolly;
 
+  // One of a few buttons is pressed.
+  const press = (root, attr, value) => root.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+  const placeName = () => t(Look.STYLES[ovlStyle].right === undefined ? `overlay.at.${ovlPosition}` : `overlay.at.${ovlPosition}.right`);
+
+  function styleCard(id, cls, html) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `style-card ${cls}` + (id === ovlStyle ? ' active' : '');
+    card.dataset.style = id;
+    card.setAttribute('aria-pressed', String(id === ovlStyle));
+    card.innerHTML = html;
+    card.querySelector('.sc-name').textContent = styleName(id);
+    card.title = cls === 'mini' ? t('ovl.' + id + '.desc') : '';
+    card.onclick = () => {
+      if (id === ovlStyle) return;
+      ovlStyle = id; markDirty(); renderOverlayPicker(); pushPreview();
+      $('styleGrid').querySelector('.style-card.active').focus({ preventScroll: true });
+    };
+    return card;
+  }
+
   function renderOverlayPicker() {
-    const grid = $('styleGrid');
-    const petrol = ovlWorld() === 'petrol';
-    (petrol ? OVL_PETROL : ovlBar()).forEach((c, i) => grid.style.setProperty('--g' + (i + 1), c));
-    document.documentElement.style.setProperty('--gas', ovlAccent === 'custom' ? ovlBar()[0] : OVL_GAS[ovlAccent]);
-    $('radioCaseField').hidden = ovlStyle !== 'radio';
-    grid.innerHTML = '';
-    for (const id of OVL_STYLES) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'style-card' + (id === ovlStyle ? ' active' : '');
-      const thumb = OVL_THUMBS[id];
-      card.innerHTML = `<div class="thumb">${typeof thumb === 'function' ? thumb() : thumb}</div><div class="sc-name"></div><div class="sc-desc"></div>`;
-      card.querySelector('.sc-name').textContent = t('ovl.' + id);
-      card.querySelector('.sc-desc').textContent = t('ovl.' + id + '.desc');
-      card.onclick = () => {
-        if (id === ovlStyle) return;
-        ovlStyle = id; markDirty(); renderOverlayPicker(); pushPreview();
-        ignite(grid.querySelector('.style-card.active'));
-      };
-      grid.appendChild(card);
+    const grid = $('styleGrid'), pal = Look.accentOf(ovlAccent, ovlColor), light = Look.onLight(pal);
+    const lines = ovlWorld() === 'dark' ? pal : light;
+    for (let i = 0; i < 3; i++) {
+      grid.style.setProperty('--g' + (i + 1), lines.bar[i]);
+      grid.style.setProperty('--f' + (i + 1), pal.bar[i]);
+    }
+    grid.style.setProperty('--l1', light.bar[0]);
+    document.documentElement.style.setProperty('--gas', pal.bar[0]);
+
+    $('ovlFavorites').replaceChildren(...OVL_GROUPS.favorites.map((id) => {
+      const art = FAV_ART[id]();
+      const card = styleCard(id, 'fcard', `<span class="fpv" aria-hidden="true"><span class="half d"><span class="hl">AMOLED</span>${art}</span><span class="half l"><span class="hl">Frosted</span>${art}</span></span>
+        <span class="tx"><span class="nm"><span class="sc-name"></span><span class="tags"><span class="favtag"></span><span class="on-mark"></span></span></span><span class="ds sc-desc"></span></span>`);
+      card.querySelector('.favtag').textContent = t('overlay.fav');
+      card.querySelector('.sc-desc').textContent = t('ovl.' + id + '.short');
+      return card;
+    }));
+    for (const [group, box] of [['characters', 'ovlCharacters'], ['minimal', 'ovlMinimal']]) {
+      $(box).replaceChildren(...OVL_GROUPS[group].map((id) => {
+        const thumb = OVL_THUMBS[id];
+        return styleCard(id, 'mini', `<span class="thumb" aria-hidden="true">${typeof thumb === 'function' ? thumb() : thumb}</span><span class="sc-name"></span>`);
+      }));
+      $(box).parentElement.querySelector('.gh span').textContent = t('overlay.count').replace('{n}', OVL_GROUPS[group].length);
     }
     paintPolly();
+
+    // The chosen one, in words.
+    $('ovlName').textContent = styleName(ovlStyle);
+    $('ovlFav').hidden = !OVL_GROUPS.favorites.includes(ovlStyle);
+    $('ovlDesc').textContent = t('ovl.' + ovlStyle + '.desc');
+    $('ovlPoints').replaceChildren(...['overlay.point.states', 'ovl.' + ovlStyle + '.point', 'overlay.point.designs'].map((key) => {
+      const li = document.createElement('li');
+      li.textContent = t(key);
+      return li;
+    }));
+    $('ovlCaption').textContent = [styleName(ovlStyle), ovlWorld() === 'dark' ? 'AMOLED Black' : 'Frosted Light', placeName()].join(' · ');
+    $('radioCaseField').hidden = ovlStyle !== 'radio';
+
     // The swatch with the color picker stays: rebuilding it would close the
     // picker while the user drags through the colors.
     const sw = $('accentSwatches'), own = $('ownSwatch');
     sw.querySelectorAll('button').forEach((b) => b.remove());
-    for (const [id, c] of Object.entries(OVL_ACCENTS)) {
+    for (const [id, a] of Object.entries(Look.ACCENTS)) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'swatch' + (id === ovlAccent ? ' active' : '');
-      b.style.background = `linear-gradient(135deg, ${c[0]}, ${c[2]})`;
+      b.style.background = id === 'aurora' ? `linear-gradient(135deg, ${a.bar.slice(0, 3).join(', ')})` : a.bar[0];
       if (id === 'mono') b.style.outline = '1px solid rgba(128,128,128,.35)';
-      b.title = t('acc.' + id);
-      b.setAttribute('aria-label', t('acc.' + id));
+      b.title = accentName(id);
+      b.setAttribute('aria-label', accentName(id));
       b.setAttribute('aria-pressed', String(id === ovlAccent));
-      b.disabled = petrol;
       b.onclick = () => {
         if (id === ovlAccent) return;
         ovlAccent = id; markDirty(); renderOverlayPicker(); pushPreview();
-        ignite(sw.querySelector('.swatch.active'));
+        sw.querySelector('.swatch.active').focus({ preventScroll: true });
       };
       sw.insertBefore(b, own);
     }
     own.classList.toggle('active', ovlAccent === 'custom');
     own.style.setProperty('--own', ovlColor);
-    own.title = t('acc.custom');
+    own.title = accentName('custom');
     $('ownColor').value = ovlColor;
-    $('ownColor').disabled = petrol;
-    $('ownColor').setAttribute('aria-label', t('acc.custom'));
-    // Petrol brings its own colors; the accent still saves and applies in Dark.
-    sw.classList.toggle('muted', petrol);
-    $('accentName').textContent = petrol ? t('acc.own')
-      : t('acc.' + ovlAccent) + (ovlAccent === 'custom' ? ': ' + ovlColor : '');
+    $('ownColor').setAttribute('aria-label', accentName('custom'));
+    $('accentName').textContent = `${t('overlay.accent')} · ${accentName(ovlAccent)}${ovlAccent === 'custom' ? ' ' + ovlColor : ''}`;
+
+    press($('designOptions'), 'value', design);
+    press($('sizeOptions'), 'value', ovlSize);
+    press($('positionOptions'), 'value', ovlPosition);
+    renderStates();
   }
   function pickOwnColor() {
-    const was = ovlAccent;
     ovlAccent = 'custom'; ovlColor = $('ownColor').value.toLowerCase();
     markDirty(); renderOverlayPicker(); pushPreview();
-    if (was !== 'custom') ignite($('ownSwatch'));
   }
   $('ownColor').addEventListener('click', () => { if (ovlAccent !== 'custom') pickOwnColor(); });
   $('ownColor').addEventListener('input', pickOwnColor);
-  $('radioCaseSelect').onchange = () => { ovlCase = $('radioCaseSelect').value; markDirty(); renderOverlayPicker(); pushPreview(); };
-  $('overlaySizeSelect').addEventListener('change', pushPreview);
+  $('radioCaseSelect').onchange = () => { ovlCase = $('radioCaseSelect').value; renderOverlayPicker(); pushPreview(); };
+  const pickOne = (root, run) => root.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    run(b.dataset.value);
+    markDirty(); renderOverlayPicker(); pushPreview();
+  });
+  pickOne($('sizeOptions'), (v) => { ovlSize = v; });
+  pickOne($('positionOptions'), (v) => { ovlPosition = v; });
+  pickOne($('designOptions'), (v) => { design = v; applyDesign(); });
+  $('ovlFilter').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $('styleGrid').dataset.show = b.dataset.show;
+    press($('ovlFilter'), 'show', b.dataset.show);
+  });
 
   // The preview iframe runs overlay.html in demo mode (no preload there, so
-  // it can't touch IPC). Loaded on first visit, paused while hidden.
-  let previewLoaded = false;
+  // it can't touch IPC). Loaded on first visit, paused while hidden. It holds
+  // one moment of a dictation, or plays all of it ('').
+  let previewLoaded = false, previewState = 'speaking';
   const overlayPaneActive = () => $('pane-overlay').classList.contains('active');
-  function pushPreview() {
+  function pushPreview(replay) {
     const f = $('ovlPreview');
     if (!previewLoaded || !f.contentWindow) return;
     f.contentWindow.postMessage({
       type: 'notype-demo', style: ovlStyle, accent: ovlAccent, color: ovlColor, world: ovlWorld(), lang: uiLang,
-      size: $('overlaySizeSelect').value, radio: ovlCase,
+      size: ovlSize, radio: ovlCase, position: ovlPosition, state: previewState, replay: replay === true,
       preview: $('livePreviewToggle').checked, paused: !overlayPaneActive(),
     }, '*');
   }
-  function fitStage() {
-    const w = $('ovlStage').clientWidth;
-    // 860: the widest style at size Large still fits
-    if (w) $('ovlStage').style.setProperty('--s', Math.min(1, w / 860).toFixed(4));
+  function renderStates() {
+    press($('ovlStates'), 'state', previewState);
+    $('ovlPlay').textContent = t(previewState ? 'overlay.play' : 'overlay.stop');
+    $('ovlPlay').setAttribute('aria-pressed', String(!previewState));
   }
+  $('ovlStates').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    previewState = b.dataset.state;
+    renderStates(); pushPreview(true);
+  });
+  $('ovlPlay').onclick = () => {
+    previewState = previewState ? '' : 'speaking';
+    renderStates(); pushPreview(true);
+  };
   function showPreview() {
-    fitStage();
     const f = $('ovlPreview');
     if (f.getAttribute('src')) { pushPreview(); return; }
     f.addEventListener('load', () => { previewLoaded = true; pushPreview(); }, { once: true });
-    f.src = `overlay.html?demo=1&style=${ovlStyle}&accent=${ovlAccent}&world=${ovlWorld()}&lang=${uiLang}`;
+    f.src = 'overlay.html?' + new URLSearchParams({
+      demo: 1, scene: 1, style: ovlStyle, accent: ovlAccent, color: ovlColor, world: ovlWorld(), lang: uiLang,
+      size: ovlSize, radio: ovlCase, position: ovlPosition, state: previewState,
+    });
   }
-  window.addEventListener('resize', fitStage);
-  $('livePreviewToggle').addEventListener('change', pushPreview);
+  $('livePreviewToggle').addEventListener('change', () => pushPreview(true));
   renderOverlayPicker();
 
   // ── Agent hotkey: "Send test" ──
-  // Posts a fixed test body with the URL and token as typed (saved or not).
+  // Posts a fixed test body with the URL and token as typed.
   // The answer is the remote server's text: textContent only.
   let agentTestTimer = null;
   function showAgentTest(text, kind) {
@@ -2702,10 +2566,14 @@
 
   // ── Populate from config ──
   function applyConfig(cfg) {
-    // A later `config` push (backend restart, second reply) must not wipe
-    // edits the user hasn't saved yet.
-    if (configApplied && dirty) return;
+    if (configApplied) {
+      // In the middle of a change: that one first, then ask again.
+      if (saveTimer || recordingHotkey) { configWaits = true; return; }
+      // Nothing new (a restarted backend sends it again): leave the form alone.
+      if (Object.keys({ ...currentConfig, ...cfg }).every((key) => same(cfg[key], currentConfig[key]))) return;
+    }
     currentConfig = cfg;
+    stored = null;
     applyI18n(cfg.app_language || 'de');
     renderModelStatus();
     $('appLangSelect').value = I18N[cfg.app_language] ? cfg.app_language : 'de';
@@ -2731,17 +2599,18 @@
     selectedModel = cfg.model_size || 'small';
     renderModels();
     window.notype.listModels();
-    $('designSelect').value = ['dark', 'light', 'system'].includes(cfg.overlay_theme) ? cfg.overlay_theme : 'system';
+    design = ['dark', 'light', 'system'].includes(cfg.overlay_theme) ? cfg.overlay_theme : 'system';
     applyDesign();
     {
       const st = OVL_LEGACY[cfg.overlay_style] || cfg.overlay_style;
-      ovlStyle = OVL_STYLES.includes(st) ? st : 'amoled';
-      ovlAccent = OVL_ACCENTS[cfg.overlay_accent] || cfg.overlay_accent === 'custom' ? cfg.overlay_accent : 'mint';
+      ovlStyle = OVL_STYLES.includes(st) ? st : OVL_STYLES[0];
+      ovlAccent = Object.hasOwn(Look.ACCENTS, cfg.overlay_accent) || cfg.overlay_accent === 'custom' ? cfg.overlay_accent : 'mint';
       ovlColor = Look.isColor(cfg.overlay_color) ? cfg.overlay_color.toLowerCase() : Look.DEFAULT_COLOR;
       ovlCase = Look.RADIO_CASES.includes(cfg.overlay_radio_case) ? cfg.overlay_radio_case : 'auto';
       $('radioCaseSelect').value = ovlCase;
-      $('overlaySizeSelect').value = cfg.overlay_size in Look.SIZES ? cfg.overlay_size : 'normal';
-      $('overlayPositionSelect').value = cfg.overlay_position || OVL_LEGACY_POS[cfg.overlay_style] || 'bottom';
+      ovlSize = Object.hasOwn(Look.SIZES, cfg.overlay_size) ? cfg.overlay_size : 'normal';
+      const at = cfg.overlay_position || OVL_LEGACY_POS[cfg.overlay_style];
+      ovlPosition = ['bottom', 'top', 'center'].includes(at) ? at : 'bottom';
       $('soundsToggle').checked = cfg.overlay_sounds !== false;
       renderOverlayPicker();
     }
@@ -2765,8 +2634,8 @@
     $('insertMethodSelect').value = cfg.insert_method || 'auto';
     $('micReadyToggle').checked = cfg.mic_keep_ready !== false;
     $('muteToggle').checked = cfg.mute_while_dictating === true;
-    $('rescueToggle').checked = cfg.rescue_audio !== false;
-    $('keepDictationsToggle').checked = cfg.keep_dictations !== false;
+    setKept(KEPT.rescue, cfg.rescue_audio !== false);
+    setKept(KEPT.keep, cfg.keep_dictations !== false);
     tell('load', cfg);
 
     // Performance
@@ -2791,56 +2660,53 @@
     // Refresh Ollama status
     window.notype.ollamaStatus();
     configApplied = true;
-    dirty = false; dirtyOther = false;
-    $('saveBtn').classList.remove('dirty');
+    stored = readForm();
     pushPreview();
   }
 
-  // Live language switch (before saving)
+  // The language changes in this window right away
   $('appLangSelect').onchange = () => {
     applyI18n($('appLangSelect').value);
     renderModels(); renderModelStatus(); renderOverlayPicker(); pushPreview();
     renderLangs(); renderSpoken();
-    if (!ollamaBusy) { if (llmPending()) renderOllamaStatus({}); else window.notype.ollamaStatus(); }
+    if (!ollamaBusy) window.notype.ollamaStatus();
     tell('language');
   };
 
-  // ── Save ──
-  // Switching off keeping dictations deletes what is stored, so it asks first
-  // and names how many. Without any stored there is nothing to ask.
-  let keepOffGo = null;
-  function requestSave(after) {
-    const finish = () => { saveSettings(); if (after) after(); };
-    const turningOff = currentConfig.keep_dictations !== false && !$('keepDictationsToggle').checked;
-    if (!turningOff) { finish(); return; }
-    window.notype.dictationsCount().then((n) => {
-      if (!n) { finish(); return; }
-      if ($('keepOffDlg').open) return;
-      keepOffGo = finish;
-      $('keepOffDesc').textContent = n === 1 ? t('keepOff.one') : t('keepOff.many').replace('{n}', n);
+  // ── Keeping dictations and recordings ──
+  // Switching one of these off deletes what is stored, so it asks first and
+  // names how many. Without any stored there is nothing to ask.
+  const KEPT = {
+    keep: { box: $('keepDictationsToggle'), text: 'keepOff', on: true, count: () => window.notype.dictationsCount() },
+    rescue: { box: $('rescueToggle'), text: 'rescueOff', on: true, count: () => window.notype.recordingsCount() },
+  };
+  let keptAsked = null, keepOffSure = false;
+  function setKept(kept, on) { kept.on = kept.box.checked = on; }
+  for (const kept of Object.values(KEPT)) {
+    kept.box.addEventListener('change', async () => {
+      if (kept.box.checked) { setKept(kept, true); markDirty(); return; }
+      const n = await kept.count();
+      if (kept.box.checked || $('keepOffDlg').open) return;
+      if (!n) { setKept(kept, false); markDirty(); return; }
+      keptAsked = kept;
+      keepOffSure = false;
+      $('keepOffTitle').textContent = t(kept.text + '.title');
+      $('keepOffDesc').textContent = t(kept.text + (n === 1 ? '.one' : '.many')).replace('{n}', n);
       $('keepOffDlg').showModal();
     });
   }
-  $('keepOffGo').onclick = () => {
-    const go = keepOffGo;
-    keepOffGo = null;
-    $('keepOffDlg').close();
-    if (go) go();
-  };
+  $('keepOffGo').onclick = () => { keepOffSure = true; $('keepOffDlg').close(); };
   $('keepOffCancel').onclick = () => $('keepOffDlg').close();
-  // Keep, Esc: nothing is saved and the switch goes back on.
+  // Keep, Esc: nothing is deleted and the switch goes back on.
   $('keepOffDlg').addEventListener('close', () => {
-    if (keepOffGo) {
-      $('keepDictationsToggle').checked = true;
-      if (!dirtyOther) { dirty = false; $('saveBtn').classList.remove('dirty'); }
-    }
-    keepOffGo = null;
+    setKept(keptAsked, keepOffSure ? false : keptAsked.on);
+    if (keepOffSure) markDirty();
   });
-  $('saveBtn').onclick = () => requestSave();
 
-  function saveSettings() {
-    const micVal = $('micSelect').value;
-    const newConfig = {
+  // Everything the form says right now, as it is stored. Asked at every
+  // change, so reading it changes nothing.
+  function readForm() {
+    const out = {
       app_language: $('appLangSelect').value,
       hotkey: hotkeyOf('hotkey'),
       mode: $('modeSelect').value,
@@ -2857,13 +2723,13 @@
       auto_language_detect: $('autoLangToggle').checked,
       spoken_punctuation: $('spokenToggle').checked,
       model_size: selectedModel,
-      overlay_theme: $('designSelect').value,
+      overlay_theme: design,
       overlay_style: ovlStyle,
       overlay_accent: ovlAccent,
       overlay_color: ovlColor,
-      overlay_size: $('overlaySizeSelect').value,
+      overlay_size: ovlSize,
       overlay_radio_case: ovlCase,
-      overlay_position: $('overlayPositionSelect').value,
+      overlay_position: ovlPosition,
       overlay_sounds: $('soundsToggle').checked,
       gpu_safe_mode: $('gpuSafeModeToggle').checked,
       cleanup_mode: $('cleanupSelect').value,
@@ -2875,58 +2741,38 @@
       insert_method: $('insertMethodSelect').value,
       // By name: a PortAudio index points at another device once one is
       // plugged in or out. The backend looks the name up per dictation.
-      mic_device_name: micVal === '' ? null : micVal,
-      mic_device_index: null,
+      mic_device_name: $('micSelect').value || null,
       mic_keep_ready: $('micReadyToggle').checked,
       mute_while_dictating: $('muteToggle').checked,
-      rescue_audio: $('rescueToggle').checked,
-      keep_dictations: $('keepDictationsToggle').checked,
+      rescue_audio: KEPT.rescue.on,
+      keep_dictations: KEPT.keep.on,
       beam_size: $('beamSelect').value,
       compute_type: $('computeSelect').value,
       vad_sensitivity: parseInt($('vadSlider').value),
-      first_run_complete: true,
     };
-    tell('save', newConfig);
-    window.notype.saveConfig(newConfig);
-    currentConfig = { ...currentConfig, ...newConfig };
-    dirty = false; dirtyOther = false;
-    $('saveBtn').classList.remove('dirty');
-    // A newly picked AI model: now the status can say whether it's there.
-    setTimeout(() => window.notype.ollamaStatus(), 150);
-    // Honest confirmation: the main process writes settings.json synchronously
-    // on 'save-config', so by the time this renders the save is on disk,
-    // even if the backend is down and can't be told yet. The window stays.
-    const btn = $('saveBtn');
-    btn.textContent = t('save.done');
-    btn.classList.add('saved');
-    btn.disabled = true;
-    clearTimeout(saveDoneTimer);
-    saveDoneTimer = setTimeout(() => { btn.textContent = t('save'); btn.classList.remove('saved'); btn.disabled = false; }, 1600);
+    tell('save', out);
+    return out;
   }
-  let saveDoneTimer = null;
 
   // VAD slider live value
   $('vadSlider').oninput = () => {
     $('vadValue').textContent = $('vadSlider').value + ' ms';
   };
 
-  // ── Design (Dark / Petrol / like Windows) ──
-  // The choice applies right away in this window and the preview; the other
-  // windows follow once it's saved (main broadcasts 'set-theme').
+  // ── Design (Dark · AMOLED, Frosted Light, or like Windows) ──
+  // The choice shows right away in this window and the preview; the other
+  // windows follow once it is stored (main broadcasts 'set-theme').
   const sysDark = window.matchMedia('(prefers-color-scheme: dark)');
   function applyDesign() {
-    const v = $('designSelect').value;
-    const dark = v === 'dark' || (v === 'system' && sysDark.matches);
+    const dark = design === 'dark' || (design === 'system' && sysDark.matches);
     if ((document.documentElement.dataset.theme === 'dark') === dark) return;
     document.documentElement.dataset.theme = dark ? 'dark' : '';
     renderOverlayPicker(); pushPreview();
   }
-  $('designSelect').onchange = applyDesign;
   sysDark.addEventListener('change', applyDesign);
   if (window.notype && window.notype.onSetTheme) {
-    // Main's word counts until the user picks something here.
     window.notype.onSetTheme((theme) => {
-      if (dirty) return;
+      if (saveTimer) return;   // the user has just picked another one
       document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : '';
       renderOverlayPicker(); pushPreview();
     });
@@ -2976,7 +2822,7 @@
   let extFailed = '';      // why the last step didn't work
   const fillText = (key, values) => t(key).replace(/\{(\w+)\}/g, (_, k) => values[k] || '');
   // A name or description is a text or one per language. Chosen here, since
-  // the language can change before it is saved.
+  // the language can change while this window is open.
   const extText = (v) => (v && typeof v === 'object' ? v[uiLang] || v.de || v.en : v) || '';
 
   function extButton(id, key, run, kind = 'btn-sm') {
@@ -2998,16 +2844,20 @@
       words.append(d);
       return d;
     };
-    const label = line('field-label', extText(x.name) || x.id);
-    if (x.version && !x.library) {   // one from the library has NoType's
-      const v = document.createElement('span');
-      v.className = 'ext-version'; v.textContent = x.version;
-      label.append(' ', v);
-    }
+    line('field-label', extText(x.name) || x.id);
     if (extText(x.description)) line('field-desc', extText(x.description));
     if (extRemoving === x.id) line('field-desc warn', t('ext.removeAsk'));
     else if (x.next) line('field-desc hint', fillText('ext.next.' + x.next, { version: x.nextVersion }));
     else if (x.state === 'error') line('field-desc warn', t('ext.err.' + (x.error || 'start')));
+
+    // Version and removing go below the words, away from the switch. One from
+    // the library has NoType's version.
+    const foot = line('ext-foot', '');
+    if (x.version && !x.library) {
+      const v = document.createElement('span');
+      v.className = 'ext-version'; v.textContent = `Version ${x.version}`;
+      foot.append(v);
+    }
 
     const actions = document.createElement('div');
     actions.className = 'ext-actions';
@@ -3027,14 +2877,19 @@
         actions.append(extButton('ext-open-' + x.id, 'ext.open', () => extDo('open', x.id)));
       }
       if (x.installed) {
-        actions.append(extButton('ext-remove-' + x.id, 'ext.remove', () => {
+        foot.append(extButton('ext-remove-' + x.id, 'ext.remove', () => {
           extRemoving = x.id;
           renderExtensions();
           $('ext-keep-' + x.id).focus();
-        }));
+        }, 'link-btn'));
       }
       if (!x.error) {
-        const toggle = document.createElement('label');
+        const wrap = document.createElement('label');
+        wrap.className = 'ext-switch';
+        const says = document.createElement('span');
+        says.className = 'says'; says.textContent = t(x.wanted ? 'ext.on' : 'ext.off');
+        says.setAttribute('aria-hidden', 'true');   // the box says it too
+        const toggle = document.createElement('span');
         toggle.className = 'toggle';
         const box = document.createElement('input');
         box.type = 'checkbox'; box.id = 'ext-on-' + x.id; box.checked = x.wanted;
@@ -3042,9 +2897,11 @@
         const slider = document.createElement('span');
         slider.className = 'slider';
         toggle.append(box, slider);
-        actions.append(toggle);
+        wrap.append(says, toggle);
+        actions.append(wrap);
       }
     }
+    if (!foot.childNodes.length) foot.remove();
     row.append(icon, words, actions);
     return row;
   }
@@ -3094,10 +2951,7 @@
   $('extGuideBtn').onclick = () => extDo('guide');
   $('extCancelBtn').onclick = () => { extPack = null; renderExtensions(); $('extPickBtn').focus(); };
   $('extInstallBtn').onclick = () => extDo('install').then(() => (extState.restart ? $('extRestartBtn') : $('extPickBtn')).focus());
-  $('extRestartBtn').onclick = () => {
-    const restart = () => window.notype.restartApp();
-    if (dirty) askUnsaved(restart); else restart();
-  };
+  $('extRestartBtn').onclick = () => { saveChanges(); window.notype.restartApp(); };
 
   // A list of entries to write, one row each, in `root`.
   // columns: [{ key, title, example, lines, width, tool }]; title and example
@@ -3213,13 +3067,14 @@
       for (const lang of Object.keys(I18N)) I18N[lang] = { ...(byLanguage[lang] || byLanguage.en), ...I18N[lang] };
     },
     // A section of its own with its entry in the side. before: the one it comes
-    // in front of. Without an icon it shows the one of the extension `name`.
+    // in front of, else it is the last. Without an icon it shows the one of the
+    // extension `name`.
     addPane({ name, title, icon, markup, before }) {
       const nav = document.createElement('button');
       nav.className = 'nav-item';
       nav.dataset.pane = name;
       nav.innerHTML = `<span class="nav-ico">${icon || window.NoTypeExtensions.iconOf(name)}</span><span data-i18n="${title}"></span>`;
-      const side = document.querySelector('.sidebar');
+      const side = $('navExtensions');
       side.insertBefore(nav, (before && side.querySelector(`[data-pane="${before}"]`)) || null);
       const pane = document.createElement('section');
       pane.className = 'pane';
@@ -3229,8 +3084,8 @@
       labelControls(pane);
       return pane;
     },
-    // 'load' (cfg): show what is stored; 'save' (out): add your keys to it;
-    // 'language': the texts on screen changed.
+    // 'load' (cfg): show what is stored; 'save' (out): add your keys to it, at
+    // every change, so only read; 'language': the texts on screen changed.
     on: (what, run) => listeners[what].push(run),
   };
 
@@ -3271,8 +3126,9 @@
     }
     window.notype.onDevices((devices) => {
       const sel = $('micSelect');
-      // Keep the choice the user is editing across a re-list.
-      const picked = dirty ? sel.value : null;
+      // Keep the choice the user has just made across a re-list. Before the
+      // first list there was nothing to choose.
+      const picked = saveTimer && sel.options.length > 1 ? sel.value : null;
       // Keep "Standard" option, remove rest
       while (sel.options.length > 1) sel.remove(1);
       devices.forEach(d => {
@@ -3287,8 +3143,8 @@
         const legacy = devices.find(d => d.index === currentConfig.mic_device_index);
         if (legacy) want = legacy.name;
       }
-      // The chosen mic is unplugged right now: keep it listed, so opening
-      // and saving the settings doesn't quietly switch to the default.
+      // The chosen mic is unplugged right now: keep it listed, so another
+      // change doesn't quietly switch to the default.
       if (want && !devices.some(d => d.name === want)) {
         const opt = document.createElement('option');
         opt.value = want;
@@ -3296,6 +3152,8 @@
         sel.appendChild(opt);
       }
       sel.value = want;
+      // Listed only now: not a change.
+      if (stored && picked == null) stored.mic_device_name = want || null;
     });
     let lastOllamaMsg = '';
     window.notype.onOllamaProgress((p) => {

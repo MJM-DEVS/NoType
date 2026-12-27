@@ -6,556 +6,439 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NoType · Einrichtung</title>
+<link rel="stylesheet" href="theme.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  /* Quicksand (OFL), display type of the Dark world. */
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-  }
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-  }
-
-  :root {
-    --gas: #00d4aa;   /* the overlay colour; main.js sends the user's pick */
-    --bg: #eef2f1;
-    --fg: #16211f;
-    --fg-muted: #2a3836;
-    --fg-dim: #566664;
-    --accent: #0e6e6b;
-    --card-bg: #f7f9f8;
-    --card-border: rgba(20, 70, 70, 0.12);
-    --input-bg: #fcfdfd;
-    --input-border: rgba(20, 70, 70, 0.2);
-    --input-border-hover: rgba(20, 70, 70, 0.42);
-    --input-focus: #0e6e6b;
-    --hover-bg: rgba(14, 110, 107, 0.08);
-    --toggle-off: rgba(20, 70, 70, 0.22);
-    --toggle-knob: #fcfdfd;
-    --save-bg: #0e6e6b;
-    --save-bg-hover: #0b5c5a;
-    --save-fg: #f7f9f8;
-    --bar-track: rgba(20, 70, 70, 0.12);
-    --meter: linear-gradient(90deg, #1b8a85, #6fb3ae);
-    --ok-text: #0b5c5a;
-    --warn: #8f5418;
-    --danger: #a63d24;
-    --shadow: rgba(12, 32, 32, 0.22);
-  }
-  /* Dark: Neon-Werkstatt. A flat soot wall; what is on glows like a tube in
-     the overlay's gas colour, what is off is cold, pale glass. */
-  [data-theme="dark"] {
-    --bg: #0f0e0d;
-    --fg: #f1ebe1;
-    --fg-muted: #d6cec1;
-    --fg-dim: #a39a8c;
-    --accent: var(--gas);
-    --card-bg: #171513;
-    --card-border: rgba(241, 235, 225, 0.08);
-    --input-bg: #1d1a17;
-    --input-border: rgba(241, 235, 225, 0.14);
-    --input-border-hover: rgba(241, 235, 225, 0.30);
-    --input-focus: var(--gas);
-    --hover-bg: rgba(241, 235, 225, 0.06);
-    --toggle-off: rgba(241, 235, 225, 0.16);
-    --toggle-knob: var(--core);
-    --save-bg: transparent;
-    --save-bg-hover: transparent;
-    --save-fg: var(--core);
-    --bar-track: rgba(241, 235, 225, 0.08);
-    --meter: var(--core);
-    --ok-text: #4ade80;
-    --warn: #ffb547;
-    --danger: #ff6b5e;
-    --shadow: rgba(0,0,0,0.4);
-    --glass: rgba(241, 235, 225, 0.42);
-    --core: color-mix(in srgb, var(--gas) 45%, #fff);
-    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent), 0 0 9px color-mix(in srgb, var(--gas) 55%, transparent), 0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
-    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
-                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
-  }
-
   body {
-    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    height: 100vh; overflow: hidden; display: flex; flex-direction: column; user-select: none;
     background: var(--bg); color: var(--fg);
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--toggle-off); border-radius: 3px; }
+  button { font: inherit; }
 
-  /* ── Chrome ── */
   .titlebar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 20px; -webkit-app-region: drag; flex: 0 0 auto;
-    border-bottom: 1px solid var(--card-border);
+    flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 20px;
+    background: var(--side); border-bottom: 1px solid var(--card-border); -webkit-app-region: drag;
   }
-  .titlebar h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
-  .titlebar .skip {
-    -webkit-app-region: no-drag; border: none; background: none; cursor: pointer;
-    color: var(--fg-dim); font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px;
-    transition: all 0.15s;
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+  .brand .lit { color: var(--accent); }
+  .logo { width: 22px; height: 22px; flex: none; display: block; }
+  .logo rect { fill: var(--accent-fill); }
+  .logo path { fill: var(--on-accent); }
+  .logo path + path { fill: none; stroke: var(--on-accent); }
+  .skip {
+    -webkit-app-region: no-drag; padding: 6px 10px; border: none; border-radius: 8px; background: none; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--fg-dim); transition: background 0.15s, color 0.15s;
   }
-  .titlebar .skip:hover { background: var(--hover-bg); color: var(--fg); }
-  .steps-nav { display: flex; gap: 6px; justify-content: center; padding: 14px 0 0; flex: 0 0 auto; }
-  .steps-nav i { width: 6px; height: 6px; border-radius: 3px; background: var(--toggle-off); transition: all 0.25s; }
-  .steps-nav i.done { background: var(--accent); opacity: 0.45; }
-  .steps-nav i.on { background: var(--accent); width: 18px; }
+  .skip:hover { background: var(--hover-bg); color: var(--fg); }
 
-  .content { flex: 1 1 auto; overflow-y: auto; padding: 20px 40px 12px; display: flex; flex-direction: column; }
-  .step { display: none; flex-direction: column; gap: 16px; animation: stepIn 0.3s ease; }
+  .setup { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: clamp(232px, 25vw, 340px) minmax(0, 1fr); }
+
+  /* ── The five steps ── */
+  .rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 30px 22px 22px; background: var(--side); border-right: 1px solid var(--card-border); }
+  .rail > * { flex: 0 0 auto; }
+  .rail h2 { padding: 0 12px; margin-bottom: 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-dim); }
+  .rail ol { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .rail li button {
+    display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 12px; border: none; border-radius: 12px;
+    background: none; text-align: left; color: var(--fg-muted); cursor: pointer; transition: background 0.15s;
+  }
+  .rail li button:disabled { cursor: default; }
+  .rail li button:not(:disabled):hover { background: var(--hover-bg); }
+  .rail li button[aria-current="step"] { background: var(--active-bg); }
+  .num {
+    flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%;
+    border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; color: var(--fg-dim); font-variant-numeric: tabular-nums;
+  }
+  .num svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .done .num { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+  [aria-current="step"] .num { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
+  .rail li b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .rail li :is(.done, [aria-current="step"]) b { color: var(--fg); }
+  .rail li .is { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--fg-dim); overflow-wrap: anywhere; }
+  .local { margin-top: auto; padding: 14px; border: 1px solid var(--card-border); border-radius: 14px; background: var(--card-bg); }
+  .local b { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); }
+  .local p { margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--fg-muted); }
+
+  /* ── The step itself ── */
+  .stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; container: stage / inline-size; }
+  [data-theme="dark"] .stage { background: radial-gradient(700px 380px at 82% 6%, color-mix(in srgb, var(--gas) 7%, transparent), transparent 64%); }
+  .content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 40px 48px 20px; display: flex; flex-direction: column; }
+  .step { display: none; flex: 1 0 auto; flex-direction: column; gap: 18px; width: 100%; max-width: 980px; }
   .step.active { display: flex; }
-  @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
-  .lead { font-size: 13.5px; line-height: 1.55; color: var(--fg-muted); max-width: 580px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .step.active { animation: step-in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+  }
+  .kicker { font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .step h1 { margin-top: 10px; font-size: 30px; font-weight: 620; line-height: 1.12; letter-spacing: -0.03em; }
+  .lead { margin-top: 10px; max-width: 62ch; font-size: 15px; line-height: 1.55; color: var(--fg-muted); }
+  .lead kbd { padding: 3px 7px; }
 
-  .footer {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 40px 18px; border-top: 1px solid var(--card-border); flex: 0 0 auto;
+  .hero { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 36px; align-items: center; }
+  .hero h1 { margin-top: 12px; font-size: clamp(32px, 5cqi, 42px); line-height: 1.05; letter-spacing: -0.035em; }
+  .hero .lead { margin-top: 14px; font-size: 16px; }
+  .langs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .langs button {
+    display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; cursor: pointer;
+    border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-2); font-size: 14.5px; font-weight: 550; color: var(--fg-muted);
+    transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
   }
-  .btn {
-    padding: 10px 22px; border-radius: 10px; cursor: pointer;
-    border: 1px solid var(--input-border); background: var(--input-bg); color: var(--fg-muted);
-    font: inherit; font-size: 13px; font-weight: 600; transition: all 0.15s;
-  }
-  .btn:hover { background: var(--hover-bg); }
-  .btn.primary { background: var(--save-bg); color: var(--save-fg); border-color: transparent; letter-spacing: 0.3px; }
-  .btn.primary:hover { background: var(--save-bg-hover); }
-  .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+  .langs button:hover { border-color: var(--input-border-hover); color: var(--fg); }
+  .langs button.on { border-color: var(--accent-line); color: var(--fg); box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 5px var(--accent-soft); }
+  .langs button.on::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-line); }
+  .privacy { display: flex; align-items: flex-start; gap: 10px; margin-top: 24px; max-width: 480px; font-size: 13px; line-height: 1.45; color: var(--fg-dim); }
+  .privacy svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ── Shared bits (same look as settings.html) ── */
-  .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 18px; }
-  .field {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 10px 0; border-bottom: 1px solid var(--card-border);
+  /* What dictating looks like: Polly, or one of the others in small. */
+  .scene { position: relative; height: 440px; max-height: 62vh; min-height: 330px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--card-border); border-radius: 22px; background: var(--card-bg); }
+  .cap { font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-dim); }
+  .scene > .cap { padding: 16px 18px 0; }
+  .scene-play { position: relative; flex: 1 1 auto; min-height: 0; }
+  .scene-play iframe { position: absolute; inset: 10px 0 0; width: 100%; height: calc(100% - 10px); border: 0; pointer-events: none; }
+  #sceneBird { position: absolute; left: 16px; bottom: 14px; width: 184px; height: 211px; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.28)); }
+  .bubble {
+    position: absolute; left: 184px; right: 16px; bottom: 66px; min-height: 78px; padding: 10px 14px 10px 16px; display: flex; align-items: center; gap: 11px;
+    border-radius: 22px; background: var(--bg-solid); box-shadow: inset 0 0 0 1px var(--line-2), 0 14px 30px -8px rgba(0, 0, 0, 0.35);
   }
-  .field:last-child { border-bottom: none; }
-  .field > div:first-child { flex: 1 1 auto; min-width: 0; }
-  .field-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
-  .field-desc { font-size: 12px; color: var(--fg-dim); margin-top: 2px; overflow-wrap: anywhere; }
-  select {
-    appearance: none; background-color: var(--input-bg);
-    border: 1px solid var(--input-border); border-radius: 8px;
-    padding: 8px 32px 8px 12px; font-size: 13px; font-family: inherit;
-    color: var(--fg); cursor: pointer; outline: none; width: 300px; max-width: 100%;
-    text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23566664' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 12px center;
+  [data-theme="dark"] .bubble { background: #000; }
+  .bubble::before {
+    content: ''; position: absolute; left: -6px; top: 50%; width: 13px; height: 13px; border-radius: 2px;
+    background: inherit; box-shadow: inset 1px -1px 0 0 var(--line-2); transform: translateY(-50%) rotate(45deg);
   }
-  select:hover { border-color: var(--input-border-hover); }
-  [data-theme="dark"] select option { background: #1d1a17; color: #f1ebe1; }
-  .btn-sm {
-    padding: 8px 14px; border: 1px solid var(--input-border); background: var(--input-bg);
-    border-radius: 8px; font-size: 12px; font-family: inherit; cursor: pointer;
-    color: var(--fg-muted); transition: all 0.15s; flex-shrink: 0;
+  .bubble .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--fg); }
+  .bubble .tx.dim { color: var(--fg-dim); }
+  .bubble time { font-size: 12px; color: var(--fg-dim); }
+  .wave { flex: none; display: flex; align-items: center; gap: 3px; width: 33px; height: 22px; }
+  .wave i { width: 3px; height: 4px; border-radius: 2px; background: var(--accent-line); }
+  .wave svg { width: 20px; height: 20px; margin: 0 auto; fill: none; stroke: var(--accent-line); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .scene-pick { padding: 13px 18px 15px; border-top: 1px solid var(--card-border); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .chips button {
+    display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; cursor: pointer;
+    border: 1px solid var(--line-2); border-radius: 8px; background: transparent; font-size: 12.5px; font-weight: 500; color: var(--fg-muted);
+    transition: border-color 0.15s, color 0.15s;
   }
-  .btn-sm:hover { border-color: var(--input-focus); background: var(--hover-bg); }
+  .chips button:hover { border-color: var(--input-border-hover); color: var(--fg); }
+  .chips button[aria-pressed="true"] { border-color: var(--accent-line); color: var(--fg); }
+  .chips canvas { width: 17px; height: 20px; }
 
-  /* ── Welcome ── */
-  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-top: 14px; }
-  .hero img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 28%, transparent); }
-  .seg { display: inline-flex; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; padding: 3px; gap: 3px; }
-  .seg button {
-    border: none; background: none; color: var(--fg-muted); font: inherit; font-size: 12.5px; font-weight: 600;
-    padding: 7px 16px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
-  }
-  .seg button.on { background: var(--accent); color: var(--save-fg); }
-  .privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--fg-dim); max-width: 520px; text-align: left; line-height: 1.5; }
-  .privacy svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
-
-  /* ── Mic ── */
-  .meter { background: var(--bar-track); border-radius: 6px; height: 10px; overflow: hidden; }
-  .meter > div { height: 100%; width: 0%; background: var(--meter); border-radius: 6px; transition: width 0.08s ease-out; }
+  /* ── Parts of the other steps ── */
+  .card { border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); padding: 4px 20px; }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; }
+  .field + .field { border-top: 1px solid var(--card-border); }
+  .field > div:first-child { min-width: 0; }
+  .field.col { flex-direction: column; align-items: stretch; gap: 11px; }
+  .field-label { font-size: 14px; font-weight: 500; color: var(--fg); }
+  .field-desc { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
+  .field-desc.hint { color: var(--fg); }
+  .field-desc.warn { color: var(--warn); }
+  .field select { flex: 0 1 300px; }
+  .meter { height: 10px; border-radius: 6px; background: var(--bar-track); overflow: hidden; }
+  .meter > div { width: 0%; height: 100%; border-radius: 6px; background: var(--meter); transition: width 0.08s ease-out; }
   .meter.err > div { background: var(--danger); }
 
-  /* ── Hotkey ── */
-  .hotkey-display { display: flex; align-items: center; gap: 8px; flex-shrink: 1; min-width: 0; }
-  .hotkey-value {
-    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
-    min-height: 34px; padding: 0 2px; min-width: 0;
-    border: 1px solid transparent; border-radius: 8px;
-    font-size: 12px; color: var(--fg-dim);
-    white-space: nowrap; overflow: hidden;
+  .hotkey-display { display: flex; align-items: center; gap: 10px; flex: none; }
+  .hotkey-value { display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 4px 6px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; }
+  .hotkey-value kbd { min-width: 34px; padding: 8px 11px; font-size: 13px; }
+  .hotkey-value.recording { padding: 4px 12px; border-color: var(--accent-line); color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hotkey-value.recording { animation: hotkey-pulse 1.2s infinite; }
+    @keyframes hotkey-pulse { 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
   }
-  /* Waiting for a combo: accent, not red (nothing is wrong yet). */
-  .hotkey-value.recording { border-color: var(--accent); color: var(--accent); padding: 0 10px; animation: hotkey-pulse 1.2s infinite; }
-  @keyframes hotkey-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 22%, transparent); }
-    50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
-  }
-  @media (prefers-reduced-motion: reduce) { .hotkey-value.recording { animation: none; } }
-  /* The row's description carries the capture hints. */
-  .field-desc.hint { color: var(--accent); }
-  .field-desc.warn { color: var(--warn); }
-  .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .mode-card {
-    border: 1px solid var(--input-border); background: var(--input-bg); border-radius: 12px;
-    padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; outline: none;
-    transition: border-color 0.15s, box-shadow 0.15s; position: relative;
-  }
-  .mode-card:hover { border-color: var(--input-border-hover); }
-  .mode-card:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-  .mode-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .mode-card.selected::after {
-    content: ''; position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  .mode-card b { font-size: 13px; font-weight: 600; padding-right: 16px; }
-  .mode-card span { font-size: 12px; color: var(--fg-dim); line-height: 1.45; }
 
-  /* ── Test ── */
-  .status-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
-    padding: 6px 12px; border-radius: 99px; background: var(--hover-bg); color: var(--fg-muted);
-  }
-  .status-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--fg-dim); flex: 0 0 auto; }
-  .status-pill.loading i { background: var(--warn); animation: blink 1s infinite; }
-  .status-pill.ready i { background: var(--accent); }
-  .status-pill.recording i { background: var(--danger); animation: blink 0.8s infinite; }
-  .status-pill.processing i { background: var(--accent); animation: blink 0.6s infinite; }
-  .status-pill.done i { background: var(--accent); }
-  .status-pill.failed { color: var(--danger); }
-  .status-pill.failed i { background: var(--danger); }
-  @keyframes blink { 50% { opacity: 0.3; } }
-  textarea {
-    width: 100%; min-height: 128px; resize: none; font: inherit; font-size: 14px; line-height: 1.5;
-    padding: 12px 14px; border-radius: 10px; border: 1px solid var(--input-border);
-    background: var(--input-bg); color: var(--fg); outline: none; user-select: text;
+  /* One of a few, as cards: the mode, the overlay. */
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .mode-card, .look-card {
+    position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 42px 15px 16px; text-align: left; cursor: pointer;
+    border: 1px solid var(--card-border); border-radius: 14px; background: var(--card-bg); color: var(--fg);
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  textarea::placeholder { color: var(--fg-dim); }
-  kbd {
-    display: inline-block; min-width: 26px; padding: 5px 8px;
-    font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1;
-    text-align: center; color: var(--fg-muted);
-    background: var(--input-bg);
-    border: 1px solid var(--input-border); border-radius: 6px;
-    box-shadow: inset 0 -1px 0 var(--input-border);
+  :is(.mode-card, .look-card):hover { border-color: var(--input-border-hover); }
+  :is(.mode-card, .look-card) b { font-size: 14px; font-weight: 600; }
+  :is(.mode-card, .look-card) span { font-size: 12.5px; line-height: 1.45; color: var(--fg-dim); }
+  :is(.mode-card, .look-card).selected { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), 0 0 0 5px var(--accent-soft); }
+  :is(.mode-card, .look-card)::after {
+    content: ''; position: absolute; right: 14px; top: 15px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-2);
   }
-  .keys { display: inline-flex; gap: 3px; vertical-align: baseline; }
-  .lead kbd { padding: 3px 7px; }
-  .summary kbd { padding: 3px 7px; }
-  #sumHotkey { display: inline-flex; gap: 3px; }
-  .success-box { display: none; gap: 10px; align-items: center; font-size: 13px; color: var(--ok-text); font-weight: 500; }
-  .success-box.show { display: flex; animation: stepIn 0.3s ease; }
-  .success-box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* ── Done ── */
-  .summary div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--card-border); }
-  .summary div:last-child { border-bottom: none; }
-  .summary span:first-child { color: var(--fg-dim); }
-  .summary span:last-child { font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tips { font-size: 12.5px; color: var(--fg-muted); line-height: 1.6; }
-  .card.solo { padding-top: 4px; padding-bottom: 4px; }
-
-  /* Toggle switch (same as settings.html) */
-  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
-  .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .toggle .slider {
-    position: absolute; inset: 0; background: var(--toggle-off);
-    border-radius: 24px; cursor: pointer; transition: background 0.2s;
-  }
-  .toggle .slider::before {
-    content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
-    background: var(--toggle-knob); border-radius: 50%; transition: transform 0.2s;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-  }
-  .toggle input:checked + .slider { background: var(--accent); }
-  .toggle input:checked + .slider::before { transform: translateX(20px); }
-  .toggle input:focus-visible + .slider { box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--accent); }
-
-  /* ── Dark: lit tubes and unlit glass ── */
-  [data-theme="dark"] .titlebar h1,
-  [data-theme="dark"] h2 { font-family: 'Quicksand', -apple-system, 'Segoe UI', system-ui, sans-serif; }
-  [data-theme="dark"] .titlebar h1 { font-size: 16px; letter-spacing: 0.2px; }
-  [data-theme="dark"] .titlebar h1 .lit { color: var(--core); text-shadow: var(--halo); }
-  [data-theme="dark"] h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.3px; }
-  [data-theme="dark"] button:focus-visible { outline: 2px solid var(--gas); outline-offset: 2px; }
-
-  /* The dots: the lit ones are how far along the setup is. */
-  [data-theme="dark"] .steps-nav i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .steps-nav i.done { background: color-mix(in srgb, var(--gas) 55%, transparent); box-shadow: none; opacity: 1; }
-  [data-theme="dark"] .steps-nav i.on { background: var(--core); box-shadow: var(--halo); }
-
-  [data-theme="dark"] .btn { background: transparent; border: 1.5px solid var(--input-border); color: var(--fg-muted); }
-  [data-theme="dark"] .btn:hover { background: transparent; border-color: var(--input-border-hover); color: var(--fg); }
-  /* The way on is glass until the step is done (mic heard, no capture
-     running, test dictated), then it lights, like Speichern in settings. */
-  [data-theme="dark"] .btn.primary { border-color: var(--glass); color: var(--fg); }
-  [data-theme="dark"] .btn.primary.ready {
-    border-color: var(--gas); color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: var(--halo), inset 0 0 10px color-mix(in srgb, var(--gas) 20%, transparent);
-  }
-  [data-theme="dark"] .btn.primary.ready:hover:not(:disabled) {
-    box-shadow: var(--halo), inset 0 0 14px color-mix(in srgb, var(--gas) 32%, transparent);
-  }
-  [data-theme="dark"] .btn:disabled { opacity: 1; border-color: var(--input-border); color: var(--fg-dim); text-shadow: none; box-shadow: none; }
-  [data-theme="dark"] .btn-sm { background: transparent; }
-  [data-theme="dark"] .btn-sm:hover { border-color: var(--input-border-hover); background: transparent; color: var(--fg); }
-  [data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23a39a8c' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
-  [data-theme="dark"] select:focus-visible { border-color: var(--gas); box-shadow: var(--halo); }
-
-  [data-theme="dark"] .hero img { box-shadow: none; }
-  [data-theme="dark"] .privacy svg { stroke: var(--fg-dim); }
-  [data-theme="dark"] .seg { background: transparent; }
-  [data-theme="dark"] .seg button:hover { color: var(--fg); }
-  [data-theme="dark"] .seg button.on {
-    background: transparent; color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
+  :is(.mode-card, .look-card).selected::after {
+    border: none; background: var(--accent-fill) url("data:image/svg+xml,%3Csvg viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5.2 9.3 2.5 2.5 5-5.4' stroke='%23082019' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
 
-  /* The mic level is a tube: its lit length is the level. drop-shadow, not
-     box-shadow, so silence leaves no glowing stub. */
-  [data-theme="dark"] .meter { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .meter > div {
-    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gas) 90%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--gas) 55%, transparent));
-  }
-  /* A mic that can't be opened is a cracked tube: dashed red, no glow. */
-  [data-theme="dark"] .meter.err { box-shadow: none; border: 1.5px dashed var(--danger); }
-  [data-theme="dark"] .meter.err > div { display: none; }
+  .step-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .hw-badge { flex: none; margin-top: 4px; }
 
-  [data-theme="dark"] .hotkey-value.recording {
-    border: 1.5px solid var(--gas); color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: var(--halo), inset 0 0 10px color-mix(in srgb, var(--gas) 18%, transparent);
-    animation: none;
-  }
-  [data-theme="dark"] .field-desc.hint { color: var(--core); text-shadow: 0 0 8px color-mix(in srgb, var(--gas) 35%, transparent); }
-  [data-theme="dark"] kbd { background: transparent; border-color: var(--glass); box-shadow: none; }
+  .look-stage { display: flex; flex-direction: column; height: 236px; border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden; background: var(--card-bg); }
+  .look-stage[data-world="frosted"] { background: #eceef1; --fg-dim: #5f656c; }
+  .look-stage[data-world="dark"] { background: #000; --fg-dim: #868d95; }
+  .look-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 8px 18px; }
+  .look-stage iframe { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; pointer-events: none; }
+  .look-card { padding-block: 11px 12px; gap: 2px; }
+  #lookCards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
-  /* Options are glass until picked; the picked one lights in place. */
-  [data-theme="dark"] .mode-card,
-  [data-theme="dark"] .mcard { background: transparent; border-width: 1.5px; }
-  [data-theme="dark"] .mode-card.selected,
-  [data-theme="dark"] .mcard.selected { border-color: transparent; box-shadow: none; }
-  [data-theme="dark"] .mode-card.selected::before,
-  [data-theme="dark"] .mcard.selected::before {
-    content: ''; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none;
-    border: 1.5px solid var(--gas);
-    box-shadow: var(--halo), inset 0 0 14px color-mix(in srgb, var(--gas) 14%, transparent);
-  }
-  [data-theme="dark"] .mode-card.selected::after,
-  [data-theme="dark"] .mcard.selected::after { background: var(--core); box-shadow: var(--halo); }
-  [data-theme="dark"] .mode-card:focus-visible,
-  [data-theme="dark"] .mcard:focus-visible { box-shadow: none; outline: 2px solid var(--gas); outline-offset: 3px; }
-  [data-theme="dark"] .mbadge.rec { background: transparent; color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--glass); }
-  [data-theme="dark"] .mbadge.active {
-    background: transparent; color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1px var(--gas), 0 0 8px color-mix(in srgb, var(--gas) 40%, transparent);
-  }
-
-  [data-theme="dark"] .status-pill { background: transparent; box-shadow: inset 0 0 0 1px var(--input-border); }
-  [data-theme="dark"] .status-pill.loading i { background: var(--warn); }
-  [data-theme="dark"] .status-pill.ready i,
-  [data-theme="dark"] .status-pill.done i { background: var(--ok-text); }
-  [data-theme="dark"] .status-pill.recording i,
-  [data-theme="dark"] .status-pill.failed i { background: var(--danger); }
-  [data-theme="dark"] .status-pill.processing i { background: var(--core); box-shadow: var(--halo); }
-  [data-theme="dark"] textarea:focus { border-color: var(--gas); box-shadow: var(--halo); }
-
-  /* Toggle: off is a hollow glass ring, on is a lit tube with a white-hot knob. */
-  [data-theme="dark"] .toggle input + .slider { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle input + .slider::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle input:checked + .slider {
-    box-shadow: inset 0 0 0 1.5px var(--gas), inset 0 0 8px color-mix(in srgb, var(--gas) 25%, transparent), var(--halo);
-  }
-  [data-theme="dark"] .toggle input:checked + .slider::before { background: var(--core); box-shadow: var(--halo); }
-  [data-theme="dark"] .toggle input:focus-visible + .slider { outline: 2px solid var(--gas); outline-offset: 3px; }
-
-  /* Ignition: a tube the user just lit flickers on once. */
-  @keyframes ignite {
-    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
-    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
-  }
+  .try { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+  .try .card.pad { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  .status-row .field-desc { margin: 0; flex: 1 1 200px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-2); font-size: 12.5px; font-weight: 500; color: var(--fg); }
+  .status-pill i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--fg-dim); }
+  .status-pill:is(.ready, .done, .processing) i { background: var(--accent-line); }
+  .status-pill.loading i { background: var(--warn); }
+  .status-pill.recording i { background: var(--rec); }
+  .status-pill.failed { color: var(--danger); }
+  .status-pill.failed i { background: var(--danger); }
   @media (prefers-reduced-motion: no-preference) {
-    [data-theme="dark"] .hotkey-value.recording,
-    [data-theme="dark"] .steps-nav i.ignite,
-    [data-theme="dark"] .seg button.ignite,
-    [data-theme="dark"] .btn.primary.ready.ignite,
-    [data-theme="dark"] .ignite.selected::before,
-    [data-theme="dark"] .ignite.selected::after,
-    [data-theme="dark"] .toggle input.ignite + .slider { animation: ignite 0.3s steps(1, end); }
+    .status-pill:is(.loading, .recording, .processing) i { animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.35; } }
+  }
+  textarea {
+    width: 100%; height: 124px; resize: none; padding: 13px 15px; border: 1px solid var(--input-border); border-radius: 12px; outline: none;
+    background: var(--input-bg); color: var(--fg); font-size: 14.5px; line-height: 1.55; user-select: text; transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--input-focus); }
+  textarea::placeholder { color: var(--fg-dim); opacity: 1; }
+  .success-box { display: none; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; line-height: 1.45; color: var(--accent); }
+  .success-box.show { display: flex; }
+  .success-box svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tips { font-size: 12.5px; line-height: 1.55; color: var(--fg-dim); }
+
+  .footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 48px 24px; }
+  .footer > div { display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 20px; cursor: pointer;
+    border: 1px solid var(--line-2); border-radius: 11px; background: transparent; font-size: 14px; font-weight: 600; color: var(--fg-muted);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn:hover { background: var(--hover-bg); border-color: var(--input-border-hover); color: var(--fg); }
+  .btn.primary { border-color: transparent; background: var(--save-bg); color: var(--save-fg); }
+  .btn.primary:hover { background: var(--save-bg-hover); color: var(--save-fg); }
+  .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  @container stage (max-width: 760px) {
+    .content { padding-inline: 32px; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+    .hero .lead { font-size: 15px; }
+    .langs { margin-top: 18px; }
+    .privacy { margin-top: 16px; }
+    .scene { min-height: 0; max-height: none; height: 274px; }
+    #sceneBird { left: 40px; bottom: 8px; width: 132px; height: 151px; }
+    .bubble { left: 172px; right: 32px; bottom: 34px; min-height: 58px; }
+    .try { grid-template-columns: minmax(0, 1fr); }
+    .field:has(select) { flex-wrap: wrap; }
+  }
+  @media (max-width: 1010px) { .footer { padding-inline: 32px; } .rail { padding-inline: 14px; } }
+  @media (max-height: 700px) {
+    .content { padding-top: 26px; }
+    .rail { padding-top: 20px; }
+    .rail li button { padding-block: 8px; }
+    .look-stage { height: 190px; }
   }
 </style>
 </head>
 <body>
 
 <div class="titlebar">
-  <h1>No<span class="lit">Type</span></h1>
-  <button class="skip" id="skipBtn" data-i18n="skip">Überspringen</button>
+  <div class="brand"><svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8"/><path d="M13 6.5a2.6 2.6 0 0 0-2.6 2.6v3.6a2.6 2.6 0 0 0 5.2 0V9.1A2.6 2.6 0 0 0 13 6.5Z"/><path d="M8 12.4a5 5 0 0 0 10 0M13 17.4v2.6" stroke-width="1.7" stroke-linecap="round"/></svg><span>No<span class="lit">Type</span></span></div>
+  <button class="skip" id="skipBtn" type="button" data-i18n="skip"></button>
 </div>
-<div class="steps-nav" id="stepsNav"></div>
 
+<div class="setup">
+<nav class="rail" aria-labelledby="railTitle">
+  <h2 id="railTitle" data-i18n="rail.title"></h2>
+  <ol id="stepsNav"></ol>
+  <div class="local"><b data-i18n="local"></b><p data-i18n="local.desc"></p></div>
+</nav>
+
+<div class="stage">
 <div class="content">
 
-  <!-- 0 · Welcome -->
+  <!-- 1 · Welcome -->
   <section class="step active" data-step="0">
     <div class="hero">
-      <img src="assets/icon.png" alt="">
-      <h2 data-i18n="w.title">Willkommen bei NoType</h2>
-      <p class="lead" data-i18n="w.lead">Diktieren statt tippen, in jeder App. Die Spracherkennung läuft komplett auf deinem PC.</p>
-      <div class="seg" id="langSeg" role="group" data-i18n-aria="w.lang" aria-label="Sprache">
-        <button data-lang="de" class="on" aria-pressed="true" lang="de">Deutsch</button>
-        <button data-lang="en" aria-pressed="false" lang="en">English</button>
-      </div>
-      <div class="privacy">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        <span data-i18n="w.privacy">Kein Cloud-Dienst, kein Konto. Was du sagst, bleibt auf deinem Rechner, außer du schickst es selbst weiter.</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1 · Microphone -->
-  <section class="step" data-step="1">
-    <h2 data-i18n="m.title">Mikrofon</h2>
-    <p class="lead" data-i18n="m.lead">Wähle das Mikrofon, mit dem du diktieren willst, und sprich kurz. Der Balken sollte ausschlagen.</p>
-    <div class="card">
-      <div class="field">
-        <div>
-          <div class="field-label" data-i18n="m.device">Eingabegerät</div>
-          <div class="field-desc" data-i18n="m.device.desc">Headset-Mikrofone liefern die beste Erkennung</div>
+      <div>
+        <div class="kicker"></div>
+        <h1 data-i18n="w.title"></h1>
+        <p class="lead" data-i18n="w.lead"></p>
+        <div class="langs" id="langSeg" role="group" data-i18n-aria="w.lang">
+          <button type="button" data-lang="de" class="on" aria-pressed="true" lang="de">Deutsch</button>
+          <button type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
         </div>
-        <select id="micSelect"><option value="" data-i18n="m.default">Standard (System)</option></select>
+        <div class="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span data-i18n="w.privacy"></span>
+        </div>
       </div>
-      <div class="field" style="flex-direction: column; align-items: stretch; gap: 10px;">
-        <div class="field-label" data-i18n="m.level">Pegel</div>
-        <div class="meter" id="micMeterWrap"><div id="micMeter"></div></div>
-        <div class="field-desc" id="micHint" data-i18n="m.hint">Sag ein paar Worte …</div>
+      <div class="scene">
+        <div class="cap" data-i18n="scene.title"></div>
+        <div class="scene-play" id="scene" aria-hidden="true">
+          <canvas id="sceneBird" width="384" height="440"></canvas>
+          <div class="bubble" id="sceneBubble"><div class="wave" id="sceneWave"></div><div class="tx" id="sceneText"></div><time id="sceneTime">0:00</time></div>
+          <iframe id="sceneFrame" tabindex="-1" hidden></iframe>
+        </div>
+        <div class="scene-pick">
+          <div class="cap" id="sceneLater" data-i18n="scene.later"></div>
+          <div class="chips" id="sceneChips" role="group" aria-labelledby="sceneLater"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 2 · Hotkey & mode -->
-  <section class="step" data-step="2">
-    <h2 data-i18n="h.title">Hotkey &amp; Modus</h2>
-    <p class="lead" data-i18n="h.lead">Mit dieser Tastenkombination startest du ein Diktat, egal in welcher App du gerade bist.</p>
+  <!-- 2 · Microphone -->
+  <section class="step" data-step="1">
+    <div>
+      <div class="kicker"></div>
+      <h1 data-i18n="m.title"></h1>
+      <p class="lead" data-i18n="m.lead"></p>
+    </div>
     <div class="card">
       <div class="field">
         <div>
-          <div class="field-label" data-i18n="h.combo">Tastenkombination</div>
-          <div class="field-desc" id="hotkeyDesc" aria-live="polite" data-i18n="h.combo.desc">„Ändern“ drücken, dann die gewünschte Kombination.</div>
+          <label class="field-label" for="micSelect" data-i18n="m.device"></label>
+          <div class="field-desc" data-i18n="m.device.desc"></div>
+        </div>
+        <select id="micSelect"><option value="" data-i18n="m.default"></option></select>
+      </div>
+      <div class="field col">
+        <div class="field-label" data-i18n="m.level"></div>
+        <div class="meter" id="micMeterWrap"><div id="micMeter"></div></div>
+        <div class="field-desc" id="micHint" aria-live="polite" data-i18n="m.hint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Hotkey and mode -->
+  <section class="step" data-step="2">
+    <div>
+      <div class="kicker"></div>
+      <h1 data-i18n="h.title"></h1>
+      <p class="lead" data-i18n="h.lead"></p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <div>
+          <div class="field-label" data-i18n="h.combo"></div>
+          <div class="field-desc" id="hotkeyDesc" aria-live="polite" data-i18n="h.combo.desc"></div>
         </div>
         <div class="hotkey-display">
           <div class="hotkey-value" id="hotkeyValue"></div>
-          <button class="btn-sm" id="hotkeyBtn" data-i18n="h.change">Ändern</button>
+          <button class="btn-sm" id="hotkeyBtn" type="button" data-i18n="h.change"></button>
         </div>
       </div>
     </div>
-    <div class="mode-cards">
-      <div class="mode-card selected" data-mode="hold_to_speak" tabindex="0">
-        <b data-i18n="h.hold">Halten zum Sprechen</b>
-        <span data-i18n="h.hold.desc">Taste gedrückt halten und sprechen. Beim Loslassen erscheint der Text. Empfohlen.</span>
-      </div>
-      <div class="mode-card" data-mode="press_to_speak" tabindex="0">
-        <b data-i18n="h.press">Drücken für Start/Stopp</b>
-        <span data-i18n="h.press.desc">Einmal drücken: Aufnahme läuft. Nochmal drücken: fertig. Für längere Texte.</span>
-      </div>
+    <div class="choices" role="radiogroup" data-i18n-aria="h.mode">
+      <button type="button" class="mode-card selected" role="radio" aria-checked="true" data-mode="hold_to_speak"><b data-i18n="h.hold"></b><span data-i18n="h.hold.desc"></span></button>
+      <button type="button" class="mode-card" role="radio" aria-checked="false" data-mode="press_to_speak"><b data-i18n="h.press"></b><span data-i18n="h.press.desc"></span></button>
     </div>
   </section>
 
-  <!-- 3 · Model -->
+  <!-- 4 · Model -->
   <section class="step" data-step="3">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;">
+    <div class="step-head">
       <div>
-        <h2 data-i18n="mo.title">Modell</h2>
-        <p class="lead" style="margin-top: 6px;" data-i18n="mo.lead">Das Erkennungsmodell bestimmt Tempo und Genauigkeit. Für deine Hardware ist eines vorausgewählt.</p>
+        <div class="kicker"></div>
+        <h1 data-i18n="mo.title"></h1>
+        <p class="lead" data-i18n="mo.lead"></p>
       </div>
-      <span class="hw-badge" id="hwBadge" style="margin-top: 6px;"></span>
+      <span class="hw-badge" id="hwBadge"></span>
     </div>
     <div id="modelCards"></div>
-    <p class="field-desc" data-i18n="mo.note">Das Modell wird beim ersten Laden einmalig heruntergeladen. Danach läuft alles offline.</p>
+    <p class="tips" data-i18n="mo.note"></p>
   </section>
 
-  <!-- 4 · Test -->
+  <!-- 5 · Overlay -->
   <section class="step" data-step="4">
-    <h2 data-i18n="t.title">Probediktat</h2>
-    <p class="lead" id="testLead"></p>
-    <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="status-row">
-        <span class="status-pill loading" id="statusPill"><i></i><span id="statusText">…</span></span>
-        <span class="field-desc" id="statusDetail"></span>
-        <button class="btn-sm" id="retryBtn" type="button" hidden>Erneut versuchen</button>
-      </div>
-      <textarea id="testArea" data-i18n-placeholder="t.placeholder" placeholder="Klick hier rein und sprich …"></textarea>
-      <div class="success-box" id="successBox">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-        <span data-i18n="t.success">Perfekt! Genau so funktioniert NoType überall, wo du tippen kannst.</span>
-      </div>
+    <div>
+      <div class="kicker"></div>
+      <h1 data-i18n="o.title"></h1>
+      <p class="lead" data-i18n="o.lead"></p>
     </div>
+    <div class="look-stage" id="lookStage">
+      <div class="look-bar">
+        <span class="cap" data-i18n="o.live"></span>
+        <div class="seg" id="lookDesign" role="radiogroup" data-i18n-aria="o.design">
+          <button type="button" role="radio" data-value="dark">Dark · AMOLED</button>
+          <button type="button" role="radio" data-value="light">Frosted Light</button>
+          <button type="button" role="radio" data-value="system" data-i18n="o.auto"></button>
+        </div>
+      </div>
+      <iframe id="lookFrame" tabindex="-1" aria-hidden="true"></iframe>
+    </div>
+    <div class="choices" id="lookCards" role="radiogroup" data-i18n-aria="o.title"></div>
+    <p class="tips" data-i18n="o.note"></p>
   </section>
 
-  <!-- 5 · Done -->
+  <!-- All set: a first dictation, and what happens from here on -->
   <section class="step" data-step="5">
-    <h2 data-i18n="d.title">Fertig!</h2>
-    <p class="lead" data-i18n="d.lead">NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray, ein Doppelklick aufs Icon öffnet das Hauptfenster.</p>
-    <div class="card summary">
-      <div><span data-i18n="d.mic">Mikrofon</span><span id="sumMic"></span></div>
-      <div><span data-i18n="d.hotkey">Hotkey</span><span id="sumHotkey"></span></div>
-      <div><span data-i18n="d.mode">Modus</span><span id="sumMode"></span></div>
-      <div><span data-i18n="d.model">Modell</span><span id="sumModel"></span></div>
+    <div>
+      <div class="kicker"></div>
+      <h1 data-i18n="d.title"></h1>
+      <p class="lead" id="testLead"></p>
     </div>
-    <div class="card solo">
-      <div class="field">
-        <div>
-          <div class="field-label" id="autostartLabel" data-i18n="d.autostart">Mit Windows starten</div>
-          <div class="field-desc" id="autostartDesc" data-i18n="d.autostart.desc">Nach jedem Neustart sofort bereit, ohne NoType selbst zu öffnen. Lässt sich in den Einstellungen jederzeit ändern.</div>
+    <div class="try">
+      <div class="card pad">
+        <div class="status-row">
+          <span class="status-pill loading" id="statusPill"><i></i><span id="statusText">…</span></span>
+          <span class="field-desc" id="statusDetail"></span>
+          <button class="btn-sm" id="retryBtn" type="button" hidden></button>
         </div>
-        <label class="toggle"><input type="checkbox" id="autostartToggle" checked aria-labelledby="autostartLabel" aria-describedby="autostartDesc"><span class="slider"></span></label>
+        <textarea id="testArea" data-i18n-placeholder="t.placeholder" data-i18n-aria="t.title"></textarea>
+        <div class="success-box" id="successBox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <span data-i18n="t.success"></span>
+        </div>
       </div>
-      <div class="field">
-        <div>
-          <div class="field-label" id="updateCheckLabel" data-i18n="d.update">Nach Updates suchen</div>
-          <div class="field-desc" id="updateCheckDesc" data-i18n="d.update.desc">Fragt beim Start und alle 6 Stunden bei GitHub nach einer neuen Version. Geladen wird erst, wenn du zustimmst.</div>
+      <div class="card">
+        <div class="field">
+          <div>
+            <div class="field-label" id="autostartLabel" data-i18n="d.autostart"></div>
+            <div class="field-desc" id="autostartDesc" data-i18n="d.autostart.desc"></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="autostartToggle" checked aria-labelledby="autostartLabel" aria-describedby="autostartDesc"><span class="slider"></span></label>
         </div>
-        <label class="toggle"><input type="checkbox" id="updateCheckToggle" checked aria-labelledby="updateCheckLabel" aria-describedby="updateCheckDesc"><span class="slider"></span></label>
+        <div class="field">
+          <div>
+            <div class="field-label" id="updateCheckLabel" data-i18n="d.update"></div>
+            <div class="field-desc" id="updateCheckDesc" data-i18n="d.update.desc"></div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="updateCheckToggle" checked aria-labelledby="updateCheckLabel" aria-describedby="updateCheckDesc"><span class="slider"></span></label>
+        </div>
       </div>
     </div>
-    <p class="tips" data-i18n="d.tips">Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, im Wörterbuch des Hauptfensters hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.</p>
+    <p class="tips" data-i18n="d.tips"></p>
   </section>
 
 </div>
 
 <div class="footer">
-  <button class="btn" id="backBtn" data-i18n="back">Zurück</button>
-  <div style="display: flex; gap: 10px;">
-    <button class="btn" id="settingsBtn" style="display: none;" data-i18n="d.settings">Einstellungen öffnen</button>
-    <button class="btn primary" id="nextBtn" data-i18n="start">Los geht's</button>
+  <button class="btn" id="backBtn" type="button" data-i18n="back"></button>
+  <div>
+    <button class="btn" id="settingsBtn" type="button" hidden data-i18n="d.settings"></button>
+    <button class="btn primary" id="nextBtn" type="button"></button>
   </div>
+</div>
+</div>
 </div>
 
 <script src="model-catalog.js"></script>
 <script src="keycaps.js"></script>
 <script src="lib/model-status.js"></script>
+<script src="lib/overlay-look.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
-
-  // Dark world: a tube the user just lit flickers on once (the CSS runs it
-  // only in Dark and without reduced motion).
-  function ignite(el) {
-    if (!el) return;
-    el.classList.remove('ignite');
-    void el.offsetWidth;
-    el.classList.add('ignite');
-    clearTimeout(el.igniteTimer);
-    el.igniteTimer = setTimeout(() => el.classList.remove('ignite'), 400);
-  }
 
   // ── i18n ──
   const I18N = {
     de: {
-      'skip': 'Überspringen', 'back': 'Zurück', 'next': 'Weiter', 'start': 'Los geht\'s', 'finish': 'Fertig',
-      'w.title': 'Willkommen bei NoType',
-      'w.lead': 'Diktieren statt tippen, in jeder App. Die Spracherkennung läuft komplett auf deinem PC.',
-      'w.privacy': 'Kein Cloud-Dienst, kein Konto. Was du sagst, bleibt auf deinem Rechner, außer du schickst es selbst weiter.',
+      'skip': 'Einrichtung überspringen', 'back': 'Zurück', 'next': 'Weiter', 'start': 'Los geht’s', 'finish': 'Fertig',
+      'rail.title': 'Einrichtung', 'kicker': 'Schritt {n} von {all}', 'kicker.done': 'Alles eingerichtet',
+      'rail.0': 'Willkommen', 'rail.0.desc': 'Sprache und Datenschutz', 'rail.1': 'Mikrofon', 'rail.1.desc': 'Gerät wählen und Pegel prüfen',
+      'rail.2': 'Hotkey', 'rail.2.desc': 'Taste zum Diktieren', 'rail.3': 'Modell', 'rail.3.desc': 'Tempo und Genauigkeit',
+      'rail.4': 'Overlay', 'rail.4.desc': 'Polly oder ein ruhiger Stil',
+      'local': 'Lokal', 'local.desc': 'Kein Konto, kein Cloud-Dienst. Diktate bleiben auf diesem PC, außer du schickst sie selbst weiter.',
+      'w.title': 'Diktieren statt tippen.',
+      'w.lead': 'Halte den Hotkey, sprich, und NoType schreibt in jede App. Die Spracherkennung läuft komplett auf deinem Rechner.',
+      'w.privacy': 'Kein Cloud-Dienst, kein Konto. Was du sagst, bleibt auf deinem Rechner.',
+      'scene.title': 'So sieht Diktieren aus', 'scene.later': 'Overlay später wählbar', 'scene.minimal': 'Minimal',
+      'scene.listen': 'Ich höre zu …', 'scene.say': 'Kurzes Update zum Projekt: Wir sind startklar.', 'scene.done': 'Eingefügt',
       'w.lang': 'Sprache',
       'm.title': 'Mikrofon',
       'm.lead': 'Wähle das Mikrofon, mit dem du diktieren willst, und sprich kurz. Der Balken sollte ausschlagen.',
@@ -567,7 +450,7 @@
       'm.error': 'Kein Zugriff auf das Mikrofon. Prüfe die Windows-Datenschutzeinstellungen für Mikrofone.',
       'm.error.none': 'Kein Mikrofon gefunden. Schließe eins an oder aktiviere es in den Windows-Soundeinstellungen.',
       'm.error.busy': 'Das Mikrofon lässt sich nicht öffnen. Vielleicht nutzt es gerade eine andere App.',
-      'h.title': 'Hotkey & Modus',
+      'h.title': 'Hotkey und Modus', 'h.mode': 'Modus',
       'h.lead': 'Mit dieser Tastenkombination startest du ein Diktat, egal in welcher App du gerade bist.',
       'h.combo': 'Tastenkombination', 'h.combo.desc': '„Ändern“ drücken, dann die gewünschte Kombination.',
       'h.change': 'Ändern', 'h.cancel': 'Abbrechen', 'h.waiting': 'Warte auf Eingabe …',
@@ -585,9 +468,16 @@
       'mo.title': 'Modell',
       'mo.lead': 'Das Erkennungsmodell bestimmt Tempo und Genauigkeit. Für deine Hardware ist eines vorausgewählt.',
       'mo.note': 'Das Modell wird beim ersten Laden einmalig heruntergeladen. Danach läuft alles offline.',
+      'o.title': 'Overlay',
+      'o.lead': 'Das siehst du, während NoType zuhört. Such dir einen Stil aus, die Vorschau zeigt ihn in Bewegung.',
+      'o.live': 'Live-Vorschau', 'o.design': 'Design', 'o.auto': 'Auto',
+      'o.polly': 'Plappert mit und stellt die Haube auf', 'o.pill': 'Klein, wächst mit dem Live-Text mit', 'o.chip': 'Klein in der unteren rechten Ecke',
+      'o.pulseline': 'Eine feine Linie, die mit jeder Silbe ausschlägt', 'o.neon': 'Ruhige Leuchtröhre mit deinem Text', 'o.radio': 'Aufgeräumtes Radio mit Skala und roter LED',
+      'o.yours': 'Dein jetziger Stil',
+      'o.note': 'In den Einstellungen unter „Overlay“ gibt es noch mehr Stile, dazu Akzentfarbe, Größe und Position.',
       't.title': 'Probediktat',
-      't.lead.hold': 'Klick in das Feld, halte {hotkey} gedrückt und sprich einen Satz. Beim Loslassen erscheint der Text. {esc} bricht ab.',
-      't.lead.press': 'Klick in das Feld, drücke {hotkey}, sprich einen Satz und drücke die Kombination erneut. {esc} bricht ab.',
+      't.lead.hold': 'Probier es gleich aus: Klick in das Feld, halte {hotkey} gedrückt und sprich einen Satz. Beim Loslassen erscheint der Text. {esc} bricht ab.',
+      't.lead.press': 'Probier es gleich aus: Klick in das Feld, drücke {hotkey}, sprich einen Satz und drücke die Kombination erneut. {esc} bricht ab.',
       't.placeholder': 'Klick hier rein und sprich …',
       't.success': 'Perfekt! Genau so funktioniert NoType überall, wo du tippen kannst.',
       's.loading': 'Modell wird geladen', 's.ready': 'Bereit', 's.recording': 'Aufnahme läuft',
@@ -595,21 +485,26 @@
       's.loading.detail': 'Beim ersten Mal kann das ein paar Minuten dauern (Download).',
       's.ready.detail': 'Halte {hotkey} und sprich.', 's.ready.detail.press': 'Drücke {hotkey} und sprich.',
       's.short': 'Zu kurz. Halte die Taste, während du sprichst.',
-      'd.title': 'Fertig!',
-      'd.lead': 'NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray, ein Doppelklick aufs Icon öffnet das Hauptfenster.',
-      'd.mic': 'Mikrofon', 'd.hotkey': 'Hotkey', 'd.mode': 'Modus', 'd.model': 'Modell',
+      'd.title': 'Fertig. Sag etwas!',
       'd.settings': 'Einstellungen öffnen',
       'd.autostart': 'Mit Windows starten',
       'd.autostart.desc': 'Nach jedem Neustart sofort bereit, ohne NoType selbst zu öffnen. Lässt sich in den Einstellungen jederzeit ändern.',
       'd.update': 'Nach Updates suchen',
       'd.update.desc': 'Fragt beim Start und alle 6 Stunden bei GitHub nach einer neuen Version. Geladen wird erst, wenn du zustimmst.',
-      'd.tips': 'Tipp: Im Overlay-Tab der Einstellungen wählst du das Aussehen der Aufnahme-Anzeige, im Wörterbuch des Hauptfensters hinterlegst du Namen und Fachwörter, damit sie richtig geschrieben werden.',
+      'd.tips': 'NoType läuft ab jetzt im Hintergrund. Du findest es unten rechts im Tray, ein Doppelklick aufs Icon öffnet das Hauptfenster. Namen und Fachwörter hinterlegst du dort im Wörterbuch, damit sie richtig geschrieben werden.',
     },
     en: {
-      'skip': 'Skip', 'back': 'Back', 'next': 'Next', 'start': 'Let\'s go', 'finish': 'Done',
-      'w.title': 'Welcome to NoType',
-      'w.lead': 'Dictate instead of typing, in any app. Speech recognition runs entirely on your PC.',
-      'w.privacy': 'No cloud service, no account. What you say stays on your machine, unless you send it somewhere yourself.',
+      'skip': 'Skip setup', 'back': 'Back', 'next': 'Next', 'start': 'Let’s go', 'finish': 'Done',
+      'rail.title': 'Setup', 'kicker': 'Step {n} of {all}', 'kicker.done': 'All set up',
+      'rail.0': 'Welcome', 'rail.0.desc': 'Language and privacy', 'rail.1': 'Microphone', 'rail.1.desc': 'Pick a device, check the level',
+      'rail.2': 'Hotkey', 'rail.2.desc': 'The key to dictate', 'rail.3': 'Model', 'rail.3.desc': 'Speed and accuracy',
+      'rail.4': 'Overlay', 'rail.4.desc': 'Polly or a calmer style',
+      'local': 'Local', 'local.desc': 'No account, no cloud service. Dictations stay on this PC unless you send them somewhere yourself.',
+      'w.title': 'Speak instead of typing.',
+      'w.lead': 'Hold the hotkey, speak, and NoType writes into any app. Speech recognition runs entirely on your machine.',
+      'w.privacy': 'No cloud service, no account. What you say stays on your machine.',
+      'scene.title': 'What dictating looks like', 'scene.later': 'Pick your overlay later', 'scene.minimal': 'Minimal',
+      'scene.listen': 'Listening …', 'scene.say': 'Quick project update: we are ready to go.', 'scene.done': 'Inserted',
       'w.lang': 'Language',
       'm.title': 'Microphone',
       'm.lead': 'Pick the microphone you want to dictate with and say a few words. The bar should move.',
@@ -621,7 +516,7 @@
       'm.error': 'No access to the microphone. Check the Windows privacy settings for microphones.',
       'm.error.none': 'No microphone found. Plug one in or enable it in the Windows sound settings.',
       'm.error.busy': 'The microphone can’t be opened. Another app may be using it.',
-      'h.title': 'Hotkey & mode',
+      'h.title': 'Hotkey and mode', 'h.mode': 'Mode',
       'h.lead': 'This key combination starts a dictation, no matter which app you are in.',
       'h.combo': 'Key combination', 'h.combo.desc': 'Press "Change", then your combination.',
       'h.change': 'Change', 'h.cancel': 'Cancel', 'h.waiting': 'Waiting for input …',
@@ -639,9 +534,16 @@
       'mo.title': 'Model',
       'mo.lead': 'The recognition model sets speed and accuracy. One is preselected for your hardware.',
       'mo.note': 'The model is downloaded once on first load. After that, everything runs offline.',
+      'o.title': 'Overlay',
+      'o.lead': 'This is what you see while NoType listens. Pick a style, the preview shows it in motion.',
+      'o.live': 'Live preview', 'o.design': 'Design', 'o.auto': 'Auto',
+      'o.polly': 'Parrots you and raises its crest', 'o.pill': 'Small, grows with your live text', 'o.chip': 'Small, in the bottom right corner',
+      'o.pulseline': 'A fine line that jumps with every syllable', 'o.neon': 'A calm glowing tube with your text', 'o.radio': 'Tidy radio with a scale and a red LED',
+      'o.yours': 'The style you have now',
+      'o.note': 'The settings have more styles under “Overlay”, plus accent color, size and position.',
       't.title': 'Test dictation',
-      't.lead.hold': 'Click into the field, hold {hotkey} and say a sentence. The text appears when you release. {esc} cancels.',
-      't.lead.press': 'Click into the field, press {hotkey}, say a sentence and press the combination again. {esc} cancels.',
+      't.lead.hold': 'Try it right away: click into the field, hold {hotkey} and say a sentence. The text appears when you release. {esc} cancels.',
+      't.lead.press': 'Try it right away: click into the field, press {hotkey}, say a sentence and press the combination again. {esc} cancels.',
       't.placeholder': 'Click here and speak …',
       't.success': 'Perfect! This is how NoType works anywhere you can type.',
       's.loading': 'Loading model', 's.ready': 'Ready', 's.recording': 'Recording',
@@ -649,15 +551,13 @@
       's.loading.detail': 'The first time can take a few minutes (download).',
       's.ready.detail': 'Hold {hotkey} and speak.', 's.ready.detail.press': 'Press {hotkey} and speak.',
       's.short': 'Too short. Keep holding the key while you speak.',
-      'd.title': 'All set!',
-      'd.lead': 'NoType now runs in the background. Find it in the tray at the bottom right, and double-click the icon to open the main window.',
-      'd.mic': 'Microphone', 'd.hotkey': 'Hotkey', 'd.mode': 'Mode', 'd.model': 'Model',
+      'd.title': 'All set. Say something!',
       'd.settings': 'Open settings',
       'd.autostart': 'Start with Windows',
       'd.autostart.desc': 'Ready after every restart without opening NoType yourself. You can change this in settings at any time.',
       'd.update': 'Check for updates',
       'd.update.desc': 'Asks GitHub for a new version at startup and every 6 hours. Nothing downloads until you say so.',
-      'd.tips': 'Tip: the Overlay tab in settings picks the look of the recording indicator, and the Dictionary in the main window teaches NoType names and jargon so they are spelled right.',
+      'd.tips': 'NoType now runs in the background. Find it in the tray at the bottom right, and double-click the icon to open the main window. Its dictionary is the place for names and jargon, so they are spelled right.',
     },
   };
   let uiLang = 'de';
@@ -671,16 +571,20 @@
     renderTestLead();
     renderModels();
     renderDevices();
+    renderLooks();
+    renderScene();
+    renderRail();
     updateNavButtons();
     refreshStatus();
   }
 
   // ── State ──
-  const STEPS = 6;
-  let step = 0;
+  // The five steps on the left, then a page to try it all out.
+  const NUMBERED = 5, LAST = 5;
+  let step = 0, reached = 0;
   let cfg = {};
   let configApplied = false;
-  const state = { app_language: 'de', mic_device_name: null, hotkey: 'ctrl+shift+space', mode: 'hold_to_speak', model_size: 'small' };
+  const state = { app_language: 'de', mic_device_name: null, hotkey: 'ctrl+shift+space', mode: 'hold_to_speak', model_size: 'small', overlay_style: 'pill', overlay_theme: 'system' };
   let devices = [];
   let legacyMicIndex = null;   // older settings files store the mic by index
   let modelsInfo = null;
@@ -701,50 +605,65 @@
   }
 
   // ── Steps ──
-  {
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const Look = window.NoTypeLook;
+  const nameOfModel = (id) => (window.NoTypeModels ? window.NoTypeModels.nameOf(id) : id);
+
+  // What is behind you shows what you chose, and takes you back there.
+  const chosen = [
+    () => ({ de: 'Deutsch', en: 'English' })[uiLang],
+    () => state.mic_device_name || t('m.default'),
+    () => `${prettyHotkey(state.hotkey)} · ${t(state.mode === 'press_to_speak' ? 'h.press' : 'h.hold')}`,
+    () => nameOfModel(state.model_size),
+    () => Look.styleName(state.overlay_style, uiLang),
+  ];
+  function renderRail() {
     const nav = $('stepsNav');
-    for (let i = 0; i < STEPS; i++) nav.appendChild(document.createElement('i'));
+    while (nav.children.length < NUMBERED) {
+      const i = nav.children.length;
+      const li = document.createElement('li');
+      li.innerHTML = '<button type="button"><span class="num"></span><span><b></b><span class="is"></span></span></button>';
+      li.firstChild.onclick = () => { if (i !== step) { commitStep(step); showStep(i); } };
+      nav.append(li);
+    }
+    [...nav.children].forEach((li, i) => {
+      const b = li.firstChild, done = i !== step && i < reached;
+      b.disabled = i > reached;
+      b.classList.toggle('done', done);
+      if (i === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      const num = b.querySelector('.num');
+      if (done) num.innerHTML = CHECK; else num.textContent = i + 1;
+      b.querySelector('b').textContent = t('rail.' + i);
+      b.querySelector('.is').textContent = i < reached ? chosen[i]() : t(`rail.${i}.desc`);
+    });
+    document.querySelectorAll('.step .kicker').forEach((k, i) => {
+      k.textContent = i < NUMBERED ? t('kicker').replace('{n}', i + 1).replace('{all}', NUMBERED) : t('kicker.done');
+    });
   }
 
   function updateNavButtons() {
     $('backBtn').style.visibility = step === 0 ? 'hidden' : 'visible';
-    $('nextBtn').textContent = step === 0 ? t('start') : step === STEPS - 1 ? t('finish') : t('next');
-    $('settingsBtn').style.display = step === STEPS - 1 ? '' : 'none';
-    $('skipBtn').style.visibility = step === STEPS - 1 ? 'hidden' : 'visible';
-    updateReady();
-  }
-
-  // Dark world: the next button lights once the step is done. It works
-  // either way; the light only says "this step is set".
-  function stepReady() {
-    if (capture) return false;
-    if (step === 1) return meterPeak > 18;
-    if (step === 4) return testState === 'done';
-    return true;
-  }
-  function updateReady() {
-    const btn = $('nextBtn'), ready = stepReady();
-    if (ready && !btn.classList.contains('ready')) ignite(btn);
-    btn.classList.toggle('ready', ready);
+    $('nextBtn').textContent = step === 0 ? t('start') : step === LAST ? t('finish') : t('next');
+    if (step < LAST) $('nextBtn').insertAdjacentHTML('beforeend', ARROW);
+    $('settingsBtn').hidden = step !== LAST;
+    $('skipBtn').style.visibility = step === LAST ? 'hidden' : 'visible';
   }
 
   function showStep(n) {
     if (step === 1 && n !== 1) stopMeter();
     if (capture) cancelHotkeyCapture();
-    const prev = step;
-    step = Math.max(0, Math.min(STEPS - 1, n));
+    step = Math.max(0, Math.min(LAST, n));
+    reached = Math.max(reached, step);
     document.querySelectorAll('.step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === step));
-    $('stepsNav').querySelectorAll('i').forEach((dot, i) => {
-      dot.classList.toggle('on', i === step);
-      dot.classList.toggle('done', i < step);
-    });
-    if (step !== prev) ignite($('stepsNav').children[step]);
+    renderRail();
     updateNavButtons();
     document.querySelector('.content').scrollTop = 0;
+    renderScene();
+    pushLook();
     if (step === 1) startMeter();
     if (step === 3) { window.notype.listModels(); revealSelectedModel(); }
-    if (step === 4) { refreshStatus(); setTimeout(() => $('testArea').focus(), 60); }
-    if (step === 5) fillSummary();
+    if (step === LAST) { refreshStatus(); setTimeout(() => $('testArea').focus(), 60); }
   }
 
   // Persist each step as it is left, so the test step dictates with the
@@ -758,7 +677,8 @@
         if (state.model_size !== cfg.model_size) { modelReady = false; modelFailure = null; testState = 'loading'; }
         save({ model_size: state.model_size });
         break;
-      case STEPS - 1:
+      case 4: save({ overlay_style: state.overlay_style }); break;
+      case LAST:
         save({ autostart: $('autostartToggle').checked, update_check: $('updateCheckToggle').checked });
         break;
     }
@@ -773,14 +693,14 @@
 
   $('nextBtn').onclick = () => {
     commitStep(step);
-    if (step === STEPS - 1) finish();
+    if (step === LAST) finish();
     else showStep(step + 1);
   };
   $('backBtn').onclick = () => showStep(step - 1);
   $('skipBtn').onclick = finish;
   $('settingsBtn').onclick = () => { commitStep(step); window.notype.openSettings(); finish(); };
 
-  // ── 0 · Language ──
+  // ── 1 · Language, and what dictating looks like ──
   function markLang() {
     $('langSeg').querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b.dataset.lang === uiLang);
@@ -789,16 +709,110 @@
   }
   $('langSeg').querySelectorAll('button').forEach(btn => {
     btn.onclick = () => {
-      const lit = btn.classList.contains('on');
       state.app_language = btn.dataset.lang;
       uiLang = I18N[state.app_language] ? state.app_language : 'de';
       markLang();
       applyI18n();
-      if (!lit) ignite(btn);
     };
   });
 
-  // ── 1 · Microphone ──
+  const world = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'frosted');
+  // The overlay itself, playing a dictation for itself.
+  function playIn(frame, style, size = 'normal') {
+    const look = {
+      style, accent: cfg.overlay_accent || 'mint', color: cfg.overlay_color || '', world: world(), lang: uiLang,
+      size, radio: cfg.overlay_radio_case || 'auto', position: 'bottom',
+    };
+    // Loaded once; after that it changes without a reload.
+    if (!frame.src) frame.src = 'overlay.html?' + new URLSearchParams({ demo: 1, scene: 1, state: '', ...look });
+    else if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'notype-demo', state: '', paused: false, ...look }, '*');
+  }
+  for (const id of ['sceneFrame', 'lookFrame']) $(id).addEventListener('load', () => { renderScene(); pushLook(); });
+  const pauseIn = (frame) => { if (frame.src && frame.contentWindow) frame.contentWindow.postMessage({ type: 'notype-demo', paused: true }, '*'); };
+
+  // The four to look at right away. The one you pick here is the one the
+  // overlay step starts with.
+  const SCENES = { polly: 'Polly', pill: null, neon: 'Neon', radio: 'Radio' };
+  let scene = 'polly';
+  function renderScene() {
+    const chips = $('sceneChips');
+    if (!chips.children.length) {
+      for (const id of Object.keys(SCENES)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.style = id;
+        if (id === 'polly') b.innerHTML = '<canvas width="34" height="40"></canvas>';
+        b.append(document.createElement('span'));
+        b.onclick = () => { scene = id; state.overlay_style = id; renderScene(); renderLooks(); };
+        chips.append(b);
+      }
+    }
+    for (const b of chips.children) {
+      b.setAttribute('aria-pressed', String(b.dataset.style === scene));
+      b.querySelector('span').textContent = SCENES[b.dataset.style] || t('scene.minimal');
+    }
+    const bird = scene === 'polly';
+    $('sceneBird').hidden = $('sceneBubble').hidden = !bird;
+    $('sceneFrame').hidden = bird;
+    if (!bird && step === 0) playIn($('sceneFrame'), scene, 'large'); else pauseIn($('sceneFrame'));
+    if (bird && step === 0) startBird(); else stopBird();
+  }
+
+  // Polly in large, with her own frames (FRAMES in tools/overlay_art/polly.py):
+  // she listens, repeats a sentence with her crest up, thinks and cheers.
+  const bird = { art: {}, cells: new Map(), timer: null, from: 0 };
+  for (const name of ['polly', 'polly-tint']) {
+    const img = new Image();
+    img.onload = () => { bird.art[name] = img; renderScene(); paintBird(6, document.querySelector('#sceneChips canvas')); };
+    img.src = `assets/overlay/${name}.webp`;
+  }
+  function paintBird(i, canvas) {
+    const { polly, 'polly-tint': tint } = bird.art;
+    if (!polly || !tint || !canvas) return;
+    const accent = cfg.overlay_accent || 'mint', key = [accent, cfg.overlay_color, i].join();
+    if (!bird.cells.has(key)) bird.cells.set(key, Look.pollyFrame(polly, tint, i, { accent, bar: Look.accentOf(accent, cfg.overlay_color).bar }));
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bird.cells.get(key), 0, 0, canvas.width, canvas.height);
+  }
+  const LOOP = 10;
+  function tickBird() {
+    const at = bird.still ? 4.4 : ((performance.now() - bird.from) / 1000) % LOOP;
+    const talking = at > 1.2 && at < 5.6, done = at > 6.6 && at < 9.2;
+    const voice = talking ? Math.abs(Math.sin(at * 9.1) * Math.sin(at * 3.3 + 1)) : 0;
+    let frame = 0;
+    if (at > 0.5 && at < 0.62) frame = 19;
+    else if (at > 0.9 && at <= 1.2) frame = 12 + Math.floor((at - 0.9) / 0.05);
+    else if (talking) frame = 6 + Math.round(voice * 5);
+    else if (at >= 5.6 && at <= 6.6) frame = 21 + Math.min(4, Math.floor((at - 5.6) * 14));
+    else if (done) frame = 27 + Math.min(10, Math.floor((at - 6.6) * 20));
+    paintBird(Math.min(frame, 37), $('sceneBird'));
+
+    const text = $('sceneText'), words = t('scene.say').split(' ');
+    const said = at < 1.2 ? 0 : Math.min(words.length, Math.ceil((at - 1.2) / 4.0 * words.length));
+    text.textContent = done ? t('scene.done') : said && at < 9.2 ? words.slice(0, said).join(' ') : t('scene.listen');
+    text.classList.toggle('dim', !said || (at >= 9.2));
+    $('sceneTime').hidden = done;
+    $('sceneTime').textContent = `0:0${Math.min(6, Math.floor(at >= 9.2 ? 0 : at))}`;
+    const wave = $('sceneWave');
+    if (done !== !!wave.querySelector('svg')) wave.innerHTML = done ? CHECK : '<i></i>'.repeat(6);
+    [...wave.querySelectorAll('i')].forEach((bar, i) => { bar.style.height = `${4 + voice * 18 * (0.45 + 0.55 * Math.abs(Math.sin(at * 7 + i * 1.7)))}px`; });
+  }
+  function startBird() {
+    if (bird.timer) { tickBird(); return; }
+    bird.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bird.from = performance.now();
+    $('sceneWave').innerHTML = '<i></i>'.repeat(6);
+    tickBird();
+    if (!bird.still) bird.timer = setInterval(tickBird, 60);
+  }
+  function stopBird() {
+    clearInterval(bird.timer);
+    bird.timer = null;
+  }
+
+  // ── 2 · Microphone ──
   function renderDevices() {
     const sel = $('micSelect');
     while (sel.options.length > 1) sel.remove(1);
@@ -892,7 +906,6 @@
         const heard = level > 18 && meterPeak <= 18;
         if (heard && !fallback) $('micHint').textContent = t('m.ok');
         meterPeak = Math.max(meterPeak, level);
-        if (heard) updateReady();
         meterAnim = requestAnimationFrame(tick);
       };
       tick();
@@ -922,7 +935,7 @@
   }
   window.addEventListener('beforeunload', stopMeter);
 
-  // ── 2 · Hotkey & mode ──
+  // ── 3 · Hotkey and mode ──
   // Capture rules (same as settings): one gesture is everything pressed
   // until all keys are up. Releasing the main (non-modifier) key commits
   // the modifiers seen so far plus that key. Valid: at least one modifier
@@ -972,7 +985,6 @@
     $('hotkeyBtn').textContent = t('h.cancel');
     hotkeyNote(t('h.capture'));
     renderCapture();
-    updateReady();
   }
   function endHotkeyCapture() {
     capture = null;
@@ -982,7 +994,7 @@
     hotkeyNote(t('h.combo.desc'));
     renderHotkeyBox();
     renderTestLead();
-    updateReady();
+    renderRail();
   }
   // Esc or a second click: the previous hotkey stays as it was.
   function cancelHotkeyCapture() {
@@ -1057,19 +1069,18 @@
   window.addEventListener('beforeunload', () => {
     if (capture && window.notype.setHotkeyCapture) window.notype.setHotkeyCapture(false);
   });
+  function markMode() {
+    document.querySelectorAll('.mode-card').forEach(c => {
+      const on = c.dataset.mode === state.mode;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-checked', String(on));
+    });
+  }
   document.querySelectorAll('.mode-card').forEach(card => {
-    const pick = () => {
-      const lit = card.classList.contains('selected');
-      state.mode = card.dataset.mode;
-      document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c === card));
-      renderTestLead();
-      if (!lit) ignite(card);
-    };
-    card.onclick = pick;
-    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    card.onclick = () => { state.mode = card.dataset.mode; markMode(); renderTestLead(); };
   });
 
-  // ── 3 · Model ──
+  // ── 4 · Model ──
   // The preselected (recommended) card may sit below the fold – bring it in.
   function revealSelectedModel() {
     setTimeout(() => {
@@ -1082,15 +1093,62 @@
     window.NoTypeModels.render($('modelCards'), {
       lang: uiLang, selected: state.model_size, active: activeModel, info: modelsInfo,
       onSelect: (id) => {
-        const lit = id === state.model_size;
         state.model_size = id; userPickedModel = true; renderModels();
-        if (!lit) ignite($('modelCards').querySelector('.mcard.selected'));
       },
     });
     window.NoTypeModels.renderHardwareBadge($('hwBadge'), modelsInfo, uiLang);
   }
 
-  // ── 4 · Test ──
+  // ── 5 · Overlay ──
+  const LOOKS = ['polly', 'pill', 'chip', 'pulseline', 'neon', 'radio'];
+  let own = null;
+  function renderLooks() {
+    const box = $('lookCards');
+    // Someone who comes back keeps the style they came with in sight.
+    const ids = own && !LOOKS.includes(own) ? [own, ...LOOKS] : LOOKS;
+    if (box.children.length !== ids.length || box.firstChild.dataset.style !== ids[0]) {
+      box.replaceChildren(...ids.map((id) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'look-card';
+        b.dataset.style = id;
+        b.setAttribute('role', 'radio');
+        b.append(document.createElement('b'), document.createElement('span'));
+        b.onclick = () => { state.overlay_style = id; renderLooks(); pushLook(); };
+        return b;
+      }));
+    }
+    for (const b of box.children) {
+      const id = b.dataset.style, on = id === state.overlay_style;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-checked', String(on));
+      b.firstChild.textContent = Look.styleName(id, uiLang);
+      b.lastChild.textContent = t(LOOKS.includes(id) ? 'o.' + id : 'o.yours');
+    }
+    for (const b of $('lookDesign').children) b.setAttribute('aria-checked', String(b.dataset.value === state.overlay_theme));
+  }
+  function pushLook() {
+    $('lookStage').dataset.world = world();
+    if (step === 4) playIn($('lookFrame'), state.overlay_style); else pauseIn($('lookFrame'));
+  }
+  // The design is for every window, this one too: seen at once, so saved at once.
+  for (const b of $('lookDesign').children) {
+    b.onclick = () => { state.overlay_theme = b.dataset.value; save({ overlay_theme: state.overlay_theme }); renderLooks(); };
+  }
+  // Arrow keys walk the options of a group, as in any set of radio buttons.
+  for (const group of document.querySelectorAll('[role="radiogroup"]')) {
+    group.addEventListener('keydown', (e) => {
+      const move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const all = [...group.querySelectorAll('[role="radio"]')], at = all.indexOf(e.target.closest('[role="radio"]'));
+      if (!move || at < 0) return;
+      e.preventDefault();
+      const next = all[(at + move + all.length) % all.length];
+      next.focus();
+      next.click();
+    });
+  }
+
+  // ── The first dictation ──
   function renderTestLead() {
     const el = $('testLead');
     el.innerHTML = '';
@@ -1122,23 +1180,15 @@
     setTimeout(() => { $('retryBtn').disabled = false; }, 10000);   // no answer came
     window.notype.retryModel();
   };
-  function setTest(s, detail) { testState = s; testDetail = detail || ''; refreshStatus(); updateReady(); }
-
-  // ── 5 · Summary ──
-  function fillSummary() {
-    $('sumMic').textContent = state.mic_device_name || t('m.default');
-    window.NoTypeKeys.render($('sumHotkey'), state.hotkey, uiLang);
-    $('sumMode').textContent = t(state.mode === 'press_to_speak' ? 'h.press' : 'h.hold');
-    $('sumModel').textContent = window.NoTypeModels ? window.NoTypeModels.nameOf(state.model_size) : state.model_size;
-  }
-  $('autostartToggle').addEventListener('change', (e) => { if (e.target.checked) ignite(e.target); });
-  $('updateCheckToggle').addEventListener('change', (e) => { if (e.target.checked) ignite(e.target); });
+  function setTest(s, detail) { testState = s; testDetail = detail || ''; refreshStatus(); }
 
   // ── IPC ──
   if (window.notype) {
     window.notype.onSetTheme((theme, gas) => {
       document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : '';
       if (gas) document.documentElement.style.setProperty('--gas', gas);
+      renderScene();
+      pushLook();
     });
     window.notype.onConfig((c) => {
       if (configApplied) return;   // later pushes must not reset the wizard
@@ -1150,13 +1200,15 @@
       state.hotkey = cfg.hotkey || 'ctrl+shift+space';
       state.mode = cfg.mode === 'press_to_speak' ? 'press_to_speak' : 'hold_to_speak';
       state.model_size = cfg.model_size || 'small';
+      state.overlay_style = own = Look.STYLES[cfg.overlay_style] ? cfg.overlay_style : 'pill';
+      state.overlay_theme = ['dark', 'light'].includes(cfg.overlay_theme) ? cfg.overlay_theme : 'system';
       // First run suggests autostart; a rerun of the wizard shows the real state.
       $('autostartToggle').checked = cfg.first_run_complete ? cfg.autostart === true : true;
       $('updateCheckToggle').checked = cfg.update_check !== false;
       uiLang = state.app_language;
       markLang();
       renderHotkeyBox();
-      document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === state.mode));
+      markMode();
       applyI18n();
       window.notype.listDevices();
       window.notype.listModels();
@@ -1203,10 +1255,10 @@
       lastStatusMsg = typeof msg === 'string' ? msg : '';
       if (testState === 'loading') refreshStatus();
     });
-    window.notype.onRecordingStarted(() => { if (step === 4) setTest('recording'); });
-    window.notype.onRecordingStopped(() => { if (step === 4) setTest('processing'); });
+    window.notype.onRecordingStarted(() => { if (step === LAST) setTest('recording'); });
+    window.notype.onRecordingStopped(() => { if (step === LAST) setTest('processing'); });
     window.notype.onTranscriptionDone((data) => {
-      if (step !== 4) return;
+      if (step !== LAST) return;
       if (data && data.text && !data.empty) {
         setTest('done');
         $('successBox').classList.add('show');

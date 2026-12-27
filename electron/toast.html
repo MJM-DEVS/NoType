@@ -5,199 +5,39 @@
 <!-- Local page only: no remote code, no network. Inline scripts and styles need 'unsafe-inline'. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NoType Toast</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pop.css">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: transparent;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-  }
-
-  :root {
-    --gas: #00d4aa;   /* the overlay colour; main.js sends the user's pick */
-    --toast-bg: rgba(241, 245, 244, 0.97);
-    --toast-fg: #1a2624;
-    --toast-sub: rgba(26, 38, 36, 0.74);
-    --toast-shadow: rgba(12, 32, 32, 0.22);
-    --toast-border: rgba(20, 70, 70, 0.16);
-    --act-bg: rgba(20, 70, 70, 0.08);
-    --act-hover: rgba(20, 70, 70, 0.16);
-    --act-border: rgba(20, 70, 70, 0.22);
-    --ok: #0e6e6b;
-    --err: #a63d24;
-    --warn: #8f5418;
-  }
-  /* Dark: Neon-Werkstatt. A soot pill with a glass rim; "done" lights in
-     the gas, errors and warnings are cracked tubes (dashed, unlit). */
-  [data-theme="dark"] {
-    --toast-bg: #171513;
-    --toast-fg: #f1ebe1;
-    --toast-sub: #a39a8c;
-    --toast-shadow: rgba(0, 0, 0, 0.5);
-    --toast-border: rgba(241, 235, 225, 0.28);
-    --act-bg: transparent;
-    --act-hover: transparent;
-    --act-border: var(--gas);
-    --ok: var(--gas);
-    --err: #ff6b5e;
-    --warn: #ffb547;
-    --core: color-mix(in srgb, var(--gas) 45%, #fff);
-    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent), 0 0 9px color-mix(in srgb, var(--gas) 55%, transparent), 0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
-    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
-                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
-  }
-
   .toast {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--toast-bg);
-    color: var(--toast-fg);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid var(--toast-border);
-    border-radius: 999px;
-    padding: 9px 20px 9px 13px;
-    box-shadow: 0 6px 24px var(--toast-shadow);
-    animation: toastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    max-width: 520px;
+    display: flex; align-items: center; gap: 10px; max-width: 520px; padding: 9px 20px 9px 11px;
+    border-radius: 999px; background: var(--pop-bg); box-shadow: var(--pop-edge);
+    animation: pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .toast.leaving { animation: toastOut 0.3s ease-in forwards; }
+  .toast.leaving { animation: pop-out 0.3s ease-in forwards; }
 
   /* Warnings and errors: room for the cause, the next step and a button. */
-  .toast.loud {
-    gap: 12px;
-    border-radius: 18px;
-    padding: 11px 12px 11px 14px;
-    max-width: 564px;
-  }
+  .toast.loud { gap: 12px; max-width: 564px; padding: 12px 12px 12px 14px; border-radius: 18px; }
   .toast.loud:not(.has-act) { padding-right: 20px; }
 
-  @keyframes toastIn {
-    from { opacity: 0; transform: translateY(12px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
+  .icon.success { background: var(--accent-fill); color: var(--on-accent); }
+  /* They differ by form too, so an amber or red accent can't pass for them. */
+  .icon.error, .icon.warning { --lit: var(--danger); border-radius: 9px; background: color-mix(in srgb, var(--lit) 15%, transparent); color: var(--lit); }
+  .icon.warning { --lit: var(--warn); }
 
-  @keyframes toastOut {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-8px); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .toast, .toast.leaving { animation-duration: 0.01s; }
-  }
-
-  .icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .loud .icon { width: 24px; height: 24px; }
-
-  .icon.success { background: var(--ok); }
-  .icon.error { background: var(--err); }
-  .icon.warning { background: var(--warn); }
-
-  .icon svg { width: 12px; height: 12px; }
-
-  .toast-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-    flex: 1;
-  }
+  .toast-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .loud .toast-body { gap: 2px; }
-
-  .toast-title {
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .loud .toast-title { font-size: 13px; line-height: 1.25; }
-
-  .toast-sub {
-    font-size: 11.5px;
-    line-height: 1.3;
-    color: var(--toast-sub);
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .toast-title { font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toast-sub { font-size: 12px; line-height: 1.35; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-theme="dark"] .toast-sub { color: #a0a6ad; }
   .toast-sub:empty { display: none; }
-  .loud .toast-sub {
-    font-size: 12px;
-    line-height: 1.35;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .loud .toast-sub:empty { display: none; }
+  .loud .toast-sub:not(:empty) { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
   .act {
-    flex-shrink: 0;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--toast-fg);
-    background: var(--act-bg);
-    border: 1px solid var(--act-border);
-    border-radius: 999px;
-    padding: 7px 14px;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
+    flex: none; min-height: 32px; padding: 6px 14px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--input-border); border-radius: 999px; background: transparent; font-size: 12.5px; font-weight: 600; color: var(--fg);
+    transition: background 0.15s, border-color 0.15s;
   }
-  .act:hover { background: var(--act-hover); }
-  .act:focus-visible { outline: 2px solid var(--toast-fg); outline-offset: 2px; }
-  .act[hidden] { display: none; }
-
-  /* ── Dark: "done" is a lit tube ring; a fault is a cracked one ── */
-  [data-theme="dark"] .toast { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  [data-theme="dark"] .icon {
-    --lit: var(--ok);
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--lit), 0 0 2px color-mix(in srgb, var(--lit) 90%, transparent),
-      0 0 9px color-mix(in srgb, var(--lit) 55%, transparent), 0 0 22px color-mix(in srgb, var(--lit) 22%, transparent);
-  }
-  [data-theme="dark"] .icon svg path { stroke: color-mix(in srgb, var(--lit) 45%, #fff); }
-  /* Warnings and errors differ by form, not only hue, so an amber or red gas
-     can't pass for them: a dashed ring that doesn't glow. */
-  [data-theme="dark"] .icon.error { --lit: var(--err); }
-  [data-theme="dark"] .icon.warning { --lit: var(--warn); }
-  [data-theme="dark"] .icon.error,
-  [data-theme="dark"] .icon.warning { box-shadow: none; border: 1.5px dashed var(--lit); }
-  [data-theme="dark"] .icon.error svg path,
-  [data-theme="dark"] .icon.warning svg path { stroke: var(--lit); }
-  /* The action only rides on warnings and errors, so it stays glass: the
-     state light is the one lit thing, the fix doesn't outshine the fault. */
-  [data-theme="dark"] .act { border: 1.5px solid rgba(241, 235, 225, 0.42); color: var(--toast-fg); }
-  [data-theme="dark"] .act:hover { border-color: rgba(241, 235, 225, 0.7); }
-  [data-theme="dark"] .act:focus-visible { outline-color: var(--gas); }
-
-  /* Ignition: a "done" light flickers on once as the pill arrives. */
-  @keyframes ignite {
-    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
-    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-theme="dark"] .icon.success { animation: ignite 0.3s steps(1, end) 140ms both; }
-  }
+  .act:hover { background: var(--hover-bg); border-color: var(--input-border-hover); }
 </style>
 </head>
 <body>
@@ -205,7 +45,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite">
   <div class="icon success" id="icon" aria-hidden="true">
     <svg viewBox="0 0 12 12" fill="none" id="icon-svg">
-      <path d="M2.5 6L5 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2.5 6L5 8.5L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
   <div class="toast-body">
@@ -217,9 +57,9 @@
 
 <script>
   const icons = {
-    success: '<path d="M2.5 6L5 8.5L9.5 3.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
-    error:   '<path d="M3 3L9 9M9 3L3 9" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
-    warning: '<path d="M6 3.5V6.5M6 8.5V8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+    success: '<path d="M2.5 6L5 8.5L9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    error:   '<path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    warning: '<path d="M6 3.5V6.5M6 8.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   };
   const toastEl = document.getElementById('toast');
 

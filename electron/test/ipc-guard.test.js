@@ -102,21 +102,26 @@ test('config: what settings.html saves passes unchanged', () => {
     agent_url: 'http://localhost:5678/hook', agent_token: 'abc', agent_send_context: false,
     languages: [{ code: 'de', share: 80 }, { code: 'en' }], language: 'de',
     auto_language_detect: true, spoken_punctuation: true, model_size: 'small',
-    overlay_theme: 'system', overlay_style: 'amoled', overlay_accent: 'mint',
+    overlay_theme: 'system', overlay_style: 'pill', overlay_accent: 'mint',
     overlay_color: '#ff5c8a', overlay_size: 'normal', overlay_radio_case: 'auto',
     overlay_position: 'bottom', overlay_sounds: true, gpu_safe_mode: false,
     cleanup_mode: 'fast', llm_model: 'qwen3:4b-instruct', live_preview_enabled: true,
     success_toast: false, autostart: false, update_check: true, insert_method: 'auto',
     mic_device_name: null, mic_device_index: null, mic_keep_ready: true, mute_while_dictating: false, rescue_audio: true,
-    beam_size: 'auto', compute_type: 'float16', vad_sensitivity: 300, first_run_complete: true,
+    beam_size: 'auto', compute_type: 'float16', vad_sensitivity: 300,
   };
   const r = filterConfig(save);
   assert.deepStrictEqual(r.config, save);
   assert.deepStrictEqual(r.rejected, []);
-  // The keys of the form above are the ones the page really sends.
-  const block = read('settings.html').match(/const newConfig = \{([\s\S]*?)\n {4}\};/)[1];
+  // The keys of the form above are the ones the page really sends: it saves
+  // what differs in readForm(), and a microphone chosen by name also clears
+  // the index an older version stored.
+  const page = read('settings.html');
+  const block = page.match(/function readForm\(\) \{\s+const out = \{([\s\S]*?)\n {4}\};/)[1];
   const keys = [...block.matchAll(/^\s+(\w+):/gm)].map((m) => m[1]);
-  assert.deepStrictEqual(keys.sort(), Object.keys(save).sort());
+  const along = [...page.matchAll(/\bpatch\.(\w+) = /g)].map((m) => m[1]);
+  assert.deepStrictEqual(along, ['mic_device_index']);
+  assert.deepStrictEqual([...keys, ...along].sort(), Object.keys(save).sort());
 });
 
 test('config: what the main window saves passes', () => {
@@ -145,6 +150,7 @@ test('config: the onboarding steps pass', () => {
     { app_language: 'de' }, { mic_device_name: 'Mikrofon (USB)', mic_device_index: null },
     { mic_device_name: null, mic_device_index: null }, { hotkey: 'ctrl+space', mode: 'press_to_speak' },
     { model_size: 'large-v3-turbo' }, { autostart: true }, { update_check: false }, { first_run_complete: true },
+    { overlay_style: 'chip' }, { overlay_theme: 'light' },
   ];
   for (const partial of samples) {
     assert.deepStrictEqual(filterConfig(partial), { config: partial, rejected: [] });

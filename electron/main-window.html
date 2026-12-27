@@ -5,466 +5,351 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NoType</title>
+<link rel="stylesheet" href="theme.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  [hidden] { display: none !important; }
 
-  /* Petrol, the light world. The same tokens as the settings. */
   :root {
-    --bg: #eef2f1;
-    --bg-solid: #f7f9f8;
-    --fg: #16211f;
-    --fg-muted: #2a3836;
-    --fg-dim: #566664;
-    --accent: #0e6e6b;
-    --card-bg: #f7f9f8;
-    --card-border: rgba(20, 70, 70, 0.12);
-    --input-bg: #fcfdfd;
-    --input-border: rgba(20, 70, 70, 0.2);
-    --input-border-hover: rgba(20, 70, 70, 0.42);
-    --input-focus: #0e6e6b;
-    --hover-bg: rgba(14, 110, 107, 0.08);
-    --scroll-thumb: rgba(20, 70, 70, 0.24);
-    --scroll-thumb-hover: rgba(20, 70, 70, 0.42);
-    --save-bg: #0e6e6b;
-    --save-bg-hover: #0b5c5a;
-    --save-fg: #f7f9f8;
-    --bar-track: rgba(20, 70, 70, 0.12);
-    --danger: #a63d24;
-    --warn: #8f5418;
-    --shadow: rgba(12, 32, 32, 0.22);
-    /* The one red in the app: it means what the tray dot means, recording. */
-    --rec: #c23a22;
-    /* The shell carries the colour: a solid petrol side, today's bar the same hue. */
-    --side-bg: #0b5c5a;
-    --side-fg: #e9f4f2;
-    --side-dim: #a9d6d1;
-    --side-hover: rgba(255, 255, 255, 0.09);
-    --side-active: rgba(255, 255, 255, 0.16);
-    --side-rec: #ffb4a6;
-    --bar: color-mix(in srgb, var(--fg) 50%, var(--card-bg));
-    --bar-today: var(--accent);
-    --tip-bg: #16211f;
-    --tip-fg: #f7f9f8;
-    --toggle-off: rgba(20, 70, 70, 0.22);
-    --toggle-on: #0e6e6b;
-    --toggle-knob: #fcfdfd;
+    /* The columns of the chart: filled in the accent, today at full strength. */
+    --bar: color-mix(in srgb, var(--accent-line) 48%, var(--card-bg));
+    --bar-none: color-mix(in srgb, var(--accent-line) 20%, var(--card-bg));
+    --bar-today: var(--accent-line);
   }
-
-  /* Dark, the neon workshop: what is on burns, what is off is cold glass. */
   [data-theme="dark"] {
-    --gas: #00d4aa;
-    --core: color-mix(in srgb, var(--gas) 45%, #ffffff);
-    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent),
-            0 0 9px color-mix(in srgb, var(--gas) 55%, transparent),
-            0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
-    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
-                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
-    --glass: rgba(241, 235, 225, 0.42);
-    --bg: #0f0e0d;
-    --bg-solid: #171513;
-    --fg: #f1ebe1;
-    --fg-muted: #d6cec1;
-    --fg-dim: #a39a8c;
-    --accent: var(--gas);
-    --card-bg: #171513;
-    --card-border: rgba(241, 235, 225, 0.08);
-    --input-bg: #1d1a17;
-    --input-border: rgba(241, 235, 225, 0.14);
-    --input-border-hover: rgba(241, 235, 225, 0.32);
-    --input-focus: var(--gas);
-    --hover-bg: rgba(241, 235, 225, 0.06);
-    --scroll-thumb: rgba(241, 235, 225, 0.14);
-    --scroll-thumb-hover: rgba(241, 235, 225, 0.30);
-    --bar-track: rgba(241, 235, 225, 0.1);
-    --danger: #ff6b5e;
-    --warn: #ffb547;
-    --shadow: rgba(0, 0, 0, 0.55);
-    --rec: #ff5a4e;
-    --side-bg: #0b0a09;
-    --side-fg: #d6cec1;
-    --side-dim: #a39a8c;
-    --side-hover: rgba(241, 235, 225, 0.06);
-    --side-active: transparent;
-    --side-rec: var(--rec);
-    --bar: rgba(241, 235, 225, 0.38);
-    --bar-today: var(--core);
-    --tip-bg: #1d1a17;
-    --tip-fg: #f1ebe1;
-    --toggle-off: transparent;
-    --toggle-on: var(--gas);
-    --toggle-knob: var(--core);
-  }
-
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-  }
-  @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    --bar: color-mix(in srgb, var(--gas) 55%, transparent);
+    --bar-none: color-mix(in srgb, var(--gas) 16%, transparent);
   }
 
   body {
-    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--fg);
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-    height: 100vh;
-    display: flex;
-    overflow: hidden;
-  }
-  ::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
-  button { font: inherit; }
-  :is(button, select, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--input-focus); outline-offset: 2px; }
-  :is(input, textarea):focus-visible { outline-offset: 1px; }
-
-  /* ── Side: where things are ── */
-  .side {
-    flex: 0 0 184px; min-height: 0;
+    background: var(--bg); color: var(--fg);
+    user-select: none; height: 100vh; overflow: hidden;
     display: flex; flex-direction: column;
-    background: var(--side-bg); color: var(--side-fg);
   }
-  .side-brand { flex: 0 0 44px; display: flex; align-items: center; padding: 0 18px; -webkit-app-region: drag; }
-  .side-brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--side-dim); }
-  .side-brand h1 .lit { color: #ffffff; }
-  .side-nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
-  .side-nav.low { margin-top: auto; padding-bottom: 4px; }
-  .nav-item {
-    width: 100%; height: 34px; padding: 0 10px;
-    display: flex; align-items: center; gap: 10px;
-    background: none; border: none; border-radius: 8px; cursor: pointer;
-    color: var(--side-fg); font-size: 13px; font-weight: 500; text-align: left;
-    transition: background 0.15s;
-  }
-  .nav-item svg { flex: 0 0 auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .nav-item .ext-mask {
-    flex: 0 0 auto; width: 16px; height: 16px; background: currentColor;
-    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
-  }
-  .nav-item:hover { background: var(--side-hover); }
-  .nav-item[aria-current="page"] { background: var(--side-active); font-weight: 650; }
-  .side :focus-visible { outline-color: var(--side-fg); outline-offset: -2px; }
-  .side-version { padding: 2px 18px 12px; font-size: 11px; color: var(--side-dim); font-variant-numeric: tabular-nums; }
+  button { font: inherit; }
 
-  /* ── Stage ── */
-  .stage { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  /* ── Title bar: what NoType is doing, and the window ── */
   .titlebar {
-    flex: 0 0 44px; display: flex; align-items: center; gap: 14px;
-    padding: 0 8px 0 24px;
+    flex: 0 0 44px; display: flex; align-items: stretch; justify-content: space-between; gap: 14px;
+    background: var(--side); border-bottom: 1px solid var(--card-border);
     -webkit-app-region: drag;
-    border-bottom: 1px solid var(--card-border);
   }
-  .titlebar h2 { font-size: 15px; font-weight: 650; }
-  .status { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-dim); white-space: nowrap; }
+  .status { min-width: 0; display: flex; align-items: center; gap: 9px; padding-left: 22px; font-size: 12.5px; color: var(--fg-muted); white-space: nowrap; }
+  #statusText { overflow: hidden; text-overflow: ellipsis; }
   .status-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--fg-dim); }
-  .status[data-state="ready"] .status-dot { background: var(--accent); }
-  .status[data-state="recording"] .status-dot { background: var(--rec); }
+  .status[data-state="ready"] .status-dot { background: var(--accent-line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-line) 16%, transparent); }
+  .status[data-state="recording"] .status-dot { background: var(--rec); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec) 18%, transparent); }
   .status[data-state="processing"] .status-dot { background: var(--warn); }
   /* No model could be loaded: says so in red, with "Try again" next to it. */
   .status[data-state="failed"] { color: var(--danger); }
   .status[data-state="failed"] .status-dot { background: var(--danger); }
-  .status .btn-sm { -webkit-app-region: no-drag; padding: 4px 10px; font-size: 11.5px; }
-  .status .keys { margin-left: 4px; }
-  .keys { display: inline-flex; gap: 3px; vertical-align: baseline; }
-  kbd {
-    display: inline-block; padding: 3px 6px;
-    font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1;
-    text-align: center; color: var(--fg-muted);
-    background: var(--input-bg);
-    border: 1px solid var(--input-border); border-radius: 5px;
-    box-shadow: inset 0 -1px 0 var(--input-border);
-  }
-  .views { flex: 1 1 auto; min-height: 0; }
-  .view { height: 100%; min-height: 0; }
-  .win { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+  .status .btn-sm { -webkit-app-region: no-drag; min-height: 26px; padding: 3px 10px; font-size: 12px; }
+  .win { display: flex; flex: 0 0 auto; -webkit-app-region: no-drag; }
   .win-btn {
-    width: 28px; height: 28px; border: none; background: none; cursor: pointer;
-    border-radius: 6px; color: var(--fg-dim);
+    width: 46px; border: none; background: none; cursor: pointer; color: var(--fg-muted);
     display: flex; align-items: center; justify-content: center;
-    transition: background 0.15s, color 0.15s;
+    transition: background 0.12s, color 0.12s;
   }
   .win-btn:hover { background: var(--hover-bg); color: var(--fg); }
+  #closeBtn:hover { background: #d8453d; color: #fff; }
+  .win-btn:focus-visible { outline-offset: -3px; }
+  .win-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 
-  .btn-primary {
-    background: var(--save-bg); color: var(--save-fg);
-    border: none; border-radius: 10px; padding: 10px 16px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-  }
-  .btn-primary:hover { background: var(--save-bg-hover); }
-  .btn-primary:active { transform: scale(0.98); }
-  .btn-primary:disabled { opacity: 0.55; cursor: default; transform: none; }
+  .shell { flex: 1 1 auto; min-height: 0; display: flex; }
 
-  .btn-sm {
-    padding: 7px 12px;
-    border: 1px solid var(--input-border);
-    background: var(--input-bg);
-    border-radius: 8px;
-    font-size: 12px; color: var(--fg-muted);
-    cursor: pointer; flex-shrink: 0;
-    display: inline-flex; align-items: center; gap: 6px;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  /* ── Side: where things are ── */
+  .side {
+    flex: 0 0 236px; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; padding: 20px 12px 14px;
+    background: var(--side); border-right: 1px solid var(--card-border);
   }
-  .btn-sm:hover { border-color: var(--input-focus); background: var(--hover-bg); }
-  .btn-sm:disabled { opacity: 0.5; cursor: default; border-color: var(--input-border); background: var(--input-bg); }
+  .side > * { flex: 0 0 auto; }
+  .side-brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; }
+  .side-brand h1 { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+  .side-brand h1 .lit { color: var(--accent); }
+  .logo { width: 26px; height: 26px; flex: none; display: block; }
+  .logo rect { fill: var(--accent-fill); }
+  .logo path { fill: var(--on-accent); }
+  .logo path + path { fill: none; stroke: var(--on-accent); }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; }
+  .side-grow { flex: 1 0 14px; }
+  .side-version { padding: 10px 11px 0; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+
+  /* Polly keeps an eye on it: the overlay in use, and what NoType is doing. */
+  .polly-card {
+    position: relative; display: block; width: 100%; min-height: 84px; margin-bottom: 10px; padding: 13px 92px 13px 14px;
+    border: 1px solid var(--card-border); border-radius: 14px; background: var(--card-bg); color: var(--fg);
+    text-align: left; cursor: pointer; overflow: hidden; transition: border-color 0.15s, background 0.15s;
+  }
+  .polly-card:hover { border-color: var(--input-border-hover); background: var(--card-2); }
+  .polly-card span { display: block; }
+  .polly-card .k { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-dim); }
+  .polly-card .v { margin-top: 5px; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+  .polly-card .s { margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--fg-muted); }
+  .polly-card[data-state="recording"] .s { color: var(--accent); }
+  .polly-card[data-state="failed"] .s { color: var(--danger); }
+  .polly-card canvas { position: absolute; right: 4px; bottom: -7px; width: 80px; height: 92px; }
+
+  /* ── Stage: the view, its name above it ── */
+  .stage { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; container: stage / inline-size; }
+  .view-head {
+    flex: 0 0 auto; min-height: 80px; padding: 16px 40px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .view-head h2 { font-size: 24px; font-weight: 620; line-height: 1.2; letter-spacing: -0.025em; }
+  .view-head p { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--fg-dim); }
+  .hold { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--fg-muted); white-space: nowrap; }
+  /* A + between the keys, not part of any of them. */
+  .hold .keys { gap: 23px; }
+  .hold kbd { position: relative; }
+  .hold kbd + kbd::before { content: '+'; position: absolute; right: calc(100% + 8px); top: 5px; color: var(--fg-dim); font-weight: 400; }
+  .views { flex: 1 1 auto; min-height: 0; }
+  .view { height: 100%; min-height: 0; }
+
   .btn-sm svg, .btn-link svg {
     width: 14px; height: 14px; fill: none; stroke: currentColor;
     stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
+  .btn-sm.primary { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
+  .btn-sm.primary:hover { background: var(--save-bg-hover); color: var(--save-fg); }
   .btn-link {
-    border: none; background: none; cursor: pointer; color: var(--accent);
-    font-size: 12px; font-weight: 600; padding: 4px 6px; border-radius: 6px;
+    border: none; background: none; cursor: pointer; color: var(--fg-muted);
+    font-size: 12.5px; font-weight: 500; padding: 4px 6px; border-radius: 6px;
     display: inline-flex; align-items: center; gap: 5px;
     transition: background 0.15s, color 0.15s;
   }
-  .btn-link:hover { background: var(--hover-bg); color: var(--save-bg-hover); }
+  .btn-link:hover { background: var(--hover-bg); color: var(--fg); }
   .btn-link.danger, .btn-link.danger:hover { color: var(--danger); }
 
   .search { position: relative; }
   .search svg {
-    position: absolute; left: 10px; top: 50%; margin-top: -7px; width: 14px; height: 14px;
+    position: absolute; left: 11px; top: 50%; margin-top: -7px; width: 14px; height: 14px;
     fill: none; stroke: var(--fg-dim); stroke-width: 1.8; stroke-linecap: round; pointer-events: none;
   }
   .search input {
-    width: 100%; padding: 8px 12px 8px 31px; font-size: 13px; font-family: inherit;
+    width: 100%; min-height: 34px; padding: 7px 12px 7px 32px; font-size: 13px;
     background: var(--input-bg); color: var(--fg);
-    border: 1px solid var(--input-border); border-radius: 8px; outline: none;
+    border: 1px solid var(--input-border); border-radius: 9px; outline: none;
     transition: border-color 0.15s;
     user-select: text;
   }
   .search input:hover { border-color: var(--input-border-hover); }
   .search input:focus { border-color: var(--input-focus); }
   .search input::placeholder { color: var(--fg-dim); opacity: 1; }
-  .day { font-size: 11.5px; font-weight: 600; color: var(--fg-dim); padding: 12px 12px 4px; }
-  .dk-list .day { padding-left: 8px; }
-  mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 2px; padding: 0 1px; }
+  .day { padding: 14px 14px 5px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-dim); }
+  mark { background: color-mix(in srgb, var(--accent-line) 26%, transparent); color: var(--fg); border-radius: 2px; padding: 0 1px; }
   .icon-btn {
-    flex: 0 0 auto; width: 26px; height: 26px; border: none; background: none; cursor: pointer;
-    border-radius: 6px; color: var(--fg-dim);
+    flex: 0 0 auto; width: 30px; height: 30px; border: none; background: none; cursor: pointer;
+    border-radius: 7px; color: var(--fg-muted);
     display: inline-flex; align-items: center; justify-content: center;
     transition: background 0.15s, color 0.15s;
   }
-  .icon-btn:hover { background: var(--hover-bg); color: var(--fg); }
-  .icon-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn:hover, .icon-btn[aria-expanded="true"] { background: var(--active-bg); color: var(--fg); }
+  .icon-btn.danger:hover { color: var(--danger); }
+  .icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
   /* Nothing recorded yet */
   .empty { margin: auto; padding: 24px; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
-  .empty h2 { font-size: 18px; font-weight: 650; }
-  .empty p { font-size: 13px; line-height: 1.55; color: var(--fg-dim); }
+  .empty h2 { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; }
+  .empty p { font-size: 13.5px; line-height: 1.55; color: var(--fg-dim); }
 
   /* ── Delete: asked once ── */
   .confirm {
-    margin: auto;
-    width: min(420px, calc(100vw - 48px));
-    padding: 22px 22px 18px;
-    border: 1px solid var(--card-border); border-radius: 14px;
-    background: var(--bg-solid); color: var(--fg);
-    box-shadow: 0 18px 48px var(--shadow);
+    margin: auto; width: min(420px, calc(100vw - 48px)); padding: 22px 22px 18px;
+    border: none; border-radius: 16px; background: var(--card-2); color: var(--fg); box-shadow: var(--pop);
   }
-  .confirm::backdrop { background: rgba(12, 32, 32, 0.28); }
-  .confirm h2 { font-size: 15px; font-weight: 650; margin-bottom: 6px; }
+  .confirm::backdrop { background: rgba(0, 0, 0, 0.45); }
+  .confirm h2 { margin-bottom: 6px; font-size: 16px; font-weight: 620; letter-spacing: -0.01em; }
   .confirm p { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
   .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-  .btn-danger {
-    padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
-    background: var(--danger); color: #fcfdfd; font-size: 12.5px; font-weight: 600; font-family: inherit;
-    transition: filter 0.15s;
+  .confirm-actions .btn-sm { min-height: 36px; padding: 8px 16px; font-size: 13px; }
+
+  /* What else a row can do, behind its three dots. */
+  .menu {
+    position: fixed; inset: auto; margin: 0; padding: 5px; min-width: 190px;
+    border: none; border-radius: 11px; background: var(--card-2); color: var(--fg); box-shadow: var(--pop);
   }
-  .btn-danger:hover { filter: brightness(0.92); }
+  .menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 11px;
+    border: none; border-radius: 7px; background: none; cursor: pointer; text-align: left; font-size: 13px; color: var(--fg-muted);
+  }
+  .menu button:is(:hover, :focus-visible) { background: var(--active-bg); color: var(--fg); outline: none; }
+  .menu button.danger { color: var(--danger); }
+  .menu svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ── Start: the numbers, then what you work with ── */
-  .start { overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; container: start / inline-size; }
+  .start { overflow-y: auto; padding: 4px 40px 24px; display: flex; flex-direction: column; gap: 18px; }
   .start > * { flex: 0 0 auto; }
   .start > .start-grid { flex: 1 0 auto; }
 
   /* Saved recordings: only here while something waits. */
   .rescue {
-    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
-    padding: 10px 18px; display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; gap: 4px; padding: 11px 20px;
+    border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 14px;
+    background: color-mix(in srgb, var(--warn) 6%, var(--card-bg));
   }
   .rescue-head { display: flex; align-items: center; gap: 4px; min-height: 26px; }
-  .rescue-head strong { margin-right: auto; font-size: 13px; font-weight: 650; color: var(--warn); }
+  .rescue-head strong { margin-right: auto; font-size: 13px; font-weight: 600; color: var(--warn); }
   .rescue-head .btn-link:last-child { margin-right: -6px; }
   .rescue-rows { display: flex; flex-direction: column; max-height: 176px; overflow-y: auto; }
   .rescue-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 12.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 
-  .stats {
-    display: grid; grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
-    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px;
-  }
-  .figs { padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; border-right: 1px solid var(--card-border); }
-  .fig-row { display: grid; grid-template-columns: repeat(3, auto); }
-  .fig { padding: 0 12px; min-width: 0; border-left: 1px solid var(--card-border); }
-  .fig:first-child { padding-left: 0; border-left: none; }
-  .fig:last-child { padding-right: 0; }
-  .fig-label { font-size: 12px; font-weight: 600; color: var(--fg-muted); }
-  .fig-num { margin-top: 6px; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.3px; }
-  /* The comma sits on the second part, left of its edge. When the caption stacks
-     that edge is the line start, so the comma is clipped and nothing dangles. */
-  .fig-sub { display: flex; flex-wrap: wrap; column-gap: 0.5em; overflow: hidden; margin-top: 4px; font-size: 12px; line-height: 1.35; color: var(--fg-dim); }
+  .stats { display: grid; grid-template-columns: minmax(0, 588px) minmax(0, 1fr); gap: 14px; }
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .fig, .chart-box, .panel, .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; }
+  .fig { min-width: 0; min-height: 176px; padding: 18px 20px 16px; display: flex; flex-direction: column; }
+  .fig-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
+  .fig-num { margin-top: 10px; font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+  .fig:first-child .fig-num { color: var(--accent); }
+  /* The dot sits on the second part, left of its edge. When the caption stacks
+     that edge is the line start, so the dot is clipped and nothing dangles. */
+  .fig-sub { display: flex; flex-wrap: wrap; column-gap: 0.9em; overflow: hidden; margin-top: 9px; font-size: 12.5px; line-height: 1.4; color: var(--fg-dim); }
   .fig-sub .nb { white-space: nowrap; }
   .fig-sub .nb + .nb { position: relative; }
-  .fig-sub .nb + .nb::before { content: ','; position: absolute; left: -0.5em; }
-  .langs { padding-top: 10px; border-top: 1px solid var(--card-border); font-size: 12px; line-height: 1.4; color: var(--fg-dim); }
+  .fig-sub .nb + .nb::before { content: '·'; position: absolute; left: -0.6em; }
+  .langs .nb { white-space: nowrap; }
+  .langs { margin-top: auto; padding-top: 8px; font-size: 12px; line-height: 1.4; color: var(--fg-dim); }
 
-  .chart-box { position: relative; min-width: 0; padding: 14px 18px 12px; }
-  .chart-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chart-box { position: relative; min-width: 0; padding: 17px 20px 12px; display: flex; flex-direction: column; }
+  .chart-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chart-head span:first-child { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
   .chart {
-    position: relative; height: 92px; display: flex; align-items: stretch;
-    border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--input-border-hover);
-    cursor: default;
+    position: relative; flex: 1 1 86px; min-height: 86px; margin-top: 14px; display: flex; align-items: stretch;
+    border-bottom: 1px solid var(--line-2); cursor: default;
   }
   .chart:focus-visible { outline-offset: 4px; border-radius: 2px; }
-  .slot { flex: 1 1 0; min-width: 0; padding: 0 1px; display: flex; align-items: flex-end; justify-content: center; }
+  .slot { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .slot { padding: 0 clamp(1px, 0.33cqi, 3px); }
   .slot i {
     display: block; width: 100%; max-width: 24px; min-height: 2px;
-    height: calc(var(--h, 0) * 100%); border-radius: 4px 4px 0 0;
+    height: calc(var(--h, 0) * 100%); border-radius: 3px 3px 0 0;
     background: var(--bar); transition: background 0.12s;
   }
-  .slot.none i { display: none; }
+  .slot.none i { height: 2px; border-radius: 0; background: var(--bar-none); }
   .slot.today i, .slot.on i { background: var(--bar-today); }
-  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; text-align: center; font-size: 12.5px; color: var(--fg-dim); }
-  .chart-axis { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 16px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
+  .chart-axis { display: flex; justify-content: space-between; margin-top: 7px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
   .tip {
     position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
-    background: var(--tip-bg); color: var(--tip-fg); border-radius: 6px; padding: 5px 8px;
-    font-size: 12px; box-shadow: 0 4px 14px var(--shadow);
+    padding: 5px 9px; border-radius: 7px; background: var(--card-2); color: var(--fg); box-shadow: var(--pop); font-size: 12px;
   }
 
-  .start-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+  .start-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
   /* No extension brought a second one. */
   .start-grid > .panel:only-child { grid-column: 1 / -1; }
-  .panel { min-width: 0; display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 8px 8px; }
+  .panel { min-width: 0; display: flex; flex-direction: column; padding: 12px 8px 8px; container: panel / inline-size; }
+  .panel:has(> .panel-foot) { padding-bottom: 0; }
   .panel > * { flex: 0 0 auto; }
   /* The rows past the minimum take only what is left, see fitMore. */
   .panel > .s-more { flex: 1 1 0; min-height: 0; overflow: hidden; }
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; padding: 0 2px 6px 10px; }
-  .panel-head h3 { font-size: 13px; font-weight: 650; }
-  .panel-control { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 10px 10px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 8px 4px 14px; }
+  .panel-head h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .panel-control { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 14px 10px; }
   .panel-control:empty { display: none; }
   /* An empty panel puts its sentence in the middle of the room it has. */
   .panel > :has(> .panel-empty) { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
   .panel > .s-more:empty { flex: 0 0 0; }
-  .panel-empty { max-width: 46ch; padding: 8px 10px; text-align: center; text-wrap: balance; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
-  .panel-empty .btn-link { display: flex; margin: 6px auto 0; }
+  .panel-empty { max-width: 46ch; padding: 16px 14px; text-align: center; text-wrap: balance; font-size: 13px; line-height: 1.55; color: var(--fg-dim); }
+  .panel-empty .btn-link { display: flex; margin: 6px auto 0; color: var(--accent); }
+  .panel-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap;
+    margin: auto -8px 0; padding: 9px 16px 9px 22px; border-top: 1px solid var(--card-border);
+    font-size: 12.5px; line-height: 1.4; color: var(--fg-dim);
+  }
+  .foot-note { display: flex; align-items: center; flex-wrap: wrap; }
+  /* A link in a sentence. */
+  .btn-link.inline { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 
-  /* One dictation on Start: two lines at most, the time under them. */
-  .dct { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 7px 4px 7px 10px; border-radius: 8px; transition: background 0.15s; }
-  .dct:hover { background: var(--hover-bg); }
+  /* One dictation, on Start and in the list: when, what, and what to do with it
+     once the pointer or the keyboard is on it. */
+  .dct, .dl { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; column-gap: 14px; border-radius: 10px; transition: background 0.15s; }
+  :is(.dct, .dl):is(:hover, :focus-within, :has([aria-expanded="true"])) { background: var(--hover-bg); }
+  .dct { align-items: center; min-height: 44px; padding: 5px 8px 5px 14px; }
+  .dct-time, .dl-time { font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dct-text {
-    font-size: 13px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; user-select: text; cursor: text;
+    font-size: 14.5px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; user-select: text; cursor: text;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
-  .dct-meta { grid-column: 1; margin-top: 2px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
-  .dct .icon-btn { grid-column: 2; grid-row: 1 / span 2; }
-
-  @container start (max-width: 700px) {
-    .stats { grid-template-columns: minmax(0, 1fr); }
-    .figs { border-right: none; border-bottom: 1px solid var(--card-border); }
-    .start-grid { grid-template-columns: minmax(0, 1fr); }
+  .acts { display: flex; gap: 2px; opacity: 0; transition: opacity 0.12s; }
+  :is(.dct, .dl):is(:hover, :focus-within, :has([aria-expanded="true"])) .acts { opacity: 1; }
+  @media (hover: none) { .acts { opacity: 1; } }
+  @container panel (min-width: 720px) {
+    .dct { grid-template-columns: 74px minmax(0, 1fr) auto; }
+    .dct-text { -webkit-line-clamp: 1; }
   }
+  @container panel (max-width: 440px) { .dct { column-gap: 8px; } .dct-text { font-size: 13.5px; } }
 
   /* ── Dictations ── */
   .dictations { display: flex; flex-direction: column; }
-  .dk-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--card-border); }
-  .dk-bar .search { flex: 0 1 420px; }
-  .dk-count { margin-left: auto; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; }
-  .dk-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 24px; border-top: 1px solid var(--card-border); font-size: 12px; color: var(--fg-dim); }
-  .dl {
-    display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 10px;
-    padding: 7px 8px; border-radius: 8px; transition: background 0.15s;
-    content-visibility: auto; contain-intrinsic-size: auto 44px;
-  }
-  .dl:hover { background: var(--hover-bg); }
-  .dl-time { padding-top: 3px; font-size: 11.5px; color: var(--fg-dim); text-align: right; font-variant-numeric: tabular-nums; }
-  .dl-text { max-width: 80ch; font-size: 14px; line-height: 1.55; color: var(--fg); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; cursor: text; }
-  .dl-actions { display: flex; gap: 2px; }
-  .dk-empty { padding: 28px 8px; max-width: 460px; font-size: 13px; line-height: 1.55; color: var(--fg-dim); overflow-wrap: anywhere; }
+  .dk-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 40px 14px; border-bottom: 1px solid var(--card-border); }
+  .dk-bar .search { flex: 0 1 380px; }
+  .dk-count { margin-left: auto; font-size: 12.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 28px 16px; }
+  .dk-foot { flex: 0 0 auto; display: flex; align-items: center; padding: 8px 42px; border-top: 1px solid var(--card-border); font-size: 12.5px; color: var(--fg-dim); }
+  .dl { grid-template-columns: 74px minmax(0, 1fr) auto; padding: 8px 8px 8px 14px; content-visibility: auto; contain-intrinsic-size: auto 46px; }
+  .dl-time { padding-top: 4px; }
+  .dl-text { max-width: 84ch; padding: 3px 0; font-size: 14.5px; line-height: 1.55; color: var(--fg); overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; cursor: text; }
+  .dk-empty { padding: 28px 14px; max-width: 460px; font-size: 13.5px; line-height: 1.55; color: var(--fg-dim); overflow-wrap: anywhere; }
 
   /* ── Dictionary ── */
-  .dictionary { overflow-y: auto; padding: 20px 24px 28px; }
-  .dictionary-col { max-width: 760px; display: flex; flex-direction: column; gap: 14px; }
-  .dictionary-lead { font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
-  .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; }
-  .card-title { margin-bottom: 4px; font-size: 13px; font-weight: 650; }
-  .field-label { font-size: 13px; font-weight: 500; color: var(--fg-muted); }
-  .field-desc { font-size: 12px; line-height: 1.45; color: var(--fg-dim); margin-top: 2px; }
-  .learn-auto { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--card-border); }
+  .dictionary { overflow-y: auto; padding: 4px 40px 28px; }
+  .dictionary-col { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .dictionary-side { display: grid; gap: 14px; min-width: 0; }
+  .card { min-width: 0; padding: 18px 20px; }
+  .card-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--fg); }
+  .field-desc { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
+  .card > .field-desc { margin-bottom: 14px; }
+  .learn-auto { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-border); }
   .learn-auto > div:first-child { flex: 1 1 auto; min-width: 0; }
-  .toggle input:focus-visible + .slider { outline: 2px solid var(--input-focus); outline-offset: 2px; }
+
+  /* How it is done, with an example, above the words to click. */
+  .how {
+    display: flex; align-items: center; gap: 14px; margin: 14px 0 6px; padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent-line) 32%, transparent); border-radius: 12px; background: var(--accent-soft);
+  }
+  .how > svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .how p { font-size: 13px; line-height: 1.5; color: var(--fg); }
+  .how .ex { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; margin-top: 5px; font-size: 13px; color: var(--fg-dim); }
+  .how .ex s { padding: 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--accent-line) 22%, transparent); text-decoration-color: color-mix(in srgb, var(--danger) 70%, transparent); color: var(--fg-muted); }
+  .how .ex svg { color: var(--fg-dim); }
+  .how .ex b { font-weight: 600; color: var(--accent); }
+
   .hist-text .tok:focus-visible { outline-offset: 1px; border-radius: 3px; }
-  .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
-  .toggle input { opacity: 0; width: 0; height: 0; }
-  .toggle .slider {
-    position: absolute; inset: 0;
-    background: var(--toggle-off);
-    border-radius: 24px; cursor: pointer;
-    transition: background 0.2s;
-  }
-  .toggle .slider::before {
-    content: '';
-    position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
-    background: var(--toggle-knob); border-radius: 50%;
-    transition: transform 0.2s, background 0.2s;
-    box-shadow: 0 1px 3px var(--shadow);
-  }
-  .toggle input:checked + .slider { background: var(--toggle-on); }
-  .toggle input:checked + .slider::before { transform: translateX(20px); }
   .vocab-add { display: flex; gap: 8px; margin-bottom: 12px; }
   .vocab-add input, .hist-edit input {
-    flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px; font-family: inherit;
+    flex: 1; min-width: 0; min-height: 36px; padding: 8px 12px; font-size: 13px;
     background: var(--input-bg); color: var(--fg);
-    border: 1px solid var(--input-border); border-radius: 8px; outline: none;
-    transition: border-color 0.15s;
+    border: 1px solid var(--input-border); border-radius: 9px; outline: none;
+    transition: border-color 0.15s; user-select: text;
   }
-  .vocab-add input:focus, .hist-edit input:focus { border-color: var(--input-focus); }
-  .vocab-list {
-    display: flex; flex-wrap: wrap; gap: 8px;
-    min-height: 40px; max-height: 300px; overflow-y: auto;
-  }
+  :is(.vocab-add, .hist-edit) input:hover { border-color: var(--input-border-hover); }
+  :is(.vocab-add, .hist-edit) input:focus { border-color: var(--input-focus); }
+  :is(.vocab-add, .hist-edit) input::placeholder { color: var(--fg-dim); opacity: 1; }
+  .vocab-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; max-height: 300px; overflow-y: auto; }
   .vocab-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 8px 6px 12px;
-    background: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 7px 5px 12px;
+    border: 1px solid var(--input-border); border-radius: 999px; background: var(--input-bg);
     font-size: 12.5px; color: var(--fg-muted);
   }
-  .vocab-chip button {
-    border: none; background: none; cursor: pointer;
-    width: 18px; height: 18px; border-radius: 50%;
+  .vocab-chip button, .x-btn {
+    flex: 0 0 auto; width: 22px; height: 22px; border: none; border-radius: 50%; background: none; cursor: pointer;
     color: var(--fg-dim); font-size: 12px; line-height: 1;
     display: flex; align-items: center; justify-content: center;
   }
-  .vocab-chip button:hover { background: var(--hover-bg); color: var(--danger); }
-  .vocab-budget { font-size: 12px; color: var(--fg-dim); margin-top: 10px; scroll-margin-block: 16px; }
-  .x-btn {
-    border: none; background: none; cursor: pointer; flex: 0 0 auto;
-    width: 20px; height: 20px; border-radius: 50%;
-    color: var(--fg-dim); font-size: 12px; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .x-btn:hover { background: var(--hover-bg); color: var(--danger); }
-  .btn-sm.primary { background: var(--save-bg); border-color: transparent; color: var(--save-fg); font-weight: 600; }
-  .btn-sm.primary:hover { background: var(--save-bg-hover); }
+  .vocab-chip button { width: 20px; height: 20px; }
+  :is(.vocab-chip button, .x-btn):hover { background: var(--active-bg); color: var(--danger); }
+  /* How full it is, as a line above the number. */
+  .vocab-budget { position: relative; margin-top: 12px; padding-top: 10px; font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; scroll-margin-block: 16px; }
+  .vocab-budget::before, .vocab-budget::after { content: ''; position: absolute; left: 0; top: 0; height: 3px; border-radius: 2px; }
+  .vocab-budget::before { right: 0; background: var(--bar-track); }
+  .vocab-budget::after { width: calc(var(--fill, 0) * 100%); background: var(--accent-line); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .vocab-budget.full { color: var(--danger); font-weight: 600; }
+  .vocab-budget.full::after { background: var(--danger); }
   .dict-arrow { align-self: center; display: inline-flex; color: var(--fg-dim); }
-  .btn-add { display: inline-flex; align-items: center; justify-content: center; }
+  .btn-add { width: 36px; min-height: 36px; padding: 0; }
+  .btn-add svg { width: 12px; height: 12px; }
   .dict-list { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; }
-  .dict-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 7px 4px 7px 0; font-size: 12.5px;
-    border-bottom: 1px solid var(--card-border);
-  }
+  .dict-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 2px; font-size: 13px; border-bottom: 1px solid var(--card-border); }
   .dict-row:last-child { border-bottom: none; }
   .dict-row .from {
     color: var(--fg-dim); text-decoration: line-through;
@@ -473,158 +358,96 @@
   .dict-row .arrow { display: inline-flex; color: var(--fg-dim); flex: 0 0 auto; }
   .dict-row .to { flex: 1; min-width: 0; color: var(--fg); font-weight: 600; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: no-preference) { .dict-row.flash { animation: dict-flash 1.4s ease-out; } }
-  @media (prefers-reduced-motion: reduce) { .dict-row.flash { background: color-mix(in srgb, var(--accent) 14%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .dict-row.flash { background: var(--accent-soft); } }
   @keyframes dict-flash {
-    from { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    from { background: color-mix(in srgb, var(--accent-line) 22%, transparent); }
   }
-  .dict-empty { font-size: 12px; color: var(--fg-dim); padding: 4px 2px; }
+  .dict-empty { padding: 6px 2px; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim); }
 
-  .hist-list { display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
-  .hist-item { padding: 10px 0; border-bottom: 1px solid var(--card-border); }
-  .hist-item:first-child { padding-top: 0; }
-  .hist-item:last-child { padding-bottom: 0; border-bottom: none; }
-  .hist-time { font-size: 11.5px; color: var(--fg-dim); margin-bottom: 3px; letter-spacing: 0.2px; }
-  .hist-text { font-size: 13px; line-height: 1.8; color: var(--fg-muted); overflow-wrap: anywhere; }
+  .hist-list { display: flex; flex-direction: column; max-height: min(560px, 62vh); overflow-y: auto; }
+  .hist-item { padding: 12px 2px; border-bottom: 1px solid var(--card-border); }
+  .hist-item:last-child { padding-bottom: 2px; border-bottom: none; }
+  .hist-item.wanted { background: var(--accent-soft); border-radius: 8px; }
+  .hist-time { margin-bottom: 3px; font-size: 11.5px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .hist-text { font-size: 14px; line-height: 1.85; color: var(--fg); overflow-wrap: anywhere; }
   .hist-text > span { padding: 2px 0; }
-  .hist-text .tok { cursor: pointer; border-radius: 4px; transition: background 0.12s, color 0.12s; }
-  .hist-text .tok:hover { background: var(--hover-bg); color: var(--fg); }
-  .hist-text .fixed, .hist-text .fixed:hover { color: var(--accent); font-weight: 600; }
+  /* Every word can be clicked, and looks like it. */
+  .hist-text .tok {
+    cursor: pointer; border-radius: 4px; transition: background 0.12s, color 0.12s;
+    text-decoration: underline dotted color-mix(in srgb, var(--fg-dim) 55%, transparent) 1px; text-underline-offset: 5px;
+  }
+  .hist-text .tok:hover { background: color-mix(in srgb, var(--accent-line) 20%, transparent); text-decoration-color: var(--accent-line); }
+  .hist-text .fixed, .hist-text .fixed:hover { color: var(--accent); font-weight: 600; text-decoration: none; }
   /* A selected range reads as one continuous highlight, rounded at its ends. */
   .hist-text .sel, .hist-text .sel:hover {
-    background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 0;
+    background: color-mix(in srgb, var(--accent-line) 26%, transparent); color: var(--fg); border-radius: 0; text-decoration-color: transparent;
   }
   .hist-text .sel-a { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
   .hist-text .sel-b { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-  .hist-edit {
-    display: flex; align-items: center; gap: 8px;
-    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--input-border);
-  }
+  .hist-edit { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--card-2); }
   .hist-edit .heard {
-    flex: 0 1 auto; max-width: 38%; font-size: 12.5px; color: var(--fg-dim);
+    flex: 0 1 auto; max-width: 38%; font-size: 13px; color: var(--fg-dim);
     text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 55%, transparent);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .vocab-budget.full { color: var(--danger); font-weight: 600; }
 
-  /* ═══ Dark ═══ */
-  [data-theme="dark"] .side { border-right: 1px solid var(--card-border); }
-  [data-theme="dark"] .side-brand h1 { font: 700 18px/1 'Quicksand', 'Segoe UI', sans-serif; letter-spacing: 0.1px; color: var(--side-fg); }
-  [data-theme="dark"] .side-brand h1 .lit { color: var(--core); text-shadow: var(--halo-text); }
-  [data-theme="dark"] .nav-item[aria-current="page"] { color: var(--core); text-shadow: var(--halo-text); }
-  [data-theme="dark"] .nav-item[aria-current="page"] svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gas) 70%, transparent)); }
-  [data-theme="dark"] .nav-item[aria-current="page"] [data-t] { position: relative; }
-  [data-theme="dark"] .nav-item[aria-current="page"] [data-t]::after {
-    content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
-    border-radius: 2px; background: var(--gas); box-shadow: var(--halo);
+  @container stage (max-width: 1000px) {
+    .stats { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .fig { min-height: 150px; padding: 15px 16px 13px; }
+    .fig-num { font-size: 30px; }
+    .chart-box { padding: 14px 16px 10px; }
   }
-  [data-theme="dark"] .side :focus-visible { outline-color: var(--gas); }
-  [data-theme="dark"] .titlebar h2 { font: 700 17px/1.2 'Quicksand', 'Segoe UI', sans-serif; }
-  [data-theme="dark"] :is(.panel-head h3, .card-title) { font: 700 15px/1.2 'Quicksand', 'Segoe UI', sans-serif; }
-  [data-theme="dark"] .status[data-state="ready"] .status-dot { background: var(--core); box-shadow: var(--halo); }
-  [data-theme="dark"] kbd { background: transparent; border-color: var(--glass); box-shadow: none; }
-  [data-theme="dark"] .fig-num { font-family: 'Quicksand', 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: 0; }
-  [data-theme="dark"] .fig:first-child .fig-num { color: var(--core); text-shadow: var(--halo-text); }
-  /* The columns are cold glass; only today's burns. */
-  [data-theme="dark"] .slot i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .slot.today i, [data-theme="dark"] .slot.on i {
-    background: var(--bar-today); box-shadow: none;
-    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gas) 90%, transparent)) drop-shadow(0 0 5px color-mix(in srgb, var(--gas) 55%, transparent));
-  }
-  [data-theme="dark"] .tip { border: 1px solid rgba(241, 235, 225, 0.14); }
-  [data-theme="dark"] .rescue { background: transparent; border: 1.5px dashed var(--warn); }
-  [data-theme="dark"] .btn-link { font-weight: 400; color: var(--fg-muted); }
-  [data-theme="dark"] .btn-link:hover { color: var(--fg); }
-  [data-theme="dark"] .btn-link.danger, [data-theme="dark"] .btn-link.danger:hover { color: var(--danger); }
-  [data-theme="dark"] .panel-empty .btn-link { color: var(--core); }
-  [data-theme="dark"] :is(.vocab-add input, .hist-edit input):focus { box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent); }
-  [data-theme="dark"] .btn-sm.primary {
-    background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
-    text-shadow: var(--halo-text); border-color: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] .btn-sm.primary:hover { background: color-mix(in srgb, var(--gas) 20%, transparent); color: var(--core); border-color: transparent; }
-  [data-theme="dark"] .toggle .slider { box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle .slider::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .toggle input:checked + .slider {
-    background: color-mix(in srgb, var(--gas) 12%, transparent);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] .toggle input:checked + .slider::before { background: var(--core); box-shadow: var(--halo); }
-  [data-theme="dark"] .vocab-budget { position: relative; padding-top: 12px; }
-  [data-theme="dark"] .vocab-budget::before,
-  [data-theme="dark"] .vocab-budget::after {
-    content: ''; position: absolute; left: 0; top: 0; height: 3px; border-radius: 2px;
-  }
-  [data-theme="dark"] .vocab-budget::before { right: 0; background: var(--bar-track); }
-  [data-theme="dark"] .vocab-budget::after {
-    width: calc(var(--fill, 0) * 100%); background: var(--gas); box-shadow: var(--halo);
-    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  [data-theme="dark"] .vocab-budget.full::after {
-    background: repeating-linear-gradient(90deg, var(--danger) 0 7px, transparent 7px 11px);
-    box-shadow: none;
-  }
-  [data-theme="dark"] .empty h2, [data-theme="dark"] .confirm h2 { font: 700 20px/1.25 'Quicksand', 'Segoe UI', sans-serif; }
-  [data-theme="dark"] .confirm h2 { font-size: 17px; }
-
-  /* What runs burns. A start that nothing has pressed yet is unlit glass, lit
-     only while the pointer or the keyboard is on it. */
-  [data-theme="dark"] .btn-primary {
-    background: color-mix(in srgb, var(--gas) 12%, transparent); color: var(--core);
-    text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo);
-  }
-  [data-theme="dark"] .btn-primary:hover { background: color-mix(in srgb, var(--gas) 20%, transparent); }
-  [data-theme="dark"] .btn-primary:disabled { background: transparent; color: var(--fg-dim); text-shadow: none; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .btn-primary.idle:not(:disabled):not(:hover):not(:focus-visible) {
-    background: transparent; color: var(--fg); text-shadow: none; box-shadow: inset 0 0 0 1.5px var(--glass);
-  }
-  [data-theme="dark"] .btn-primary.idle:not(:disabled):not(:hover):not(:focus-visible) .mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .btn-primary:disabled .mark { box-shadow: none; }
-  [data-theme="dark"] .btn-sm { background: transparent; }
-  [data-theme="dark"] .btn-sm:hover { border-color: var(--input-border-hover); background: var(--hover-bg); color: var(--fg); }
-  [data-theme="dark"] .btn-sm:disabled { background: transparent; border-color: var(--input-border); color: var(--fg-muted); }
-  [data-theme="dark"] .search input:focus { box-shadow: 0 0 10px color-mix(in srgb, var(--gas) 28%, transparent); }
-  [data-theme="dark"] mark { background: color-mix(in srgb, var(--gas) 22%, transparent); }
-
-  [data-theme="dark"] .confirm { background: #1d1a17; border-color: rgba(241, 235, 225, 0.12); }
-  [data-theme="dark"] .confirm::backdrop { background: rgba(8, 7, 6, 0.6); }
-  [data-theme="dark"] .btn-danger { background: transparent; color: var(--danger); border: 1.5px dashed var(--danger); }
-  [data-theme="dark"] .btn-danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 10%, transparent); }
-
-  @keyframes ignite {
-    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
-    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-theme="dark"] .ignite { animation: ignite 0.3s steps(1, end); }
+  @container stage (max-width: 860px) {
+    .view-head { padding-inline: 28px; }
+    .start { padding-inline: 28px; gap: 14px; }
+    .dk-bar { padding-inline: 28px; }
+    .dk-list { padding-inline: 16px; }
+    .dk-foot { padding-inline: 30px; }
+    .dictionary { padding-inline: 28px; }
+    .dictionary-col { grid-template-columns: minmax(0, 1fr); }
+    .fig-num { font-size: 26px; }
+    .fig-label { font-size: 12.5px; }
   }
 </style>
 </head>
 <body>
 
+<header class="titlebar">
+  <div class="status" id="status" data-state="loading"><span class="status-dot"></span><span id="statusText"></span><button class="btn-sm" id="statusRetry" type="button" hidden></button></div>
+  <div class="win">
+    <button class="win-btn" id="minBtn" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button>
+    <button class="win-btn" id="maxBtn" type="button"></button>
+    <button class="win-btn" id="closeBtn" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.8 1.8l8.4 8.4M10.2 1.8l-8.4 8.4"/></svg></button>
+  </div>
+</header>
+
+<div class="shell">
 <aside class="side">
-  <div class="side-brand"><h1>No<span class="lit">Type</span></h1></div>
+  <div class="side-brand">
+    <svg class="logo" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8"/><path d="M13 6.5a2.6 2.6 0 0 0-2.6 2.6v3.6a2.6 2.6 0 0 0 5.2 0V9.1A2.6 2.6 0 0 0 13 6.5Z"/><path d="M8 12.4a5 5 0 0 0 10 0M13 17.4v2.6" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <h1>No<span class="lit">Type</span></h1>
+  </div>
   <nav class="side-nav" id="sideNav">
     <button class="nav-item" type="button" data-view="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 9.5V19.5h11V9.5"/></svg><span data-t="navStart"></span></button>
     <button class="nav-item" type="button" data-view="dictations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h8.5"/></svg><span data-t="navDictations"></span></button>
   </nav>
-  <nav class="side-nav low" id="sideNavLow">
+  <div class="nav-label" data-t="navLibrary"></div>
+  <nav class="side-nav" id="sideNavLow">
     <button class="nav-item" type="button" data-view="dictionary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13M9 7h6"/></svg><span data-t="navDictionary"></span></button>
-    <button class="nav-item" type="button" id="navSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-t="navSettings"></span></button>
   </nav>
+  <div class="side-grow"></div>
+  <button class="polly-card" id="pollyCard" type="button"><span class="k" data-t="pollyKind"></span><span class="v" id="pollyStyle"></span><span class="s" id="pollySays"></span><canvas id="pollyPic" width="160" height="184" aria-hidden="true"></canvas></button>
+  <button class="nav-item" type="button" id="navSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-t="navSettings"></span></button>
   <div class="side-version" id="version"></div>
 </aside>
 
 <div class="stage">
-<header class="titlebar">
-  <h2 id="viewTitle"></h2>
-  <div class="status" id="status" data-state="loading"><span class="status-dot"></span><span id="statusText"></span><span class="keys" id="statusKeys"></span><button class="btn-sm" id="statusRetry" type="button" hidden></button></div>
-  <div class="win">
-    <button class="win-btn" id="minBtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <button class="win-btn" id="maxBtn" type="button"></button>
-    <button class="win-btn" id="closeBtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+<header class="view-head">
+  <div>
+    <h2 id="viewTitle"></h2>
+    <p id="viewSub"></p>
   </div>
+  <div class="hold" id="hold"><span id="holdText"></span><span class="keys" id="statusKeys"></span></div>
 </header>
 
 <div class="views">
@@ -639,10 +462,7 @@
   </div>
 
   <div class="stats">
-    <div class="figs">
-      <div class="fig-row" id="figs"></div>
-      <p class="langs" id="langs" hidden></p>
-    </div>
+    <div class="figs" id="figs"></div>
     <div class="chart-box" id="chartBox">
       <div class="chart-head"><span data-t="chartTitle"></span><span id="chartScale"></span></div>
       <div class="chart" id="chart" tabindex="0" role="group"></div>
@@ -653,9 +473,13 @@
 
   <div class="start-grid">
     <section class="panel">
-      <div class="panel-head"><h3 data-t="lastDictations"></h3><button class="btn-link" id="sDictationsAll" type="button" data-t="viewAll"></button></div>
+      <div class="panel-head"><h3 data-t="lastDictations"></h3><div class="seg" id="sLang" role="radiogroup" hidden></div></div>
       <div id="sDictations"></div>
       <div class="s-more" id="sDictationsMore"></div>
+      <div class="panel-foot">
+        <span class="foot-note"><span id="sNote"></span><button class="btn-link inline" id="sChange" type="button" data-t="dkChange"></button></span>
+        <button class="btn-link" id="sDictationsAll" type="button"></button>
+      </div>
     </section>
   </div>
 </section>
@@ -666,70 +490,70 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
       <input id="dkSearch" type="text" autocomplete="off" spellcheck="false">
     </div>
+    <div class="seg" id="dkLang" role="radiogroup" hidden></div>
     <span class="dk-count" id="dkCount"></span>
     <button class="btn-sm" id="dkClear" type="button" data-t="dkClear"></button>
   </div>
   <div class="dk-list" id="dkList"></div>
-  <div class="dk-foot"><span id="dkNote"></span><button class="btn-link" id="dkChange" type="button" data-t="dkChange"></button></div>
+  <div class="dk-foot"><span id="dkNote"></span><button class="btn-link inline" id="dkChange" type="button" data-t="dkChange"></button></div>
 </section>
 
 <section class="view dictionary" id="viewDictionary" data-view="dictionary" hidden>
   <div class="dictionary-col">
-    <p class="dictionary-lead" data-t="dictionaryLead"></p>
-      <div class="card">
-        <div class="card-title" data-t="dict.learn.title">Aus letzten Diktaten lernen</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-t="dict.learn.desc">
-          Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die
-          richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.
-        </div>
-        <div class="hist-list" id="histList"></div>
-        <div class="learn-auto">
-          <div>
-            <div class="field-label" data-t="dict.auto">Korrekturen automatisch vorschlagen</div>
-            <div class="field-desc" data-t="dict.auto.desc">Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).</div>
-          </div>
-          <label class="toggle">
-            <input type="checkbox" id="learnToggle">
-            <span class="slider"></span>
-          </label>
+    <div class="card">
+      <h3 class="card-title" data-t="dict.learn.title"></h3>
+      <div class="how">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9l4.2 11 2.1-4.7L20 13.2z"/><path d="M9 3.5V5M3.5 9H5M5.1 5.1l1.1 1.1M12.9 5.1l-1.1 1.1M5.1 12.9l1.1-1.1"/></svg>
+        <div>
+          <p data-t="dict.learn.how"></p>
+          <div class="ex" aria-hidden="true"><s data-t="dict.learn.wrong"></s><svg width="14" height="10" viewBox="0 0 14 10"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-t="dict.learn.right"></b></div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-title" data-t="dict.fix.title">Korrekturen</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-t="dict.fix.desc">
-          Was die Spracherkennung falsch versteht und wie es stattdessen geschrieben werden soll.
+      <div class="hist-list" id="histList"></div>
+      <div class="learn-auto">
+        <div>
+          <div class="field-label" data-t="dict.auto"></div>
+          <div class="field-desc" data-t="dict.auto.desc"></div>
         </div>
+        <label class="toggle">
+          <input type="checkbox" id="learnToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dictionary-side">
+      <div class="card">
+        <h3 class="card-title" data-t="dict.fix.title"></h3>
+        <div class="field-desc" data-t="dict.fix.desc"></div>
         <div class="vocab-add">
-          <input type="text" id="dictFrom" maxlength="80"
-                 placeholder="Erkannt als …" data-t-ph="dict.fix.from">
+          <input type="text" id="dictFrom" maxlength="80" data-t-ph="dict.fix.from">
           <span class="dict-arrow" aria-hidden="true"><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1.5 5h11M9 1.5 12.5 5 9 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <input type="text" id="dictTo" maxlength="80"
-                 placeholder="Richtig geschrieben …" data-t-ph="dict.fix.to">
-          <button class="btn-sm btn-add" id="dictAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <input type="text" id="dictTo" maxlength="80" data-t-ph="dict.fix.to">
+          <button class="btn-sm btn-add" id="dictAddBtn" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button>
         </div>
         <div class="dict-list" id="dictList"></div>
         <div class="vocab-budget" id="dictCount">0 / 500</div>
       </div>
 
       <div class="card">
-        <div class="card-title" data-t="vocab.title">Eigene Begriffe</div>
-        <div class="field-desc" style="margin-bottom: 14px;" data-t="vocab.desc">
-          Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden.
-          Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.
-        </div>
+        <h3 class="card-title" data-t="vocab.title"></h3>
+        <div class="field-desc" data-t="vocab.desc"></div>
         <div class="vocab-add">
-          <input type="text" id="vocabInput"
-                 placeholder="z. B. MetricDash, Supabase, Kubernetes …" data-t-ph="vocab.placeholder">
-          <button class="btn-sm btn-add" id="vocabAddBtn" aria-label="Hinzufügen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <input type="text" id="vocabInput" data-t-ph="vocab.placeholder">
+          <button class="btn-sm btn-add" id="vocabAddBtn" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button>
         </div>
         <div class="vocab-list" id="vocabList"></div>
         <div class="vocab-budget" id="vocabBudget" role="status">0 / 850</div>
       </div>
+    </div>
   </div>
 </section>
 </div>
 </div>
+</div>
+
+<div class="menu" id="menu" popover role="menu"></div>
 
 <dialog class="confirm" id="askDlg" aria-labelledby="askTitle" aria-describedby="askDesc">
   <h2 id="askTitle"></h2>
@@ -745,6 +569,7 @@
 <script src="model-catalog.js"></script>
 <script src="lib/model-status.js"></script>
 <script src="lib/phrase-key.js"></script>
+<script src="lib/overlay-look.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const api = window.notype;
@@ -753,39 +578,45 @@
   const ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>';
-  const ICON_MAX = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.75" y="2.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-  const ICON_RESTORE = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.25" y="4.25" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 2.25h5.25a1.5 1.5 0 0 1 1.5 1.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const ICON_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg>';
+  const ICON_FIX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
+  const ICON_MAX = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1.2"/></svg>';
+  const ICON_RESTORE = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="3.4" width="7.1" height="7.1" rx="1.1"/><path d="M4 1.6h5a1.5 1.5 0 0 1 1.5 1.5v5"/></svg>';
 
   const I18N = {
     de: {
       locale: 'de-DE', dec: ',', minimize: 'Minimieren', close: 'Schließen',
       today: 'Heute', yesterday: 'Gestern', copy: 'Kopieren', copied: 'Kopiert', remove: 'Löschen', deleteKeep: 'Behalten',
-      navStart: 'Start', navDictations: 'Diktate', navDictionary: 'Wörterbuch', navSettings: 'Einstellungen',
+      navStart: 'Start', navDictations: 'Diktate', navLibrary: 'Bibliothek', navDictionary: 'Wörterbuch', navSettings: 'Einstellungen',
+      subStart: 'Deine Diktate auf einen Blick · alles bleibt auf diesem PC', subDictations: 'Alles, was du diktiert hast, nach Tagen',
+      subDictionary: 'Namen und Fachwörter, die NoType richtig schreiben soll. Änderungen gelten sofort.',
+      localOnly: 'Nur lokal', holdKeys: 'Halten zum Diktieren', pressKeys: 'Drücken zum Diktieren',
+      pollyKind: 'Overlay', pollyCrest: 'Haube in {color}', pollyAccent: 'Akzent {color}', pollyOpen: 'Overlay ändern: {style}',
       maximize: 'Maximieren', restore: 'Verkleinern',
       stReady: 'Bereit', stLoading: 'Modell lädt', stRecording: 'Hört zu', stProcessing: 'Wandelt um', stPaused: 'Pausiert',
       stFailed: 'Modell nicht geladen',
-      figToday: 'Heute', fig7: '7 Tage', fig30: '30 Tage',
+      figToday: 'Heute', fig7: 'Letzte 7 Tage', fig30: 'Letzte 30 Tage',
       wordOne: 'Wort', wordMany: 'Wörter', dictOne: '1 Diktat', dictMany: '{n} Diktate',
-      langsIn: '{list} (30 Tage)',
-      chartTitle: 'Wörter pro Tag, letzte 30 Tage', chartEmpty: 'Noch nichts diktiert. Jeder Tag bekommt hier seine Säule.',
+      langAll: 'Alle', langPick: 'Sprache der Diktate',
+      chartTitle: 'Wörter pro Tag', chartPeak: 'Spitze {n}', chartEmpty: 'Noch nichts diktiert. Jeder Tag bekommt hier seine Säule.',
       chartNone: 'Keine Diktate', chartSummary: 'Wörter pro Tag in den letzten 30 Tagen, insgesamt {total}. Mit den Pfeiltasten durch die Tage gehen.',
       rescueOne: '1 Aufnahme wartet auf ihren Text', rescueMany: '{n} Aufnahmen warten auf ihren Text',
       rescueRun: 'Transkribieren', rescueBusy: 'läuft …', rescueOpen: 'Ordner öffnen', rescueDelete: 'Alle löschen',
       rescueAskTitle: 'Gespeicherte Aufnahmen löschen?', rescueAskDesc: 'Sie wurden noch nicht in Text umgewandelt und sind danach endgültig weg.',
-      viewAll: 'Alle ansehen', lastDictations: 'Letzte Diktate',
+      viewAll: 'Alle ansehen', viewAllOf: 'Alle {n} ansehen →', lastDictations: 'Letzte Diktate', more: 'Mehr', fixWord: 'Wort korrigieren …',
       sDictEmpty: 'Noch keine Diktate. Drück {hotkey} und sprich.',
-      dkSearch: 'Diktate durchsuchen', dkClear: 'Alle löschen', dkChange: 'Ändern', dkNoResults: 'Nichts gefunden für „{q}“.',
+      dkSearch: 'Diktate durchsuchen', dkClear: 'Alle löschen', dkChange: 'Ändern', dkNoResults: 'Nichts gefunden für „{q}“.', dkNoLang: 'Keine Diktate in dieser Sprache.',
       dkMatches: '{n} von {total}',
       dkKeep: 'Diktate bleiben 30 Tage auf diesem PC.', dkOff: 'Aufbewahren ist aus. Diese Liste endet, wenn du NoType schließt.',
       dkAskTitle: 'Alle Diktate löschen?', dkAskDesc: 'Sie verschwinden endgültig von diesem PC. Die Zahlen auf der Startseite bleiben.',
-      dictionaryLead: 'Namen und Fachwörter, die NoType richtig schreiben soll. Änderungen gelten sofort.',
       'a11y.close': 'Schließen', 'a11y.add': 'Hinzufügen', 'a11y.remove': '„{item}“ entfernen',
       'vocab.title': 'Eigene Begriffe',
       'vocab.desc': 'Firmen-, Produkt- oder Eigennamen, damit sie korrekt geschrieben werden. Ein Begriff pro Eintrag, mit Enter oder „+“ hinzufügen.',
       'vocab.placeholder': 'z. B. MetricDash, Supabase, Kubernetes …',
       'vocab.refused': 'Passt nicht mehr: noch {n} Zeichen frei',
       'dict.learn.title': 'Aus letzten Diktaten lernen',
-      'dict.learn.desc': 'Klicke auf ein falsch erkanntes Wort oder ziehe über mehrere und tippe die richtige Schreibweise ein. Ab dann korrigiert NoType es automatisch.',
+      'dict.learn.how': 'Klick unten auf ein falsch geschriebenes Wort oder zieh über mehrere. Dann tippst du, wie es richtig heißt, und NoType schreibt es ab jetzt so.',
+      'dict.learn.wrong': 'Kuber Netis', 'dict.learn.right': 'Kubernetes',
       'dict.auto': 'Korrekturen automatisch vorschlagen',
       'dict.auto.desc': 'Korrigierst du ein diktiertes Wort gleich danach, fragt NoType, ob es das lernen soll. Liest dafür kurz das Textfeld mit (nur lokal, nie Passwortfelder).',
       'dict.learn.empty': 'Noch keine Diktate. Sobald du diktierst, erscheinen sie hier.',
@@ -798,32 +629,36 @@
     en: {
       locale: 'en-US', dec: '.', minimize: 'Minimize', close: 'Close',
       today: 'Today', yesterday: 'Yesterday', copy: 'Copy', copied: 'Copied', remove: 'Delete', deleteKeep: 'Keep',
-      navStart: 'Start', navDictations: 'Dictations', navDictionary: 'Dictionary', navSettings: 'Settings',
+      navStart: 'Start', navDictations: 'Dictations', navLibrary: 'Library', navDictionary: 'Dictionary', navSettings: 'Settings',
+      subStart: 'Your dictation at a glance · everything stays on this PC', subDictations: 'Everything you dictated, day by day',
+      subDictionary: 'Names and jargon NoType should spell right. Changes apply right away.',
+      localOnly: 'Local only', holdKeys: 'Hold to dictate', pressKeys: 'Press to dictate',
+      pollyKind: 'Overlay', pollyCrest: '{color} crest', pollyAccent: '{color} accent', pollyOpen: 'Change overlay: {style}',
       maximize: 'Maximize', restore: 'Restore',
       stReady: 'Ready', stLoading: 'Loading model', stRecording: 'Listening', stProcessing: 'Transcribing', stPaused: 'Paused',
       stFailed: 'Model not loaded',
-      figToday: 'Today', fig7: '7 days', fig30: '30 days',
+      figToday: 'Today', fig7: 'Last 7 days', fig30: 'Last 30 days',
       wordOne: 'word', wordMany: 'words', dictOne: '1 dictation', dictMany: '{n} dictations',
-      langsIn: '{list} (30 days)',
-      chartTitle: 'Words per day, last 30 days', chartEmpty: 'Nothing dictated yet. Every day gets its column here.',
+      langAll: 'All', langPick: 'Language of the dictations',
+      chartTitle: 'Words per day', chartPeak: 'Peak {n}', chartEmpty: 'Nothing dictated yet. Every day gets its column here.',
       chartNone: 'No dictations', chartSummary: 'Words per day over the last 30 days, {total} in total. Use the arrow keys to walk through the days.',
       rescueOne: '1 recording is waiting for its text', rescueMany: '{n} recordings are waiting for their text',
       rescueRun: 'Transcribe', rescueBusy: 'running …', rescueOpen: 'Open folder', rescueDelete: 'Delete all',
       rescueAskTitle: 'Delete saved recordings?', rescueAskDesc: 'They haven’t been turned into text yet and are gone for good afterwards.',
-      viewAll: 'View all', lastDictations: 'Recent dictations',
+      viewAll: 'View all', viewAllOf: 'View all {n} →', lastDictations: 'Recent dictations', more: 'More', fixWord: 'Correct a word …',
       sDictEmpty: 'No dictations yet. Press {hotkey} and speak.',
-      dkSearch: 'Search dictations', dkClear: 'Delete all', dkChange: 'Change', dkNoResults: 'Nothing found for “{q}”.',
+      dkSearch: 'Search dictations', dkClear: 'Delete all', dkChange: 'Change', dkNoResults: 'Nothing found for “{q}”.', dkNoLang: 'No dictations in this language.',
       dkMatches: '{n} of {total}',
       dkKeep: 'Dictations stay on this PC for 30 days.', dkOff: 'Keeping is off. This list ends when you close NoType.',
       dkAskTitle: 'Delete all dictations?', dkAskDesc: 'They are gone from this PC for good. The numbers on Start stay.',
-      dictionaryLead: 'Names and jargon NoType should spell right. Changes apply right away.',
       'a11y.close': 'Close', 'a11y.add': 'Add', 'a11y.remove': 'Remove “{item}”',
       'vocab.title': 'Custom Vocabulary',
       'vocab.desc': 'Company, product or personal names so they are spelled correctly. One term per entry, add with Enter or “+”.',
       'vocab.placeholder': 'e.g. MetricDash, Supabase, Kubernetes …',
       'vocab.refused': 'Doesn’t fit. Characters left: {n}',
       'dict.learn.title': 'Learn from recent dictations',
-      'dict.learn.desc': 'Click a misrecognized word or drag across several, then type the correct spelling. From then on NoType fixes it automatically.',
+      'dict.learn.how': 'Click a word below that is spelled wrong, or drag across several. Then type how it should be, and NoType writes it that way from now on.',
+      'dict.learn.wrong': 'cuber netties', 'dict.learn.right': 'Kubernetes',
       'dict.auto': 'Suggest corrections automatically',
       'dict.auto.desc': 'When you fix a dictated word right afterwards, NoType asks whether to learn it. It briefly reads the text field for that (locally only, never password fields).',
       'dict.learn.empty': 'No dictations yet. They show up here as soon as you dictate.',
@@ -866,12 +701,13 @@
     return new Date(sec * 1000).toLocaleTimeString(L.locale, { hour, minute: '2-digit' });
   }
   const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  function dayLabel(sec) {
+  // weekday: 'long' where the day is a heading.
+  function dayLabel(sec, weekday = 'short') {
     const d = new Date(sec * 1000), now = new Date();
     const days = Math.round((dayStart(now) - dayStart(d)) / 86400000);
     if (days === 0) return L.today;
     if (days === 1) return L.yesterday;
-    const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+    const opts = { weekday, day: 'numeric', month: 'short' };
     if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
     return d.toLocaleDateString(L.locale, opts);
   }
@@ -879,7 +715,7 @@
   let view = 'start';             // what the window shows
   // What the main process holds: see mainSnapshot there.
   const S = {
-    status: 'loading', model: null, failure: null, hotkey: '', keep: true, maximized: false,
+    status: 'loading', model: null, failure: null, hotkey: '', hold: true, keep: true, maximized: false, overlay: {},
     rescue: { items: [], running: null }, history: [], stats: {},
   };
 
@@ -889,18 +725,21 @@
 
   // ── Views ──
   // title: a key of the texts, search: the id of the field Ctrl+F goes to and
-  // Escape clears, key: every other key, shown: runs whenever the view comes up.
+  // Escape clears, key: every other key, shown: runs whenever the view comes up,
+  // sub: the line under the title.
   const VIEWS = {
-    start: { title: 'navStart' },
+    start: { title: 'navStart', sub: 'subStart' },
     dictations: {
-      title: 'navDictations', search: 'dkSearch', shown: () => renderDictations(),
+      title: 'navDictations', sub: 'subDictations', search: 'dkSearch', shown: () => renderDictations(),
       clear: () => { $('dkSearch').value = ''; renderDictations(); },
     },
-    dictionary: { title: 'navDictionary' },
+    dictionary: { title: 'navDictionary', sub: 'subDictionary' },
   };
   function renderViewTitle() {
     const name = L[VIEWS[view].title];
     $('viewTitle').textContent = name;
+    $('viewSub').textContent = L[VIEWS[view].sub] || '';
+    $('hold').hidden = view !== 'start' && view !== 'dictations';
     document.title = view === 'start' ? 'NoType' : `NoType · ${name}`;
   }
   // A hidden view keeps all it has: the audio plays on, a half-typed note stays.
@@ -917,6 +756,7 @@
   const navTo = (b) => { b.onclick = () => showView(b.dataset.view); };
   document.querySelectorAll('.nav-item[data-view]').forEach(navTo);
   $('navSettings').onclick = () => api.openSettings();
+  $('pollyCard').onclick = () => api.openSettings('overlay');
   $('sDictationsAll').onclick = () => showView('dictations');
 
   document.addEventListener('keydown', (e) => {
@@ -951,6 +791,46 @@
     askGo = null;
   };
 
+  // ── A menu under a button: [icon, label, what it does, is it a delete] ──
+  let menuOf = null, menuClosed = { button: null, at: 0 };
+  function openMenu(button, entries) {
+    // The press that closes it is also a click on its button.
+    if (menuClosed.button === button && performance.now() - menuClosed.at < 250) return;
+    const menu = $('menu');
+    menu.replaceChildren(...entries.map(([icon, label, run, danger]) => {
+      const b = el('button', danger ? 'danger' : '');
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.setAttribute('role', 'menuitem');
+      b.innerHTML = icon;
+      b.append(label);
+      b.onclick = () => { menu.hidePopover(); run(); };
+      return b;
+    }));
+    menuOf = button;
+    button.setAttribute('aria-expanded', 'true');
+    menu.showPopover();
+    const at = button.getBoundingClientRect(), box = menu.getBoundingClientRect();
+    const below = at.bottom + 4 + box.height < innerHeight - 8;
+    menu.style.left = `${Math.max(8, at.right - box.width)}px`;
+    menu.style.top = `${below ? at.bottom + 4 : at.top - 4 - box.height}px`;
+    menu.firstChild.focus();
+  }
+  $('menu').addEventListener('toggle', (e) => {
+    if (e.newState === 'open' || !menuOf) return;
+    menuOf.setAttribute('aria-expanded', 'false');
+    menuClosed = { button: menuOf, at: performance.now() };
+    menuOf = null;
+  });
+  $('menu').addEventListener('keydown', (e) => {
+    const all = [...$('menu').children], at = all.indexOf(document.activeElement);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key];
+    if (e.key === 'Tab') $('menu').hidePopover();
+    if (next === undefined) return;
+    e.preventDefault();
+    all.at(next % all.length).focus();
+  });
+
   // ── Status ──
   let shownFailed = false;
   function renderStatus() {
@@ -969,6 +849,7 @@
     $('status').dataset.state = S.status;
     $('status').title = why ? why.hint : '';
     $('statusText').textContent = text;
+    $('holdText').textContent = failed ? '' : S.hold ? L.holdKeys : L.pressKeys;
     $('statusKeys').hidden = failed;
     $('statusRetry').hidden = !why || !api.retryModel;
     if (why) $('statusRetry').textContent = why.retry;
@@ -978,7 +859,45 @@
       // A new failure (the last try ended quickly) can be tried again at once.
       $('statusRetry').disabled = false;
     }
+    renderPolly();
     tell('status');
+  }
+
+  // ── Polly, at the foot of the side ──
+  // Says which overlay is in use and keeps you company: it raises its crest
+  // while NoType listens and tilts its head while it writes. The frames are
+  // the overlay's own (FRAMES in tools/overlay_art/polly.py).
+  const Look = window.NoTypeLook;
+  const POLLY_FRAMES = { ready: 6, recording: 9, processing: 25, loading: 25, paused: 19, failed: 43 };
+  const pollyArt = {};
+  for (const name of ['polly', 'polly-tint']) {
+    const img = new Image();
+    img.onload = () => { pollyArt[name] = img; paintPolly(); };
+    img.src = `assets/overlay/${name}.webp`;
+  }
+  let pollyKey = '';
+  function paintPolly() {
+    if (!pollyArt.polly || !pollyArt['polly-tint']) return;
+    const { accent = 'mint', color } = S.overlay || {};
+    const frame = POLLY_FRAMES[S.status] ?? 6, key = [accent, color, frame].join();
+    if (key === pollyKey) return;
+    pollyKey = key;
+    const pic = $('pollyPic'), ctx = pic.getContext('2d');
+    ctx.clearRect(0, 0, pic.width, pic.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(Look.pollyFrame(pollyArt.polly, pollyArt['polly-tint'], frame, { accent, bar: Look.accentOf(accent, color).bar }), 0, 0, pic.width, pic.height);
+  }
+  function renderPolly() {
+    const lang = document.documentElement.lang;
+    const { style = 'pill', accent = 'mint' } = S.overlay || {};
+    const name = Look.styleName(style, lang);
+    const busy = { recording: L.stRecording, processing: L.stProcessing, paused: L.stPaused, loading: L.stLoading, failed: L.stFailed }[S.status];
+    $('pollyCard').dataset.state = S.status;
+    $('pollyStyle').textContent = name;
+    $('pollySays').textContent = busy || (accent === 'custom' ? Look.accentName(accent, lang)
+      : fill(style === 'polly' ? L.pollyCrest : L.pollyAccent, { color: Look.accentName(accent, lang) }));
+    $('pollyCard').title = fill(L.pollyOpen, { style: name });
+    paintPolly();
   }
   // The answer is model_loading (status "loading"); until then one press.
   $('statusRetry').onclick = () => {
@@ -1002,13 +921,6 @@
       return { date, words: b.words || 0, count: b.count || 0, langs: b.langs || null };
     });
   }
-  // The top of the scale: the next round number, close enough that the
-  // tallest bar nearly fills the plot.
-  function niceMax(v) {
-    if (v <= 0) return 0;
-    const size = Math.pow(10, Math.floor(Math.log10(v)));
-    return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(step => v / size <= step) * size;
-  }
 
   function renderStats() {
     const days = last30();
@@ -1024,6 +936,9 @@
       fig.append(el('div', 'fig-label', label), el('div', 'fig-num', fmtNum(words)), sub);
       box.append(fig);
     }
+    const langs = el('p', 'langs');
+    langs.id = 'langs';
+    box.lastChild.append(langs);
     renderLangs(days);
     renderChart(days);
   }
@@ -1041,16 +956,17 @@
       .slice(0, 4);
     $('langs').hidden = top.length < 2;
     if (top.length < 2) return;
-    const names = new Intl.DisplayNames([L.locale], { type: 'language' });
     const pct = new Intl.NumberFormat(L.locale, { style: 'percent' });
-    const name = (code) => { try { return names.of(code); } catch (e) { return code; } };
-    $('langs').textContent = fill(L.langsIn, { list: top.map(([code, words]) => `${name(code)} ${pct.format(words / all)}`).join(', ') });
+    $('langs').replaceChildren(...top.flatMap(([code, words], i) => [i ? ', ' : '', el('span', 'nb', `${langName(code)} ${pct.format(words / all)}`)]));
+  }
+  function langName(code) {
+    try { return new Intl.DisplayNames([L.locale], { type: 'language' }).of(code); } catch (e) { return code; }
   }
 
   function renderChart(days) {
     const box = $('chart');
     chartDays = days;
-    chartMax = niceMax(Math.max(0, ...days.map(d => d.words)));
+    chartMax = Math.max(0, ...days.map(d => d.words));
     box.textContent = '';
     days.forEach((d, i) => {
       const slot = el('div', 'slot' + (i === days.length - 1 ? ' today' : '') + (d.words ? '' : ' none'));
@@ -1060,7 +976,7 @@
       box.append(slot);
     });
     if (!chartMax) box.append(el('div', 'chart-empty', L.chartEmpty));
-    $('chartScale').textContent = chartMax ? fmtNum(chartMax) : '';
+    $('chartScale').textContent = chartMax ? fill(L.chartPeak, { n: fmtNum(chartMax) }) : '';
     $('axisFrom').textContent = days[0].date.toLocaleDateString(L.locale, { day: 'numeric', month: 'short' });
     const total = days.reduce((a, d) => a + d.words, 0);
     box.setAttribute('aria-label', fill(L.chartSummary, { total: fmtNum(total) }));
@@ -1127,24 +1043,23 @@
   $('rescueDelete').onclick = () => ask(L.rescueAskTitle, L.rescueAskDesc, () => api.rescueAction('delete'));
 
   // Start shows at least five dictations. More join them in whole rows as far
-  // as the panel has room; below the minimum the page scrolls.
+  // as the panel has room; below the minimum the page scrolls. A day whose
+  // first row has no room keeps its name to itself.
   function fitMore(box) {
     const limit = box.getBoundingClientRect().bottom;
-    let full = false;
+    let full = false, last = null;
     for (const row of box.children) {
       row.hidden = false;
       full = full || row.getBoundingClientRect().bottom > limit;
       row.hidden = full;
+      if (!full) last = row;
     }
+    if (last && last.classList.contains('day')) last.hidden = true;
   }
   const moreFit = new ResizeObserver((entries) => entries.forEach((e) => fitMore(e.target)));
   moreFit.observe($('sDictationsMore'));
 
   // ── Dictations ──
-  function dictationTime(ms) {
-    const sec = ms / 1000;
-    return `${dayLabel(sec)} · ${fmtTime(sec)}`;
-  }
   function iconButton(icon, label, onclick) {
     const b = el('button', 'icon-btn');
     b.type = 'button';
@@ -1173,29 +1088,86 @@
     window.NoTypeKeys.fill(box, L.sDictEmpty, { '{hotkey}': S.hotkey }, lang);
   }
 
+  // One language at a time, once there are dictations in more than one. What was
+  // dictated before NoType kept the language only shows under "All".
+  let langShown = '';
+  function langsKnown() {
+    const count = {};
+    for (const { lang } of S.history) if (lang) count[lang] = (count[lang] || 0) + 1;
+    return Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3);
+  }
+  const inLang = (list) => (langShown ? list.filter((e) => e.lang === langShown) : list);
+  function renderLangPick() {
+    const known = langsKnown();
+    if (known.length < 2 || !known.includes(langShown)) langShown = '';
+    for (const box of [$('sLang'), $('dkLang')]) {
+      const had = box.contains(document.activeElement);
+      box.hidden = known.length < 2;
+      box.setAttribute('aria-label', L.langPick);
+      box.replaceChildren(...(known.length < 2 ? [] : ['', ...known]).map((code) => {
+        const b = el('button', '', code ? langName(code) : L.langAll);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(code === langShown));
+        b.tabIndex = code === langShown ? 0 : -1;
+        b.onclick = () => pickLang(code);
+        return b;
+      }));
+      if (had && !box.hidden) box.querySelector('[aria-checked="true"]').focus();
+    }
+  }
+  function pickLang(code) {
+    langShown = code;
+    renderStartDictations();
+    if (view === 'dictations') renderDictations();
+  }
+  for (const box of [$('sLang'), $('dkLang')]) {
+    box.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const at = [...box.children].indexOf(e.target.closest('button'));
+      if (!step || at < 0) return;
+      e.preventDefault();
+      box.children[(at + step + box.children.length) % box.children.length].click();
+    });
+  }
+
   function startDictation(entry) {
     const row = el('div', 'dct');
-    row.append(
-      el('div', 'dct-text', entry.text),
-      copyButton(entry),
-      el('div', 'dct-meta', dictationTime(entry.time)),
-    );
+    const acts = el('div', 'acts');
+    const more = iconButton(ICON_MORE, L.more, () => openMenu(more, [
+      [ICON_FIX, L.fixWord, () => teachFrom(entry.time)],
+      [ICON_TRASH, L.remove, () => api.dictation('delete', entry.time), true],
+    ]));
+    more.setAttribute('aria-haspopup', 'menu');
+    acts.append(copyButton(entry), more);
+    row.append(el('div', 'dct-time', fmtTime(entry.time / 1000)), el('div', 'dct-text', entry.text), acts);
     return row;
   }
 
   function renderStartDictations() {
+    renderLangPick();
     const box = $('sDictations');
     const more = $('sDictationsMore');
+    const list = inLang(S.history);
     box.textContent = '';
     more.textContent = '';
-    if (!S.history.length) {
+    $('sNote').textContent = S.keep ? L.dkKeep : L.dkOff;
+    $('sDictationsAll').hidden = !S.history.length;
+    $('sDictationsAll').textContent = fill(L.viewAllOf, { n: fmtNum(S.history.length) });
+    if (!list.length) {
       const empty = el('div', 'panel-empty');
       emptyDictations(empty);
       box.append(empty);
       return;
     }
-    for (const entry of S.history.slice(0, 5)) box.append(startDictation(entry));
-    for (const entry of S.history.slice(5, 29)) more.append(startDictation(entry));
+    let lastDay = null;
+    list.slice(0, 29).forEach((entry, i) => {
+      const into = i < 5 ? box : more;
+      const day = dayStart(new Date(entry.time));
+      if (day !== lastDay) into.append(el('div', 'day', dayLabel(entry.time / 1000, 'long')));
+      lastDay = day;
+      into.append(startDictation(entry));
+    });
     fitMore(more);
   }
 
@@ -1218,7 +1190,9 @@
   function renderDictations() {
     const list = $('dkList');
     const query = $('dkSearch').value.trim();
-    const shown = query ? S.history.filter(e => e.text.toLowerCase().includes(query.toLowerCase())) : S.history;
+    renderLangPick();
+    const mine = inLang(S.history);
+    const shown = query ? mine.filter(e => e.text.toLowerCase().includes(query.toLowerCase())) : mine;
     list.textContent = '';
     let lastDay = null;
     for (const entry of shown) {
@@ -1226,11 +1200,13 @@
       const day = dayStart(new Date(entry.time));
       if (day !== lastDay) {
         lastDay = day;
-        list.append(el('div', 'day', dayLabel(sec)));
+        list.append(el('div', 'day', dayLabel(sec, 'long')));
       }
       const row = el('div', 'dl');
-      const actions = el('div', 'dl-actions');
-      actions.append(copyButton(entry), iconButton(ICON_TRASH, L.remove, () => api.dictation('delete', entry.time)));
+      const actions = el('div', 'acts');
+      const remove = iconButton(ICON_TRASH, L.remove, () => api.dictation('delete', entry.time));
+      remove.classList.add('danger');
+      actions.append(copyButton(entry), remove);
       row.append(el('div', 'dl-time', fmtTime(sec)), markedText(entry.text, query), actions);
       list.append(row);
     }
@@ -1240,7 +1216,7 @@
       else emptyDictations(empty);
       list.append(empty);
     }
-    $('dkCount').textContent = query
+    $('dkCount').textContent = query || langShown
       ? fill(L.dkMatches, { n: fmtNum(shown.length), total: fmtNum(S.history.length) })
       : (S.history.length ? dictText(S.history.length) : '');
     $('dkClear').disabled = !S.history.length;
@@ -1252,7 +1228,7 @@
     dkTimer = setTimeout(renderDictations, 120);
   });
   $('dkClear').onclick = () => ask(L.dkAskTitle, L.dkAskDesc, () => api.dictation('clear'));
-  $('dkChange').onclick = () => api.openSettings('system');
+  for (const id of ['dkChange', 'sChange']) $(id).onclick = () => api.openSettings('system');
 
   // ── Vocabulary (chip table) ──
   const VOCAB_BUDGET = 850;  // Whisper's 224-token initial-prompt budget
@@ -1392,11 +1368,24 @@
   const HIST_MAX_WORDS = 8;
   const WORD_RE = /[\p{L}\p{N}_]+(?:['’\-][\p{L}\p{N}_]+)*/gu;
   let histItems = [];   // [{time, text, marks: [[start, end]]}], local view
+  let histWanted = null; // the time of the dictation someone came here to fix
   let histSel = null;   // {time, anchor, a, b}, the selected word range
   let histDragging = false;
 
   function histTime(ms) {
     return `${dayLabel(ms / 1000)} · ${fmtTime(ms / 1000)}`;
+  }
+
+  // The ten newest, and the one that is to be corrected, however old it is.
+  const toLearnFrom = () => S.history.filter((e, i) => i < 10 || e.time === histWanted);
+  function teachFrom(time) {
+    histWanted = time;
+    showView('dictionary');
+    setHistory(toLearnFrom());
+    const item = document.querySelector(`#histList .hist-item[data-time="${time}"]`);
+    if (!item) return;
+    item.scrollIntoView({ block: 'nearest' });
+    item.querySelector('.tok')?.focus();
   }
 
   function setHistory(list) {
@@ -1424,7 +1413,7 @@
     }
     for (const it of histItems) {
       const item = document.createElement('div');
-      item.className = 'hist-item';
+      item.className = 'hist-item' + (it.time === histWanted ? ' wanted' : '');
       item.dataset.time = it.time;
       const time = document.createElement('div');
       time.className = 'hist-time';
@@ -1504,6 +1493,7 @@
     input.placeholder = t('dict.learn.placeholder');
     input.value = value ?? heardText;
     const ok = document.createElement('button');
+    ok.type = 'button';
     ok.className = 'btn-sm primary';
     ok.textContent = t('dict.learn.apply');
     const cancel = document.createElement('button');
@@ -1611,14 +1601,14 @@
   let dictionaryLoaded = false;
   function applyMainState(p) {
     Object.assign(S, p);
-    if ('version' in p) $('version').textContent = `Version ${p.version}`;
+    if ('version' in p) renderVersion();
     if ('maximized' in p) renderStatics();
-    if ('status' in p || 'model' in p || 'failure' in p || 'hotkey' in p) renderStatus();
+    if (['status', 'model', 'failure', 'hotkey', 'hold', 'overlay'].some((k) => k in p)) renderStatus();
     if ('rescue' in p) renderRescue();
     if ('stats' in p) renderStats();
-    if ('history' in p || 'hotkey' in p) renderStartDictations();
+    if ('history' in p || 'keep' in p || 'hotkey' in p) renderStartDictations();
     if (('history' in p || 'keep' in p || 'hotkey' in p) && view === 'dictations') renderDictations();
-    if ('history' in p) setHistory(S.history.slice(0, 10));
+    if ('history' in p) setHistory(toLearnFrom());
     if ('learn' in p) $('learnToggle').checked = p.learn;
     if ('vocab' in p) {
       vocabTerms = String(p.vocab || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -1646,7 +1636,11 @@
   }, 60000);
 
   // ── Texts ──
+  function renderVersion() {
+    $('version').textContent = S.version ? `Version ${S.version} · ${L.localOnly}` : '';
+  }
   function renderStatics() {
+    renderVersion();
     $('minBtn').setAttribute('aria-label', L.minimize);
     $('minBtn').title = L.minimize;
     $('closeBtn').setAttribute('aria-label', L.close);
@@ -1664,16 +1658,6 @@
     $('askKeep').textContent = L.deleteKeep;
     $('askGo').textContent = L.remove;
   }
-
-  function ignite(node) {
-    if (!node) return;
-    node.classList.remove('ignite');
-    void node.offsetWidth;
-    node.classList.add('ignite');
-  }
-  document.addEventListener('animationend', (e) => {
-    if (e.animationName === 'ignite') e.target.classList.remove('ignite');
-  });
 
   api.onSetTheme((theme, gas) => {
     document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : '';
@@ -1698,7 +1682,9 @@
   // What an extension's script gets of this window (docs/extensions.md). It
   // runs after this script and before the first view is shown.
   window.NoTypeWindow = {
-    $, el, pad, fill, fmtClock, fmtTime, dayStart, dayLabel, iconButton, ignite, ask, fitMore, showView,
+    $, el, pad, fill, fmtClock, fmtTime, dayStart, dayLabel, iconButton, ask, fitMore, showView,
+    // Was a flicker of the old dark design. Extensions from then still call it.
+    ignite() {},
     icons: { x: ICON_X, check: ICON_CHECK, copy: ICON_COPY, trash: ICON_TRASH },
     // What the main process says: status, model, failure, hotkey, version …
     state: S,
@@ -1710,7 +1696,8 @@
       L = I18N[document.documentElement.lang] || I18N.de;
     },
     // A view of its own with its entry in the side. before: the view it comes in
-    // front of. Without an icon it shows the one of the extension `name`.
+    // front of. sub: the text under its title. Without an icon it shows the one
+    // of the extension `name`.
     addView({ name, title, icon, badge = '', markup, before, ...rest }) {
       const nav = el('button', 'nav-item');
       nav.type = 'button';
@@ -1732,7 +1719,7 @@
       const panel = el('section', 'panel');
       panel.innerHTML = markup;
       if (wide) document.querySelector('.start-grid').before(panel);
-      else document.querySelector('.start-grid').prepend(panel);
+      else document.querySelector('.start-grid').append(panel);
       return panel;
     },
     // Shows as many rows of a .s-more box as there is room for, on every resize.

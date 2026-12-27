@@ -48,7 +48,7 @@ const trouble = (s) => { troubles++; say(s); };
 const PICTURE_CONFIG = {
   app_language: 'en', language: 'en', languages: [{ code: 'en', share: null }, { code: 'de', share: null }],
   mode: 'hold_to_speak', model_size: 'large-v3-turbo', cleanup_mode: 'ai', command_enabled: true, ai_context: true, spoken_punctuation: true,
-  overlay_enabled: true, overlay_theme: 'dark', overlay_style: 'radio', learn_corrections: true, keep_dictations: true, mic_keep_ready: true, live_preview_enabled: true,
+  overlay_enabled: true, overlay_theme: 'dark', overlay_style: 'pill', learn_corrections: true, keep_dictations: true, mic_keep_ready: true, live_preview_enabled: true,
   initial_prompt: 'Kubernetes, Grafana, pgvector, Terraform',
   dictionary: [{ from: 'get hub', to: 'GitHub' }, { from: 'cube control', to: 'kubectl' }, { from: 'super base', to: 'Supabase' }, { from: 'post grass', to: 'Postgres' }],
   extensions_library: ['snippets', 'launch', 'notes', 'audio-files'], notes_folder: 'D:\\Notes',
@@ -69,12 +69,14 @@ fs.mkdirSync(UD, { recursive: true });
 fs.writeFileSync(path.join(UD, 'settings.json'), JSON.stringify(WIZARD ? {
   // A new installation: the defaults of config.py that the first start reads.
   hotkey: 'ctrl+shift+space', mode: 'hold_to_speak', first_run_complete: false, model_size: 'small',
-  app_language: 'de', language: 'de', overlay_style: 'amoled', overlay_theme: 'light',
+  app_language: 'de', language: 'de', overlay_style: 'pill', overlay_theme: 'light',
   keep_dictations: true,
 } : {
   hotkey: 'ctrl+shift+space', mode: 'press_to_speak', first_run_complete: true,
   app_language: 'de', overlay_style: 'amoled', overlay_theme: 'light',
   ...(PICTURES && PICTURE_CONFIG),
+  // What 3.6 stored for its light design; it has another name now.
+  ...(RUN === 'core' && { overlay_theme: 'petrol', overlay_radio_case: 'petrol', overlay_style: 'line', overlay_accent: 'violet', overlay_size: 'large' }),
   ...(LIBRARY && {
     extensions_library: ['snippets', 'launch', 'notes', 'audio-files'],
     snippets_list: [
@@ -182,7 +184,7 @@ function answer(m) {
   switch (m.command) {
     case 'ping': emit('pong'); break;
     case 'get_config': emit('config', CONFIG); break;
-    case 'save_config': Object.assign(CONFIG, d); break;
+    case 'save_config': Object.assign(CONFIG, d); setImmediate(() => emit('config_saved', { ...CONFIG })); break;
     case 'notes_where': emit('notes_where', { folder: NOTES_DIR, path: path.join(NOTES_DIR, '2026-12-22.md') }); break;
     case 'files_list': filesNow(); break;
     case 'files_add':
@@ -192,7 +194,7 @@ function answer(m) {
     case 'files_get': emit('files_text', { id: d.id, segments: FILE_TEXT }); break;
     case 'files_remove': audioFiles.splice(audioFiles.findIndex((f) => f.id === d.id), 1); filesNow(); break;
     case 'files_retry': Object.assign(audioFiles.find((f) => f.id === d.id), { state: 'waiting', error: '' }); filesNow(); break;
-    case 'list_devices': emit('devices', { devices: [{ index: 0, name: 'Fake Default Audio Input' }, { index: 1, name: 'Erfundenes Headset' }] }); break;
+    case 'list_devices': if (!holdDevices) emit('devices', { devices: [{ index: 0, name: 'Fake Default Audio Input' }, { index: 1, name: 'Erfundenes Headset' }] }); break;
     case 'ollama_status': if (PICTURES) emit('ollama_status', { installed: true, portable: true, running: true, version: '0.12.6', model_pulled: true }); break;
     case 'list_models':
       if (PICTURES) {
@@ -328,6 +330,7 @@ const js = (win, code) => win.webContents.executeJavaScript(inPage(win, code));
 // What a page would send. main.js only listens to the window a channel
 // belongs to (lib/ipc-guard.js), so one of those has to be open.
 const { CHANNEL_PAGES } = require('../../electron/lib/ipc-guard');
+let holdDevices = false;   // the list of microphones takes its time
 function fromPage(channel, ...args) {
   const win = CHANNEL_PAGES[channel].map(live).find(Boolean);
   if (!win) throw new Error(`no window that may send ${channel}`);
@@ -335,7 +338,8 @@ function fromPage(channel, ...args) {
 }
 const trayItem = (re) => (lastMenu || []).find((i) => re.test(i.label || ''));
 const cmds = (name) => commands.filter((c) => c.command === name);
-const GAS = '#00d4aa';
+const GAS = '#2fdcb6';
+const Look = require('../../electron/lib/overlay-look');
 const themed = ['main-window.html', 'settings.html', 'onboarding.html'];
 function world(theme, lang) {
   for (const f of themed) {
@@ -362,7 +366,7 @@ async function loaded(file) {
   await sleep(250);
   return w;
 }
-const WORLDS = [['light', 'de', 'petrol-de'], ['dark', 'de', 'dark-de'], ['dark', 'en', 'dark-en'], ['light', 'en', 'petrol-en']];
+const WORLDS = [['light', 'de', 'frosted-de'], ['dark', 'de', 'dark-de'], ['dark', 'en', 'dark-en'], ['light', 'en', 'frosted-en']];
 
 
 function finish() {
@@ -373,8 +377,8 @@ function finish() {
   app.exit(failed.length ? 1 : 0);
 }
 
-// A first start, the way a new user meets it: the setup opens by itself, all six
-// steps, then the app with nothing in it yet.
+// A first start, the way a new user meets it: the setup opens by itself, its five
+// steps and the page they end on, then the app with nothing in it yet.
 async function runWizard() {
   await until(() => backend);
   emit('backend_ready');
@@ -390,7 +394,7 @@ async function runWizard() {
   const stepIs = () => js(wiz, `document.querySelector('.step.active').dataset.step`);
   const next = async () => { await js(wiz, `document.getElementById('nextBtn').click(); 0`); await sleep(350); };
   const both = async (name) => {
-    await shot(wiz, `wizard-${name}-petrol-de`);
+    await shot(wiz, `wizard-${name}-frosted-de`);
     world('dark', 'de');
     await sleep(350);
     await shot(wiz, `wizard-${name}-dark-de`);
@@ -398,6 +402,9 @@ async function runWizard() {
     await sleep(150);
   };
   check('W starts on the language', (await stepIs()) === '0');
+  const rail = await js(wiz, `[...document.querySelectorAll('#stepsNav button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()).join('|')`);
+  check('W five steps with their names', ['1Willkommen', '2Mikrofon', '3Hotkey', '4Modell', '5Overlay'].every((name, i) => rail.split('|')[i].startsWith(name)) && rail.split('|').length === 5, rail);
+  check('W Polly is there from the first step', await js(wiz, `(() => { const b = document.getElementById('sceneBird'); if (!b.getClientRects().length) return false; const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; })()`));
   await both('0-language');
 
   await next();
@@ -418,33 +425,45 @@ async function runWizard() {
   await both('3-model');
 
   await next();
-  check('W 4 is the test', (await stepIs()) === '4');
+  check('W 4 is the overlay', (await stepIs()) === '4');
+  const cards4 = await js(wiz, `[...document.querySelectorAll('#lookCards .look-card')].map((c) => c.dataset.style).join()`);
+  check('W 4 offers a few, Polly and the favorites first', cards4.split(',').slice(0, 3).sort().join() === 'chip,pill,polly' && cards4.split(',').length >= 6, cards4);
+  await both('4-overlay');
+  await js(wiz, `document.querySelector('#lookCards [data-style="chip"]').click(); 0`);
+  await js(wiz, `document.querySelector('#lookDesign [data-value="dark"]').click(); 0`);
+  await until(() => CONFIG.overlay_theme === 'dark', 1500);
+  await until(() => js(wiz, `document.documentElement.dataset.theme === 'dark'`), 1500);
+  check('W 4 the design is seen at once', CONFIG.overlay_theme === 'dark' && (await js(wiz, `document.documentElement.dataset.theme`)) === 'dark', CONFIG.overlay_theme);
+  await js(wiz, `document.querySelector('#lookDesign [data-value="light"]').click(); 0`);
+  await until(() => js(wiz, `document.documentElement.dataset.theme !== 'dark'`), 1500);
+
+  await next();
+  check('W then a test', (await stepIs()) === '5');
   // A model that does not load: the test step says so instead of loading on.
   emit('model_failed', { message: 'Model download failed (Systran/faster-whisper-small): Name or service not known', model: 'small', device: 'cpu', compute_type: 'int8', gpu: null, code: 'download' });
   await sleep(150);
-  check('W 4 a failed model is not endless loading', (await js(wiz, `document.getElementById('statusPill').className`)) === 'status-pill failed' && /Modell nicht geladen/.test(await js(wiz, `document.getElementById('statusText').textContent`)));
-  check('W 4 ...with the reason and "Try again"', /Download/.test(await js(wiz, `document.getElementById('statusDetail').textContent`)) && (await js(wiz, `!document.getElementById('retryBtn').hidden`)));
-  await both('4-test-failed');
+  check('W test: a failed model is not endless loading', (await js(wiz, `document.getElementById('statusPill').className`)) === 'status-pill failed' && /Modell nicht geladen/.test(await js(wiz, `document.getElementById('statusText').textContent`)));
+  check('W test: ...with the reason and "Try again"', /Download/.test(await js(wiz, `document.getElementById('statusDetail').textContent`)) && (await js(wiz, `!document.getElementById('retryBtn').hidden`)));
+  await both('5-test-failed');
   const retriesW = cmds('retry_model').length;
   await js(wiz, `document.getElementById('retryBtn').click(); 0`);
-  check('W 4 "Try again" asks the backend', !!(await until(() => cmds('retry_model').length > retriesW, 1500)));
+  check('W test: "Try again" asks the backend', !!(await until(() => cmds('retry_model').length > retriesW, 1500)));
   emit('model_loading', { model: 'small' });
   await sleep(150);
-  check('W 4 ...and it loads again', (await js(wiz, `document.getElementById('statusPill').className`)) === 'status-pill loading');
+  check('W test: ...and it loads again', (await js(wiz, `document.getElementById('statusPill').className`)) === 'status-pill loading');
   emit('model_ready', { model: 'small', device: 'CPU (int8)' });
   await sleep(150);
   emit('recording_started');
   await sleep(100);
   emit('transcription_done', { text: 'Das ist ein erfundener Test.', empty: false });
   await until(() => js(wiz, `document.getElementById('successBox').classList.contains('show')`), 2000);
-  check('W 4 a dictation counts as success', await js(wiz, `document.getElementById('successBox').classList.contains('show')`));
-  await both('4-test');
+  check('W test: a dictation counts as success', await js(wiz, `document.getElementById('successBox').classList.contains('show')`));
+  await both('5-test');
 
-  await next();
-  check('W 5 is the summary', (await stepIs()) === '5');
-  check('W 5 says how to open the main window', /Doppelklick/.test(await js(wiz, `document.querySelector('.step.active .lead').textContent`)));
-  check('W 5 sends the dictionary to the main window', /Wörterbuch des Hauptfensters/.test(await js(wiz, `document.querySelector('.step.active .tips').textContent`)));
-  await both('5-summary');
+  check('W ...and the style of step 4 is stored', CONFIG.overlay_style === 'chip', CONFIG.overlay_style);
+  check('W the end says how to open the main window', /Doppelklick/.test(await js(wiz, `document.querySelector('.step.active').textContent`)));
+  check('W ...and sends the dictionary to the main window', /öffnet das Hauptfenster\. Namen und Fachwörter hinterlegst du dort im Wörterbuch/.test(await js(wiz, `document.querySelector('.step.active').textContent`)));
+  check('W ...and offers the start with Windows', await js(wiz, `document.getElementById('autostartToggle').closest('.step.active') !== null`));
   check('W nothing marked it done yet', CONFIG.first_run_complete === false);
   await js(wiz, `document.getElementById('nextBtn').click(); 0`);
   check('W the last step closes it', !!(await until(() => !live('onboarding.html'))));
@@ -456,11 +475,11 @@ async function runWizard() {
   await sleep(300);
   check('W opens on Start', (await js(main, 'view')) === 'start');
   check('W the test dictation counts as the first', (await js(main, `document.querySelectorAll('#sDictations .dct').length`)) === 1);
-  await shot(main, 'first-dictation-petrol-de');
+  await shot(main, 'first-dictation-frosted-de');
   await js(main, `api.dictation('clear'); 0`);
   check('W after skipping the test, every panel says so', !!(await until(() => js(main, `(() => { const seen = (sel) => [...document.querySelectorAll(sel)].filter((n) => n.getClientRects().length).length; return seen('.panel-empty') === seen('.start-grid .panel') && seen('.panel-empty') > 0; })()`), 2000)));
   check('W no sideways scrolling', await js(main, `document.documentElement.scrollWidth <= innerWidth`));
-  await shot(main, 'empty-start-petrol-de');
+  await shot(main, 'empty-start-frosted-de');
   world('dark', 'de');
   await sleep(350);
   await shot(main, 'empty-start-dark-de');
@@ -491,6 +510,7 @@ async function extensionsPane() {
   await until(() => js(st, `getComputedStyle(document.getElementById('pane-extensions')).display !== 'none'`));
   await sleep(150);
   const E = (code) => js(st, code);
+  const before = commands.length;
   return {
     st, E,
     text: (id) => E(`document.getElementById('${id}').textContent`),
@@ -498,11 +518,14 @@ async function extensionsPane() {
     row: (id) => E(`(() => { const n = document.querySelector('[data-extension="${id}"]'); return n ? n.textContent : ''; })()`),
     click: async (id) => { await E(`(() => { const n = document.getElementById('${id}'); n.focus(); n.click(); })(); 0`); await sleep(200); },
     focus: () => E(`document.activeElement.id`),
-    clean: () => E(`!document.getElementById('saveBtn').classList.contains('dirty')`),
+    // Nothing of the form waits to be stored, and nothing of it was.
+    clean: async () => (await E(`!saveTimer && same(readForm(), stored)`))
+      && !commands.slice(before).some((c) => c.command === 'save_config' && Object.keys(c.data).some((k) => !k.startsWith('extensions_'))),
     lang: (l) => E(`(() => { const s = document.getElementById('appLangSelect'); s.value = '${l}'; s.onchange(); })(); 0`),
   };
 }
-// Both looks, both languages. The settings keep their own language until saved.
+// Both looks, both languages. The settings have their own language, this way
+// nothing is stored.
 async function paneShots(pane, name) {
   for (const [th, la, look] of WORLDS) {
     pane.st.webContents.send('set-theme', th, GAS);
@@ -518,6 +541,10 @@ async function paneShots(pane, name) {
 // NoType without any extension: it dictates, and that is all.
 async function runCore() {
   await until(() => backend);
+  const stored = () => JSON.parse(fs.readFileSync(path.join(UD, 'settings.json'), 'utf-8'));
+  const moved = stored();
+  check('C Petrol of an older version is Frosted Light now', moved.overlay_theme === 'light' && moved.overlay_radio_case === 'auto', JSON.stringify(moved));
+  check('C ...and the rest of the look is kept', [moved.overlay_style, moved.overlay_accent, moved.overlay_size].join() === 'line,violet,large');
   check('C the backend is told of no extension', !spawnArgs.includes('--extension'), JSON.stringify(spawnArgs));
   emit('backend_ready');
   emit('model_ready', { model: 'large-v3-turbo', device: 'CUDA (float16)' });
@@ -552,7 +579,7 @@ async function runCore() {
   await sleep(300);
   fit = await cut();
   check('C ...in the smallest window too', fit.rows >= 5 && fit.whole && !fit.sideways, JSON.stringify(fit));
-  await shot(main, 'core-start-small-petrol-de');
+  await shot(main, 'core-start-small-frosted-de');
   main.setSize(1280, 820);
   await sleep(200);
   for (const [v, id] of [['dictations', 'viewDictations'], ['dictionary', 'viewDictionary'], ['start', 'viewStart']]) {
@@ -599,6 +626,34 @@ async function runCore() {
   electron.powerMonitor.emit('unlock-screen');
   check('C waking and unlocking count once', cmds('system').length === wakes && cmds('system').pop().data.event === 'resume');
 
+  say('C the stop button in the overlay');
+  const mode0 = CONFIG.mode;
+  fromPage('save-config', { mode: 'hold_to_speak' });
+  emit('config_saved', { ...CONFIG });
+  await sleep(100);
+  press();
+  emit('recording_started');
+  await sleep(100);
+  const taken2 = cmds('stop_recording').length;
+  fromPage('overlay-stop');
+  check('C it ends the take', cmds('stop_recording').length === taken2 + 1);
+  check('C ...and asks when the held keys are let go', (cmds('watch_hotkey_up').pop() || { data: {} }).data.hotkey === 'ctrl+shift+space');
+  emit('transcription_done', { text: 'Mit dem Knopf beendet.', language: 'de', clipboard: true });
+  await until(() => shortcuts[dictKey], 1500);
+  const starts2 = cmds('start_recording').length;
+  press();
+  check('C still held: their repeats start nothing', cmds('start_recording').length === starts2);
+  emit('hotkey_up');
+  press();
+  check('C let go: the next press counts right away', cmds('start_recording').length === starts2 + 1);
+  emit('recording_started');
+  emit('hotkey_released');
+  emit('transcription_done', { text: '', empty: true });
+  await until(() => shortcuts[dictKey], 1500);
+  fromPage('save-config', { mode: mode0 });
+  emit('config_saved', { ...CONFIG });
+  await sleep(100);
+
   say('C a hotkey that is taken');
   n = toastCount();
   taken.add('CmdOrCtrl+Q');
@@ -621,43 +676,91 @@ async function runCore() {
   fromPage('open-settings', 'overlay');
   const look = await loaded('settings.html');
   const L = (code) => js(look, code);
-  await until(() => L(`document.querySelectorAll('#styleGrid .style-card').length === 12`));
+  await until(() => L(`document.querySelectorAll('#styleGrid .style-card').length === ${Object.keys(Look.STYLES).length}`));
   await until(() => L(`!!previewLoaded`));
-  const card = (name) => L(`[...document.querySelectorAll('.style-card')].find((c) => c.querySelector('.sc-name').textContent === '${name}').click(); 0`);
+  const pickCard = (name) => L(`[...document.querySelectorAll('.style-card')].find((c) => c.querySelector('.sc-name').textContent === '${name}').click(); 0`);
+  const designs = await L(`[...document.querySelectorAll('#designOptions button')].map((b) => b.textContent.trim()).join('|')`);
+  check('C three designs, no Petrol', designs === 'Dark · AMOLED|Frosted Light|Auto' && !/petrol/i.test(await L(`document.getElementById('pane-overlay').textContent`)), designs);
+  check('C the two favorites stand on top', (await L(`[...document.querySelectorAll('#ovlFavorites .sc-name')].map((n) => n.textContent).join()`)) === 'Dynamic Pill,Compact Corner Chip');
+  check('C the style in use is marked', (await L(`[...document.querySelectorAll('.style-card[aria-pressed="true"], .style-card[aria-checked="true"], .style-card.active')].map((c) => c.querySelector('.sc-name').textContent).join()`)) === 'Linie');
   check('C the radio case is only there for the radio', !(await L(`document.getElementById('radioCaseField').getClientRects().length`)));
-  await card('Radio');
+  await pickCard('Radio');
   check('C ...and then it is', !!(await L(`document.getElementById('radioCaseField').getClientRects().length`)));
   await L(`(() => { const set = (id, v, type) => { const n = document.getElementById(id); n.value = v; n.dispatchEvent(new Event(type, { bubbles: true })); };
-    set('radioCaseSelect', 'petrol', 'change'); set('overlaySizeSelect', 'large', 'change'); document.documentElement.dataset.theme = 'dark'; renderOverlayPicker(); set('ownColor', '#FFD000', 'input'); })(); 0`);
+    const press = (box, v) => document.querySelector('#' + box + ' [data-value="' + v + '"]').click();
+    set('radioCaseSelect', 'walnut', 'change'); press('sizeOptions', 'normal'); press('sizeOptions', 'large'); press('designOptions', 'dark'); press('positionOptions', 'top'); press('positionOptions', 'bottom'); set('ownColor', '#FFD000', 'input'); })(); 0`);
+  check('C the design is seen at once', (await L(`document.documentElement.dataset.theme`)) === 'dark');
   check('C a color of one\'s own: picked, and the window shows it', (await L(`document.getElementById('ownSwatch').classList.contains('active') && document.querySelectorAll('.swatch.active').length === 1`))
     && (await L(`document.documentElement.style.getPropertyValue('--gas')`)) === '#ffd000' && /#ffd000/.test(await L(`document.getElementById('accentName').textContent`)));
-  const preview = await until(() => L(`(() => { const w = document.getElementById('ovlPreview').contentWindow; try { const d = w.document; return d.body.dataset.radio === 'petrol' && d.documentElement.style.zoom === '1.2'; } catch (_) { return 'closed'; } })()`), 1500);
-  check('C ...the preview too', !!preview, String(preview));
+  // The preview is a frame of its own; the page can't look into it.
+  const frame = () => look.webContents.mainFrame.frames[0];
+  const inFrame = () => frame().executeJavaScript(`[S.style, S.world, document.body.dataset.radio, S.accent, S.color, S.size, D.hold].join()`).catch((e) => String(e));
+  const preview = await until(async () => (await inFrame()) === 'radio,dark,walnut,custom,#ffd000,large,speaking', 1500);
+  check('C ...the preview too', !!preview, await inFrame());
+  for (const state of ['listening', 'done', 'speaking']) {
+    await L(`document.querySelector('#ovlStates [data-state="${state}"]').click(); 0`);
+    check(`C the preview shows "${state}"`, !!(await until(() => frame().executeJavaScript(`D.hold === '${state}' && S.state === '${state === 'done' ? 'done' : 'listening'}' && S.hasText === ${state !== 'listening'}`), 1500)), await inFrame());
+  }
   await shot(look, 'core-overlay-look');
-  await L(`document.getElementById('saveBtn').click(); 0`);
-  await until(() => CONFIG.overlay_style === 'radio' || cmds('save_config').length, 1500);
-  const saved = (cmds('save_config').pop() || { data: CONFIG }).data;
-  const sent = saved.config || saved;
-  check('C all of it is saved', [sent.overlay_style, sent.overlay_accent, sent.overlay_color, sent.overlay_size, sent.overlay_radio_case].join() === 'radio,custom,#ffd000,large,petrol',
-    [sent.overlay_style, sent.overlay_accent, sent.overlay_color, sent.overlay_size, sent.overlay_radio_case].join());
+  const chosen = () => { const c = stored(); return [c.overlay_style, c.overlay_accent, c.overlay_color, c.overlay_size, c.overlay_radio_case, c.overlay_theme, c.overlay_position].join(); };
+  await until(() => /^radio,custom/.test(chosen()), 1500);
+  check('C all of it is saved, without a button', chosen() === 'radio,custom,#ffd000,large,walnut,dark,bottom', chosen());
   emit('config_saved', { ...CONFIG });
   emit('model_ready', { model: CONFIG.model_size, device: 'CUDA (float16)' });
   await until(() => shortcuts[dictKey], 1500);
   press();
   await sleep(300);
   const big = live('overlay.html');
-  check('C the overlay is as large as that', big && Math.abs(big.getBounds().width - 732 * 1.2) < 3, big && JSON.stringify(big.getBounds()));
+  check('C the overlay is as large as that', big && Math.abs(big.getBounds().width - Look.STYLES.radio.w * 1.2) < 3, big && JSON.stringify(big.getBounds()));
   const now = big && await js(big, `[S.style, document.documentElement.style.zoom, document.body.dataset.radio, S.accent, S.color, innerWidth >= document.documentElement.scrollWidth].join()`);
-  check('C ...with the case and the color', now === 'radio,1.2,petrol,custom,#ffd000,true', now);
+  check('C ...with the case and the color', now === 'radio,1.2,walnut,custom,#ffd000,true', now);
   emit('recording_started');
   await sleep(900);
   if (big) await shot(big, 'core-overlay-radio-large', '#24201c');
   press();
   emit('transcription_done', { text: 'Fertig.', language: 'de', clipboard: true });
   await sleep(200);
-  fromPage('save-config', { overlay_style: 'amoled', overlay_accent: 'mint', overlay_size: 'normal', overlay_radio_case: 'auto' });
+  fromPage('save-config', { overlay_style: 'amoled', overlay_accent: 'mint', overlay_size: 'normal', overlay_radio_case: 'auto', overlay_theme: 'light' });
   emit('config_saved', { ...CONFIG });
   if (live('settings.html')) live('settings.html').destroy();
+  await sleep(150);
+
+  say('C the setup, opened from the settings');
+  fromPage('save-config', { overlay_style: 'slime', mic_device_name: 'Erfundenes Headset' });
+  emit('config_saved', { ...CONFIG });
+  holdDevices = true;
+  fromPage('open-settings', 'overlay');
+  const behind = await loaded('settings.html');
+  const B = (code) => js(behind, code);
+  await until(() => B(`!!stored`));
+  const picked = () => B(`[...document.querySelectorAll('.style-card')].filter((c) => c.getAttribute('aria-pressed') === 'true' || c.getAttribute('aria-checked') === 'true' || c.classList.contains('active')).map((c) => c.querySelector('.sc-name').textContent).join()`);
+  check('C the settings show the style', (await picked()) === 'Schleim', await picked());
+  await B(`document.getElementById('soundsToggle').click(); 0`);
+  holdDevices = false;
+  emit('devices', { devices: [{ index: 0, name: 'Fake Default Audio Input' }, { index: 1, name: 'Erfundenes Headset' }] });
+  await sleep(60);
+  check('C the microphones come while a change waits: the stored one is shown', (await B(`document.getElementById('micSelect').value`)) === 'Erfundenes Headset', await B(`document.getElementById('micSelect').value`));
+  await sleep(300);
+  check('C ...and stays stored', stored().mic_device_name === 'Erfundenes Headset', String(stored().mic_device_name));
+  fromPage('open-onboarding');
+  const guide = await loaded('onboarding.html');
+  const G = (code) => js(guide, code);
+  await until(() => G(`configApplied`));
+  const step = async (id) => { await G(`document.getElementById('${id}').click(); 0`); await sleep(120); };
+  for (let i = 0; i < 4; i++) await step('nextBtn');
+  const looksNow = () => G(`[...document.querySelectorAll('#lookCards .look-card')].map((c) => c.dataset.style).join()`);
+  check('C the setup offers the own style too', /^slime,/.test(await looksNow()), await looksNow());
+  await G(`document.querySelector('#lookCards [data-style="neon"]').click(); 0`);
+  await step('nextBtn');
+  await until(async () => (await picked()) === 'Neon', 1500);
+  check('C what it saves shows in the settings behind it', (await picked()) === 'Neon', await picked());
+  await step('backBtn');
+  await G(`document.querySelector('#lookCards [data-style="chip"]').click(); 0`);
+  check('C ...and the own style is still offered', /^slime,/.test(await looksNow()), await looksNow());
+  guide.destroy();
+  behind.destroy();
+  fromPage('save-config', { overlay_style: 'amoled', mic_device_name: null });
+  emit('config_saved', { ...CONFIG });
   await sleep(150);
 
   say('C the Extensions pane');
@@ -710,7 +813,7 @@ async function runCore() {
   check('C yes: ready for the next start', fs.existsSync(path.join(root, 'probe.new', 'extension.json')) && !fs.existsSync(path.join(root, 'probe')));
   check('C ...with a row that says so', /^Probe/.test(await row('probe')) && /ab dem nächsten Start/.test(await row('probe')), await row('probe'));
   check('C ...and a restart to press', (await seen('extRestartBtn')) && (await focus()) === 'extRestartBtn', await focus());
-  check('C this is no unsaved change', await clean());
+  check('C this is no change of the settings', await clean());
   await paneShots(pane, 'ext-installed');
   await click('ext-on-probe');
   check('C switched off again: nothing to restart for', !(await seen('extRestart')) && CONFIG.extensions_off.join() === 'probe');
@@ -724,14 +827,10 @@ async function runCore() {
   let relaunched = 0, quits = 0;
   app.relaunch = () => { relaunched++; };
   app.quit = () => { quits++; };
-  await E(`markDirty(); 0`);
-  await click('extRestartBtn');
-  check('C unsaved changes: asks first', (await E(`document.getElementById('unsavedDlg').open`)) && relaunched === 0);
-  await click('unsavedKeep');
-  check('C ...and stays when wanted', relaunched === 0 && live('settings.html') === st);
-  await click('extRestartBtn');
-  await click('unsavedDiscard');
+  const sounds = CONFIG.overlay_sounds !== false;
+  await E(`document.getElementById('soundsToggle').click(); document.getElementById('extRestartBtn').click(); 0`);
   await until(() => quits, 3000);
+  check('C what was changed right before goes along', stored().overlay_sounds === !sounds, String(stored().overlay_sounds));
   check('C restarts once', relaunched === 1 && quits === 1, `${relaunched} ${quits}`);
   check('C ...and ends the backend', cmds('quit').length === 1);
   finish();
@@ -828,7 +927,7 @@ async function runLibrary() {
   main.setSize(1010, 620);
   await sleep(200);
   check('L nothing sticks out of a small window', await M(`document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.af-row')].every((r) => r.getBoundingClientRect().right <= innerWidth)`));
-  await shot(main, 'files-small-petrol-de');
+  await shot(main, 'files-small-frosted-de');
 
   say('L the settings');
   const pane = await extensionsPane();
@@ -839,7 +938,6 @@ async function runLibrary() {
   check('L nothing is left to install', !(await seen('extLibrary')));
   await paneShots(pane, 'library-installed');
   const show = async (name) => { await E(`document.querySelector('.nav-item[data-pane="${name}"]').click(); 0`); await sleep(150); };
-  // Before anything is typed: with unsaved changes the page keeps its look.
   await show('launch');
   await paneShots(pane, 'launch');
   await show('notes');
@@ -856,7 +954,7 @@ async function runLibrary() {
   await E(`document.querySelector('#snippetsRows .rows-foot .btn-sm').click(); 0`);
   await type('#snippetsRows .rows-row:last-child .text-input', 'Meine Signatur');
   check('L the same phrase twice is pointed out', /gibt es zweimal/.test(await text('snippetsRows')));
-  await shot(st, 'snippets-twice-petrol-de');
+  await shot(st, 'snippets-twice-frosted-de');
   await type('#snippetsRows .rows-row:last-child .text-input', 'Datum heute');
   await E(`document.querySelector('#snippetsRows .rows-row:last-child textarea').focus(); document.querySelector('#snippetsFill .chip-btn').click(); 0`);
   check('L a placeholder goes in at the cursor', /\|Datum heute=\{datum\}$/.test(await values('snippetsRows')), await values('snippetsRows'));
@@ -879,9 +977,9 @@ async function runLibrary() {
   await click('notesPick');
   check('L another folder', (await text('notesFolder')) === pickFile);
   check('L every control has a name', (await E(`[...document.querySelectorAll('.pane :is(button, input, textarea, select)')].filter((c) => /^pane-(snippets|launch|notes|extensions)$/.test(c.closest('.pane').id) && !(c.textContent.trim() || c.getAttribute('aria-label') || c.getAttribute('aria-labelledby') || (c.labels && c.labels.length))).map((c) => c.id || c.outerHTML.slice(0, 80)).join()`)) === '');
-  await click('saveBtn');
-  await until(() => cmds('save_config').length);
-  const kept = cmds('save_config').pop().data;
+  await until(() => CONFIG.notes_folder === pickFile, 1500);
+  await sleep(100);
+  const kept = CONFIG;
   check('L all of it is saved', kept.snippets_list.length === 3 && kept.launch_list[2].open === 'C:\\Programme\\Zeichnen.exe' && kept.notes_folder === pickFile && kept.notes_file === 'daily', JSON.stringify([kept.snippets_list, kept.launch_list, kept.notes_folder]));
 
   n = toastCount();
@@ -930,6 +1028,7 @@ async function runPictures() {
   for (const [th, la, look] of LOOKS) {
     st.webContents.send('set-theme', th, GAS);
     await pane.lang(la);
+    await E(`design = '${th}'; renderOverlayPicker(); 0`);   // the design it shows is the one marked
     for (const name of panes) {
       await E(`document.querySelector('.nav-item[data-pane="${name}"]').click(); document.activeElement.blur(); 0`);
       const whole = TALL || name === 'overlay';   // the picture is about all there is to choose

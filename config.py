@@ -69,12 +69,12 @@ DEFAULT_CONFIG = {
     "auto_language_detect": True,    # also recognize languages outside `languages`
     "spoken_punctuation": True,      # "Fragezeichen", "neue Zeile" … become characters
     "overlay_enabled": True,
-    "overlay_style": "amoled",       # amoled | matrix | island | halo | buddy | slime | dragon | mimic | line | neon | radio | polly (retired ids are migrated by the Electron app)
+    "overlay_style": "pill",         # pill | chip | pulseline | cursor | vu | amoled | matrix | island | halo | line | neon | radio | polly | buddy | slime | dragon | mimic (retired ids are migrated by the Electron app)
     "overlay_position": "bottom",    # bottom | top | center – applies to every style
     "overlay_accent": "mint",        # mint | mono | aurora | blue | violet | red | amber | custom
     "overlay_color": "#ff5c8a",      # the color for "custom", as #rrggbb
     "overlay_size": "normal",        # small | normal | large
-    "overlay_radio_case": "auto",    # the Radio style: auto | walnut | white | petrol (auto: walnut in Dark, white in Petrol)
+    "overlay_radio_case": "auto",    # the Radio style: auto | walnut | white (auto: black in the dark design, white in Frosted Light)
     "overlay_sounds": True,          # start/stop chimes
     "initial_prompt": "",            # custom-vocab bias for Whisper
     "dictionary": [],                # learned corrections [{"from": heard, "to": meant}]

@@ -2,9 +2,9 @@
 
     python tools/overlay_art/radio.py
 
-The three cases are the same render in three finishes, so one set of positions
-(eye, dial window, tubes) fits them all. Positions in overlay.html are CSS
-pixels in the 704×83 box that BOX cuts out here.
+The two cases are the same render in two finishes, so one set of positions
+(eye, dial window, tubes) fits both. BOX cuts out what is 704×83 CSS pixels.
+The overlay draws its radio itself since the AMOLED redesign and uses neither.
 """
 from pathlib import Path
 
@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 OUT = HERE.parents[1] / "electron" / "assets" / "overlay"
 BOX = (13, 13, 2791, 13 + round(83 * 2778 / 704))
 SIZE = (1760, 208)  # 2.5 pixels per CSS pixel
-CASES = {"walnut": "radio-walnut.png", "white": "radio-white.png", "petrol": "radio-petrol.png"}
+CASES = {"walnut": "radio-walnut.png", "white": "radio-white.png"}
 
 for name, src in CASES.items():
     im = Image.open(HERE / "source" / src).convert("RGBA")

@@ -41,7 +41,10 @@ def blocks(path: str):
     import av
 
     try:
-        box = av.open(path, metadata_errors="ignore")
+        try:
+            box = av.open(path, metadata_errors="ignore")
+        except TypeError:       # PyAV 19 has no such switch any more, broken tags are no error there
+            box = av.open(path)
     except (OSError, ValueError) as e:      # av's own errors are one of these
         raise NoAudio(type(e).__name__) from e
     if not box.streams.audio:

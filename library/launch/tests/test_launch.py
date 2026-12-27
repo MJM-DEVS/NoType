@@ -69,7 +69,8 @@ def test_targets(monkeypatch):
     assert launch.as_target("notepad.exe") == "notepad.exe"
     assert launch.as_target("notepad") == "notepad"
     assert launch.as_target("ms-settings:sound") == "ms-settings:sound"
-    assert launch.as_target(r"%NOTYPE_TEST%\a.pdf") == r"C:\hier\a.pdf"
+    if os.name == "nt":     # %NAME% is Windows' way of writing it
+        assert launch.as_target(r"%NOTYPE_TEST%\a.pdf") == r"C:\hier\a.pdf"
 
 
 def test_without_a_list_nothing_happens():

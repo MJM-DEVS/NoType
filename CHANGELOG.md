@@ -6,6 +6,21 @@ This file was written after the fact from the commit history. Dates are those of
 
 ## [Unreleased]
 
+### Added
+- **Five overlay styles:** **Dynamic Pill**, which grows with your words and has a button to stop, **Compact Corner Chip** at the right edge, **Pulse Line**, **Type Cursor** and **Precision VU** with segments and a red REC light. That makes seventeen. New installations start with Dynamic Pill, everybody else keeps their style.
+- The overlay settings have a large live preview that shows listening, speaking and done.
+- The setup guide has a fifth step for overlay and design, and Polly shows from the first one what NoType does.
+- The language of a dictation is stored with it, and the lists can be filtered by it. Dictations from before have none.
+
+### Changed
+- **New look in every window.** Dark is AMOLED black now, `#000000` with fine lines. **Frosted Light** replaces Petrol: light like milk glass, and it keeps your accent color instead of bringing its own. Petrol in your settings becomes Frosted Light by itself, the petrol radio case becomes Automatic.
+- Settings apply right away, the Save button is gone. Only switching off **Keep dictations** or **Keep a safety copy of the recording** still asks when something is stored, because it deletes that.
+- The overlay styles are grouped: two favorites, characters, minimal and retro. Accent, design, size and position share one bar.
+- Buddy, Slime, Dragon and Mimic share one tile and speech bubble. Neon is calmer. Radio is drawn instead of a picture, in black, white or walnut.
+- Main window: figures as cards, dictations grouped by day with their actions on hover, and Polly in the side bar with the overlay in use.
+- Audio files have a real drop zone. Installed extensions have **Set up** and the switch side by side, **Remove** stands apart from them. Dictionary says how a word is corrected.
+- The Geist and Geist Mono fonts (OFL) ship with the app instead of Quicksand.
+
 ## [3.6.0] - 2026-12-23
 
 3.4.0 and 3.5.0 were not published.

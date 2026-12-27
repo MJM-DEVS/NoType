@@ -45,7 +45,7 @@ OTHER_KEYS = [
      ("The languages the user speaks with optional shares, "
       "`[{\"code\": \"de\", \"share\": 80}, ...]`. Without it, `language` counts at 100 %")),
     ("overlay_theme", "unset (= `system`)",
-     "Design: `dark`, `light` (Sage) or `system` (follow Windows). Electron only"),
+     "Design of the overlay and the windows: `dark` (AMOLED), `light` (Frosted Light) or `system` (follow Windows). Electron only"),
     ("compute_type", "`auto` (backend)",
      ("faster-whisper compute type (CUDA: int8_float16, float16, int8; CPU: int8, float32). "
       "The backend persists a working fallback here after a cuBLAS refusal")),

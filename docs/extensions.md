@@ -142,8 +142,8 @@ The host has `dir`, `dataDir`, `preload`, `config()`, `lang()`, `modelFailed()`,
 
 A script talks to its main part through `window.notype.extension(id)`: `send(type, …)`, `invoke(type, …)`, `on((type, data) => …)`. It runs after the window's own script and before the first view is shown.
 
-- **Main window:** `window.NoTypeWindow` with `addView()`, `addToStart()`, `addTexts()`, `on('language' | 'status' | 'day', run)` and the small helpers of the page.
-- **Settings:** `window.NoTypeSettings` with `addPane()`, `addTexts()`, `markDirty()`, `listEditor()` and `on('load' | 'save' | 'language', run)`. `save` gets the object that is about to be stored, add your keys to it. `listEditor(root, columns)` is a table the user fills in row by row, it returns `{ set(list), get() }`; [snippets](../library/snippets/ui/settings.js) uses it.
+- **Main window:** `window.NoTypeWindow` with `addView()` (`title` and `sub` name the texts above the view), `addToStart()` (a panel to the right of the dictations), `addTexts()`, `on('language' | 'status' | 'day', run)` and the small helpers of the page.
+- **Settings:** `window.NoTypeSettings` with `addPane()`, `addTexts()`, `markDirty()`, `listEditor()` and `on('load' | 'save' | 'language', run)`. There is no Save button: every change is stored on its own. `save` gets the object with what the window shows right now, add your keys to it. It is asked at every change and only what differs from before is stored, so reading your controls must not change anything. Call `markDirty()` when a value changes without an `input` or `change` event. `listEditor(root, columns)` is a table the user fills in row by row, it returns `{ set(list), get() }`; [snippets](../library/snippets/ui/settings.js) uses it.
 
 Texts belong to a language: `addTexts({ de: { 'my.title': … }, en: { … } })`. A key NoType already uses keeps NoType's text. In the markup, `data-t` (main window) and `data-i18n` (settings) name the text of an element. The settings also know `data-i18n-placeholder` and `data-i18n-title`, the latter for buttons that are only an icon.
 

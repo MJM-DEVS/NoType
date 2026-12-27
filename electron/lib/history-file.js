@@ -3,7 +3,8 @@
 //
 // Stored shape:
 //   {
-//     "history": [ { text, time }, ... the last days, newest first ],
+//     "history": [ { text, time, lang }, ... the last days, newest first ],
+//                  (lang: "de", "en", … as recognized; missing before 3.7)
 //     "stats":   { "Mon May 14 2026": { count, words, langs: { de: 120 } }, ... }
 //   }
 // Written atomically (tmp + rename). Robust to corrupt files: if the JSON

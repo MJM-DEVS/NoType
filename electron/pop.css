@@ -1,0 +1,62 @@
+/* The small windows that come up over other programs: the toast, the word to
+   learn, the update. A capsule on a transparent window, in the design and the
+   accent of theme.css, which each of them links before this file. */
+
+/* A window with a color scheme of its own would paint its ground. */
+:root, [data-theme="dark"] { color-scheme: normal; }
+:root {
+  /* Nothing can blur the desktop behind a window, so the frosted one is milky. */
+  --pop-bg: rgba(255, 255, 255, 0.94);
+  --pop-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(17, 18, 20, 0.09), 0 8px 24px -6px rgba(17, 18, 20, 0.26);
+}
+[data-theme="dark"] {
+  --pop-bg: #000000;
+  --pop-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 8px 24px -6px rgba(0, 0, 0, 0.75);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: transparent; }
+body {
+  height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  user-select: none; color: var(--fg);
+}
+
+.pill {
+  display: flex; align-items: center; gap: 12px; max-width: 580px; padding: 9px 9px 9px 13px;
+  border-radius: 999px; background: var(--pop-bg); box-shadow: var(--pop-edge);
+  animation: pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill.leaving { animation: pop-out 0.25s ease-in forwards; }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-out { to { opacity: 0; transform: translateY(-8px); } }
+
+.icon {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent); transition: background 0.2s, color 0.2s;
+}
+.icon svg { width: 14px; height: 14px; }
+.lit .icon { background: var(--accent-fill); color: var(--on-accent); }
+
+.body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.title { font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { font-size: 11.5px; line-height: 1.3; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .sub { color: #a0a6ad; }
+
+.actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: 4px; }
+.pill button {
+  display: flex; align-items: center; justify-content: center; border: none; border-radius: 999px; cursor: pointer;
+}
+.go {
+  min-height: 32px; padding: 6px 15px; background: var(--save-bg); color: var(--save-fg); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  transition: background 0.15s, transform 0.1s;
+}
+.go:hover { background: var(--save-bg-hover); }
+.go:active { transform: scale(0.97); }
+.dismiss { width: 30px; height: 30px; background: transparent; color: var(--fg-dim); transition: background 0.15s, color 0.15s; }
+.dismiss:hover { background: var(--hover-bg); color: var(--fg); }
+.dismiss svg { width: 10px; height: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .pill, .pill.leaving, .toast, .toast.leaving { animation-duration: 0.01s !important; } }

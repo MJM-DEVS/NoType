@@ -8,38 +8,46 @@
 <title>NoType Overlay</title>
 <style>
   /* ═══════════════════════════════════════════════════════════════
-     NoType overlay – twelve styles in two worlds (body[data-world]):
-     Dark is OLED black in the user's accent color, Petrol is a cool light
-     ground with petrol ink and its own palette (the accent doesn't apply).
-       amoled  AMOLED Bar   pill: mirrored spectrum + live text + timer
-       matrix  Dot Matrix   LED dot grid: dot-font timer + spectrum
-       island  Island       spring-morphing capsule that grows with the text
-       halo    Halo         capsule with a luminous, voice-driven color rim
-       buddy   Buddy        LED pixel face that talks along + speech bubble
-       slime   Slime        jelly blob that wobbles with every syllable
-       dragon  Dragon       pixel dragon; its fire breath is the visualizer
-       mimic   Mimic        treasure chest whose lid talks along
-       line    Line         the voice as one calm line with an echo
-       neon    Neon         a neon sign: every syllable runs through the tube
-       radio   Radio        tube radio: magic eye, dial with live text, nixies
-       polly   Polly        a cockatoo that talks along (frames from a video)
-     The user's own accent color, the size and the radio's finish come from
-     lib/overlay-look.js; the size is CSS zoom on the page (canvases follow Z).
+     NoType overlay – seventeen styles in two worlds (body[data-world]):
+     Dark is AMOLED, true black with a hairline, Frosted is milky white with
+     a fine edge. Both keep the user's accent; on white, lines and bars take
+     it a step darker so they still read (Look.onLight).
+       pill    Dynamic Pill    small while it listens, grows with the text,
+                               stop button, check and word count at the end
+       chip    Corner Chip     the same in the lower right corner, compact
+       pulseline Pulse Line    dot, text, timer, a thread of light below
+       cursor  Live Type Cursor  sharp text with a blinking caret
+       vu      Precision VU    segment meter with a scale and a REC LED
+       amoled  AMOLED Bar      mirrored spectrum + live text + timer
+       matrix  Dot Matrix      LED dot grid: dot-font timer + spectrum
+       island  Island          spring-morphing capsule, up to two lines
+       halo    Halo            capsule with a luminous, voice-driven rim
+       line    Line            the voice as one calm line with an echo
+       neon    Neon            fine outline, one tube of light at the edge
+       radio   Radio           a plain set: knob, display, scale, red LED
+       polly   Polly           a cockatoo that talks along (video frames)
+       buddy   Buddy           LED face       ┐ one family: the same tile,
+       slime   Slime           jelly blob     │ the same bubble, the same
+       dragon  Dragon          pixel dragon   │ level and timer next to it
+       mimic   Mimic           treasure chest ┘
+     The accents, the user's own color, the size and the radio's finish come
+     from lib/overlay-look.js; the size is CSS zoom on the page (canvases
+     follow Z).
      Everything that moves is drawn on small canvases or changes opacity/
-     transform only: no CSS blur filters, no backdrop-filter, no per-frame
-     box-shadow (transparent always-on-top windows make those expensive and
-     have provoked driver TDRs before). Window sizes live in main.js
-     (OVERLAY_STYLES) and match the fixed sizes below.
+     transform only: no CSS blur filters, no per-frame box-shadow
+     (transparent always-on-top windows make those expensive and have
+     provoked driver TDRs before). A page can't blur the desktop behind its
+     window either, so on the desktop Frosted is a denser white; only the
+     preview in the settings, which paints its own desktop, blurs for real.
+     Window sizes live in lib/overlay-look.js (STYLES) and match the sizes below.
      ═══════════════════════════════════════════════════════════════ */
   @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin-ext.woff2') format('woff2');
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: block;
+    src: url('assets/fonts/geist.woff2') format('woff2');
   }
   @font-face {
-    font-family: 'Quicksand'; font-style: normal; font-weight: 500 700; font-display: swap;
-    src: url('assets/fonts/quicksand-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    font-family: 'Geist Mono'; font-style: normal; font-weight: 100 900; font-display: block;
+    src: url('assets/fonts/geist-mono.woff2') format('woff2');
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -47,39 +55,43 @@
     background: transparent;
     overflow: hidden;
     color: rgb(var(--ink));
-    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Geist', 'Segoe UI', system-ui, sans-serif; font-feature-settings: 'ss01';
     -webkit-font-smoothing: antialiased;
     user-select: none;
     /* world tokens, Dark (mirrored in WORLDS for the canvases) */
     --surf: #000; --ink: 255, 255, 255;
-    --t1: rgba(255, 255, 255, 0.95); --t2: rgba(255, 255, 255, 0.46); --t3: rgba(255, 255, 255, 0.55);
-    --t-busy: rgba(255, 255, 255, 0.55); --shim: 0.5;
-    --hair: rgba(255, 255, 255, 0.085); --sep: rgba(255, 255, 255, 0.08); --edge: rgba(255, 255, 255, 0.05);
-    --lift: 0 0 transparent;
-    /* accent tokens (mirrored in ACCENTS for the canvases) */
-    --a1: #00d4aa; --a2: #2ee9c6; --a3: #4dd0ff; --glow: 0, 212, 170; --rec: #00d4aa;
-    --err: #ff6b5e;   /* agent hotkey: the URL failed */
+    --t1: #fff; --t2: #8b929a; --t3: #9aa0a7; --t-busy: #9aa0a7; --shim: 0.55;
+    --hair: rgba(255, 255, 255, 0.12); --sep: rgba(255, 255, 255, 0.12);
+    --rim: inset 0 0 0 1px var(--hair);
+    --lift: 0 8px 16px -8px rgba(0, 0, 0, 0.8);
+    --stop: #fff; --stop-ink: #000;
+    /* accent tokens, set by syncLook(): --a for what is filled, --line for
+       lines and bars, --glow the same as r,g,b */
+    --a: #2fdcb6; --line: #2fdcb6; --glow: 47, 220, 182; --on-a: #06251d;
+    --rec: #ff4d4f; --err: #ff6b66;
   }
-  body[data-accent="mono"]   { --a1: #ffffff; --a2: #f2f2f2; --a3: #d4d4d4; --glow: 255, 255, 255; --rec: #ff3b30; }
-  body[data-accent="aurora"] { --a1: #ff7a45; --a2: #ff4fb4; --a3: #8f7bff; --glow: 170, 120, 255; --rec: #ff4fb4; }
-  body[data-accent="blue"]   { --a1: #0a84ff; --a2: #409cff; --a3: #64d2ff; --glow: 10, 132, 255; --rec: #0a84ff; }
-  body[data-accent="violet"] { --a1: #bf5af2; --a2: #a472ff; --a3: #7d7aff; --glow: 191, 90, 242; --rec: #bf5af2; }
-  body[data-accent="red"]    { --a1: #ff453a; --a2: #ff5e6c; --a3: #ff8a80; --glow: 255, 69, 58; --rec: #ff453a; }
-  body[data-accent="amber"]  { --a1: #ffb340; --a2: #ffa21a; --a3: #ffd60a; --glow: 255, 170, 40; --rec: #ff9f0a; }
-  /* Petrol: light surfaces, petrol ink and its own accents. After the accent
-     rules so it wins over them. The drop shadow (--lift) is static and stays
-     inside every window's 14 px margin. */
-  body[data-world="petrol"] {
-    --surf: #f1f5f4; --ink: 26, 38, 36;
-    --t1: #1a2624; --t2: rgba(26, 38, 36, 0.7); --t3: #566664;
-    --t-busy: rgba(26, 38, 36, 0.74); --shim: 0.7;
-    --hair: rgba(20, 70, 70, 0.16); --sep: rgba(20, 70, 70, 0.16); --edge: rgba(255, 255, 255, 0.7);
-    --lift: 0 5px 14px -6px rgba(12, 32, 32, 0.32), 0 1px 3px rgba(12, 32, 32, 0.1);
-    --a1: #0e6e6b; --a2: #1b8a85; --a3: #6fb3ae; --glow: 14, 110, 107; --rec: #c23a22;
-    --err: #a24a32;
+  body[data-world="frosted"] {
+    --surf: rgba(255, 255, 255, 0.9); --ink: 17, 18, 20;
+    --t1: #111214; --t2: #6b7178; --t3: #5f656c; --t-busy: #5f656c; --shim: 0.62;
+    --hair: rgba(17, 18, 20, 0.1); --sep: rgba(17, 18, 20, 0.12);
+    --rim: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(17, 18, 20, 0.08);
+    --lift: 0 8px 16px -8px rgba(17, 18, 20, 0.26), 0 2px 5px rgba(17, 18, 20, 0.07);
+    --stop: #111214; --stop-ink: #fff;
+    --rec: #ff4d4f; --err: #c2352b;
   }
+  /* The preview paints the desktop itself, so here the glass is real. */
+  body.scene[data-world="frosted"] { --surf: rgba(255, 255, 255, 0.72); --frost: blur(22px) saturate(1.6); }
+
+  /* Every surface: the same ground, edge and shadow. */
+  .glass { background: var(--surf); box-shadow: var(--rim), var(--lift); }
+  body.scene[data-world="frosted"] .glass { backdrop-filter: var(--frost); }
 
   .style { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; }
+  body[data-style="pill"]   .s-pill,
+  body[data-style="chip"]   .s-chip,
+  body[data-style="pulseline"] .s-pulseline,
+  body[data-style="cursor"] .s-cursor,
+  body[data-style="vu"]     .s-vu,
   body[data-style="amoled"] .s-amoled,
   body[data-style="matrix"] .s-matrix,
   body[data-style="island"] .s-island,
@@ -124,21 +136,21 @@
     to   { opacity: 1; transform: none; }
   }
 
-  /* ── Shared text line: newest words stay visible, older ones slide out
-     to the left behind a soft fade (rtl container + ltr span). ── */
+  /* ── Shared text line. Once it is too long the newest words stay visible
+     and older ones slide out to the left behind a soft fade (rtl container
+     + ltr span). A shape that still grows shows the new word as it opens. ── */
   .txt {
-    min-width: 0; overflow: hidden; white-space: nowrap;
-    direction: rtl; text-align: left;
-    font-size: 14px; line-height: 1.3; letter-spacing: 0.005em;
+    min-width: 0; overflow: hidden; white-space: nowrap; text-align: left;
+    font-size: 15px; font-weight: 500; line-height: 1.35; letter-spacing: -0.003em;
   }
   .txt > span { direction: ltr; unicode-bidi: embed; color: var(--t1); }
-  .txt.clip { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px); }
+  .txt.clip { direction: rtl; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px); }
   .txt > span.dim { color: var(--t2); }
   /* Status placeholder ("Ich höre zu…") gets a slow light sweep. */
   .txt > span.shimmer {
     color: transparent;
     background: linear-gradient(90deg, rgba(var(--ink), var(--shim)) 0%, rgba(var(--ink), var(--shim)) 35%,
-                rgba(var(--ink), 0.92) 50%, rgba(var(--ink), var(--shim)) 65%, rgba(var(--ink), var(--shim)) 100%);
+                rgba(var(--ink), 0.95) 50%, rgba(var(--ink), var(--shim)) 65%, rgba(var(--ink), var(--shim)) 100%);
     background-size: 300% 100%;
     -webkit-background-clip: text; background-clip: text;
     animation: shimmer 2.4s linear infinite;
@@ -148,49 +160,143 @@
 
   /* Agent hotkey failed: the reason in error ink, no running timer. */
   body[data-state="failed"] .txt > span,
+  body[data-state="failed"] .txt > span > span,
   body[data-state="failed"] .is-text > span { color: var(--err); }
   body[data-state="failed"] [data-timer] { visibility: hidden; }
   /* Agent reply: read from its start, a long one rolls through once
      (startReel); the fade sits where more text follows. */
-  body.reel .txt { direction: ltr; }
-  body.reel .txt > span { display: inline-block; padding-right: 28px; }
-  body.reel .txt.clip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  body.reel .txt.clip > span { display: inline-block; padding-right: 28px; }
+  body.reel .txt.clip { direction: ltr; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   body.reel .is-text { justify-content: flex-start; }
   body.reel .is-text > span { padding-bottom: 10px; }
   body.reel .is-text.clip { -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 12px); }
 
   .time {
-    font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-    color: var(--t3);
+    font: 400 13px/1 'Geist Mono', ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums;
+    white-space: nowrap; color: var(--t3); flex: 0 0 auto;
   }
 
-  /* ═══ 1. AMOLED BAR  (window 708×92) ═══════════════════════════ */
+  /* ── Small parts several styles use ── */
+  .dot {
+    width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 22%, transparent);
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+  body[data-state="processing"] .dot { animation-duration: 0.7s; }
+  body[data-state="failed"] .dot { --a: var(--err); animation: none; }
+  .ok-mark {
+    display: none; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
+    place-items: center; background: var(--a); animation: popIn 0.34s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+  }
+  .ok-mark svg { width: 12px; height: 12px; fill: none; stroke: var(--on-a); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mic-dot {
+    width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--a) 15%, transparent); color: var(--line);
+  }
+  .mic-dot svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bars { flex: 0 0 auto; display: block; }
+  body[data-state="done"] .fit .ok-mark { display: grid; }
+  body[data-state="done"] .fit :is(.dot, .bars, .mic-dot, .time) { display: none; }
+
+  /* Shapes as wide as what is in them. fitShapes() measures the target and
+     the width runs there, so the pill grows with the words. */
+  .fit {
+    display: flex; align-items: center; white-space: nowrap; overflow: hidden;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: springIn 0.42s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+  }
+  .fit > * { flex-shrink: 0; }
+  .fit > .txt { flex: 0 1 auto; }
+  /* The timer and the stop button come in: they wait at the edge until there
+     is room, the text stays where it is. */
+  body.opening .fit > .txt { flex-shrink: 0; }
+
+  /* ═══ DYNAMIC PILL  (window 648×92) ═════════════════════════════ */
+  .dp { height: 46px; border-radius: 23px; gap: 11px; padding: 0 18px 0 14px; max-width: 600px; }
+  .dp .bars { width: 30px; height: 20px; }
+  .dp .txt { max-width: 430px; }
+  .dp .txt .w-last { color: var(--t2); }
+  .dp .time, .dp .stop { display: none; }
+  body.speaking .dp { padding-right: 7px; }
+  body.speaking .dp :is(.time, .stop) { display: grid; }
+  body.speaking.has-text .dp .bars { display: none; }
+  .stop {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; margin-left: 3px; flex: 0 0 auto;
+    place-items: center; background: var(--stop); cursor: pointer; transition: transform 0.12s;
+  }
+  .stop i { width: 10px; height: 10px; border-radius: 2.5px; background: var(--stop-ink); }
+  .stop:hover { transform: scale(1.08); }
+  .stop:active { transform: scale(0.94); }
+
+  /* ═══ CORNER CHIP  (window 372×72, sits at the right edge) ═══════ */
+  .s-chip { justify-content: flex-end; padding-right: 16px; }
+  .cc { height: 40px; border-radius: 12px; gap: 10px; padding: 0 13px 0 8px; max-width: 340px; }
+  .cc .tile-ico { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: 0 0 auto; background: color-mix(in srgb, var(--a) 15%, transparent); }
+  .cc .bars { width: 17px; height: 15px; }
+  .cc .txt { font-size: 13.5px; max-width: 236px; }
+  .cc .time { display: none; font-size: 12px; }
+  body.speaking .cc .time { display: block; }
+
+  /* ═══ PULSE LINE  (window 624×88) ═══════════════════════════════ */
+  .pl { height: 50px; border-radius: 25px; gap: 13px; padding: 0 22px 0 18px; max-width: 580px; position: relative; }
+  .pl .txt { max-width: 440px; }
+  .pl-light {
+    position: absolute; left: 34px; right: 34px; bottom: 0; height: 1.5px; border-radius: 1px; will-change: opacity;
+    background: linear-gradient(90deg, transparent, var(--line) 30%, var(--line) 70%, transparent);
+  }
+
+  /* ═══ LIVE TYPE CURSOR  (window 648×90) ═════════════════════════ */
+  .lt { height: 52px; border-radius: 14px; gap: 12px; padding: 0 18px 0 13px; max-width: 610px; }
+  .lt .mic-dot { width: 26px; height: 26px; }
+  .lt .mic-dot svg { width: 14px; height: 14px; }
+  .lt .txt { font-size: 15.5px; max-width: 460px; }
+  .lt .txt .w-old { color: var(--t2); font-weight: 450; transition: color 0.4s; }
+  .lt .caret { width: 2px; height: 21px; border-radius: 1px; background: var(--line); margin: 0 6px 0 -8px; animation: caret 1.06s steps(1, end) infinite; }
+  @keyframes caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  body[data-state="processing"] .lt .caret { animation: breathe 0.7s ease-in-out infinite; }
+  body:is([data-state="done"], [data-state="failed"]) .lt .caret { display: none; }
+
+  /* ═══ PRECISION VU  (window 600×116) ════════════════════════════ */
+  .vu { position: relative; width: 560px; height: 78px; border-radius: 14px; display: flex; align-items: center; gap: 18px; padding: 0 18px; animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .vu .meter { flex: 1 1 auto; min-width: 0; }
+  #vuCv { display: block; width: 456px; height: 32px; }
+  .vu .scale {
+    display: flex; justify-content: space-between; margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--sep);
+    font: 400 9.5px/1 'Geist Mono', ui-monospace, Consolas, monospace; color: var(--t3);
+  }
+  .vu .side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: 0 0 auto; width: 50px; }
+  .vu .time { font-size: 14px; }
+  .vu .rec { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: 0.08em; color: rgba(var(--ink), 0.82); text-transform: uppercase; }
+  .vu .rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec) 22%, transparent); animation: recPulse 1.3s ease-in-out infinite; }
+  @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  body[data-state="processing"] .vu .rec i { --rec: var(--t3); animation-duration: 0.6s; }
+  body[data-state="done"] .vu .rec i { --rec: var(--a); animation: none; }
+  body[data-state="failed"] .vu .rec i { --rec: var(--err); animation: none; }
+  /* No live text in this one. Only what has to be read replaces the meter:
+     an answer of the agent, or why it didn't work. */
+  .vu .txt { display: none; flex: 1 1 auto; font-size: 14.5px; }
+  body.must-read .vu .meter { display: none; }
+  body.must-read .vu .txt { display: block; }
+
+  /* ═══ AMOLED BAR  (window 708×92) ═══════════════════════════════ */
   .am-pill {
-    position: relative; width: 680px; height: 64px; border-radius: 32px;
-    background: var(--surf);
-    box-shadow: inset 0 0 0 1px var(--hair), inset 0 1px 0 var(--edge), var(--lift);
+    position: relative; width: 680px; height: 60px; border-radius: 30px;
     display: flex; align-items: center; gap: 16px; padding: 0 24px 0 20px;
     animation: springIn 0.46s cubic-bezier(0.2, 1.3, 0.35, 1) both;
   }
-  /* Static glow + accent hairline, faded by voice energy (opacity only). */
+  /* Static accent hairline, faded by voice energy (opacity only). */
   .am-glow {
     position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-    will-change: opacity;
-    box-shadow: 0 0 13px rgba(var(--glow), 0.38), inset 0 0 0 1px rgba(var(--glow), 0.6);
+    will-change: opacity; box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.55);
   }
-  /* on a light ground a glow reads as a smudge: the hairline carries it */
-  body[data-world="petrol"] .am-glow { box-shadow: 0 0 8px rgba(var(--glow), 0.18), inset 0 0 0 1px rgba(var(--glow), 0.5); }
-  .am-viz { width: 136px; height: 36px; flex: 0 0 auto; }
-  .am-sep { width: 1px; height: 26px; background: var(--sep); flex: 0 0 auto; }
-  .am-pill .txt { flex: 1 1 auto; font-size: 14.5px; }
-  .am-pill .time { flex: 0 0 auto; }
+  .am-viz { width: 136px; height: 34px; flex: 0 0 auto; }
+  .am-sep { width: 1px; height: 24px; background: var(--sep); flex: 0 0 auto; }
+  .am-pill .txt { flex: 1 1 auto; }
 
-  /* ═══ 2. DOT MATRIX  (window 708×104) ══════════════════════════ */
+  /* ═══ DOT MATRIX  (window 708×104) ══════════════════════════════ */
   .mx-card {
-    position: relative; width: 680px; height: 76px; border-radius: 24px;
-    background: var(--surf);
-    box-shadow: inset 0 0 0 1px var(--hair), var(--lift);
+    position: relative; width: 680px; height: 76px; border-radius: 18px;
     display: flex; align-items: center; gap: 20px; padding: 0 26px 0 22px;
     animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -199,43 +305,29 @@
   .mx-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .mx-head {
     display: flex; align-items: center; gap: 8px;
-    font: 600 11px/1 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
-    letter-spacing: 0.18em; text-transform: uppercase; color: rgba(var(--ink), 0.5);
+    font: 500 11px/1 'Geist Mono', ui-monospace, Consolas, monospace;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--t3);
   }
-  body[data-world="petrol"] .mx-head { color: var(--t3); }
-  .mx-rec {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--rec); flex: 0 0 auto;
-    animation: recPulse 1.3s ease-in-out infinite;
-  }
-  @keyframes recPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+  .mx-rec { width: 7px; height: 7px; border-radius: 50%; background: var(--rec); flex: 0 0 auto; animation: recPulse 1.3s ease-in-out infinite; }
   body[data-state="processing"] .mx-rec { background: rgb(var(--ink)); animation-duration: 0.5s; }
-  body[data-state="done"] .mx-rec { background: var(--a1); animation: none; }
+  body[data-state="done"] .mx-rec { background: var(--a); animation: none; }
   body[data-state="failed"] .mx-rec { background: var(--err); animation: none; }
-  .mx-body .txt { font-size: 14.5px; }
 
-  /* ═══ 3. ISLAND  (window 648×116) ═══════════════════════════════
+  /* ═══ ISLAND  (window 648×116) ══════════════════════════════════
      The shape's size is spring-animated from JS; children are pinned to
      its edges so they ride along like on a real dynamic island. */
   .s-island { padding: 18px 24px; }
   body[data-pos="top"]    .s-island { align-items: flex-start; }
   body[data-pos="bottom"] .s-island { align-items: flex-end; }
-  .is-shape {
-    position: relative; width: 40px; height: 40px; border-radius: 20px;
-    background: var(--surf); overflow: hidden;
-    box-shadow: inset 0 0 0 1px var(--hair);
-  }
   /* it resizes every frame while it springs, so only a small, cheap shadow */
-  body[data-world="petrol"] .is-shape { box-shadow: inset 0 0 0 1px var(--hair), 0 2px 5px -1px rgba(12, 32, 32, 0.22); }
+  .is-shape { position: relative; width: 40px; height: 40px; border-radius: 20px; overflow: hidden; --lift: 0 2px 5px -1px rgba(0, 0, 0, 0.3); }
   .is-glyph { position: absolute; left: 13px; top: 50%; width: 30px; height: 22px; transform: translateY(-50%); }
-  .is-time {
-    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
-    color: var(--a1); font-size: 13px;
-  }
+  .is-shape .time { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
   .is-text {
     position: absolute; left: 56px; right: 68px; top: 50%; transform: translateY(-50%);
-    max-height: 38px; overflow: hidden; opacity: 0;
+    max-height: 40px; overflow: hidden; opacity: 0;
     display: flex; flex-direction: column; justify-content: flex-end;
-    font-size: 14.5px; line-height: 19px; color: var(--t1);
+    font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: -0.003em; color: var(--t1);
   }
   .is-text.clip { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12px); }
   /* single-line target: don't re-wrap while the shape is still growing */
@@ -243,144 +335,112 @@
   .is-text > span.dim { color: var(--t2); }
   body.processing-dim .is-text > span:not(.dim) { color: var(--t-busy); transition: color 0.3s; }
 
-  /* ═══ 4. HALO  (window 616×118) ═════════════════════════════════ */
+  /* ═══ HALO  (window 616×118) ════════════════════════════════════ */
   .ha-rim { position: absolute; left: 0; top: 0; width: 616px; height: 118px; }
   .s-halo .shape { position: relative; width: 616px; height: 118px; animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .ha-body {
-    position: absolute; left: 28px; top: 30px; width: 560px; height: 58px;
+    position: absolute; left: 28px; top: 30px; width: 560px; height: 58px; border-radius: 29px;
     display: flex; align-items: center; justify-content: center; padding: 0 30px;
   }
-  .ha-body .txt { width: 100%; text-align: center; font-size: 15px; }
+  body.scene[data-world="frosted"] .ha-body { backdrop-filter: var(--frost); }
+  .ha-body .txt { width: 100%; text-align: center; }
   .ha-body .txt.clip { text-align: left; }
 
-  /* ═══ 5. BUDDY  (window 652×108) ═════════════════════════════════
-     Same LED dots as the Dot Matrix, arranged as a little face; the live
-     text sits in a speech bubble whose tail points at it. */
-  .s-buddy { gap: 14px; }
-  .bd-face {
-    width: 90px; height: 80px; border-radius: 26px; flex: 0 0 auto;
-    background: var(--surf); box-shadow: inset 0 0 0 1px var(--hair), var(--lift);
-    display: flex; align-items: center; justify-content: center;
-    animation: popIn 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both;
-  }
-  .bd-cv { width: 72px; height: 61px; }
-  /* Speech bubble shared by every character style. */
-  .bubble {
-    position: relative; width: 500px; height: 50px; border-radius: 25px;
-    background: var(--surf); box-shadow: inset 0 0 0 1px var(--hair), var(--lift);
-    display: flex; align-items: center; gap: 14px; padding: 0 20px 0 22px;
-    animation: fadeUp 0.36s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  /* tail: a rotated square whose two outer edges carry the hairline */
-  .bubble::before {
-    content: ''; position: absolute; left: -6px; top: 50%; width: 13px; height: 13px;
-    background: var(--surf); transform: translateY(-50%) rotate(45deg);
-    box-shadow: inset 1px -1px 0 var(--hair);
-  }
-  .bubble .txt { flex: 1 1 auto; font-size: 14.5px; }
-  .bubble .time { flex: 0 0 auto; }
-
-  /* ═══ 6–8. SLIME · DRAGON · MIMIC ═════════════════════════════════
-     The figure stands free on the desktop (no plate), feet on a shared
-     baseline, next to the speech bubble. Pixel-art canvases size
-     themselves in JS so every art pixel is whole device pixels; the CSS
-     sizes below are the 100 % values (identical at 125/150/175/200 %). */
-  .ch-row { display: flex; align-items: flex-end; }
-  .ch-fig { display: block; flex: 0 0 auto; }
-  .s-slime .ch-row { gap: 6px; }
-  #slCv { width: 104px; height: 92px; }
-  .s-slime .bubble { margin-bottom: 20px; }
-  /* dragon: the bubble tucks under the canvas so the fire licks into it */
-  #drCv { width: 136px; height: 80px; position: relative; z-index: 1; animation: popIn 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both; }
-  .s-dragon .bubble { width: 476px; margin-left: -28px; margin-bottom: 14px; padding-left: 40px; }
-  .s-dragon .bubble::before { display: none; }
-  .s-mimic .ch-row { gap: 8px; }
-  #mmCv { width: 128px; height: 96px; }
-  .s-mimic .bubble { margin-bottom: 22px; }
-
-  /* ═══ 9. LINE  (window 700×96) ════════════════════════════════════
-     The voice as one calm line with a softer echo behind it: deep petrol
-     on the light ground, the accent on black in Dark. */
+  /* ═══ LINE  (window 700×96) ═════════════════════════════════════
+     The voice as one calm line with a softer echo behind it. */
   .ln-pill {
-    position: relative; width: 660px; height: 60px; border-radius: 30px;
-    background: var(--surf);
-    box-shadow: inset 0 0 0 1px var(--hair), var(--lift);
+    position: relative; width: 660px; height: 58px; border-radius: 29px;
     display: flex; align-items: center; gap: 14px; padding: 0 24px 0 20px;
     animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .ln-wave { width: 128px; height: 32px; flex: 0 0 auto; }
   .ln-sep { width: 1px; height: 24px; background: var(--sep); flex: 0 0 auto; }
-  .ln-pill .txt { flex: 1 1 auto; font-size: 14.5px; }
-  .ln-pill .time { flex: 0 0 auto; }
+  .ln-pill .txt { flex: 1 1 auto; }
 
-  /* Neon and Radio are dark objects in both worlds (a wall plate, a dial
-     behind glass): light ink on them in Petrol too. */
-  .nn-plate, .ra-set {
-    --ink: 255, 250, 242; --t1: rgba(var(--ink), 0.96); --t2: rgba(var(--ink), 0.5);
-    --t3: rgba(var(--ink), 0.62); --t-busy: rgba(var(--ink), 0.6); --shim: 0.55; --err: #ff6b5e;
-  }
-
-  /* ═══ 10. NEON  (window 716×100) ══════════════════════════════════
-     A sign on a dark plate: microphone, one long tube under the words, a
-     check at the end. The glass is drawn once cold and once burning; per
-     frame only a mask moves over the burning one. The words glow with a
-     static text shadow. */
-  .nn-plate {
-    position: relative; width: 688px; height: 72px; border-radius: 20px;
-    background: radial-gradient(120% 160% at 50% 0%, #1b1917 0%, #0f0e0d 62%);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--lift);
-    display: flex; align-items: center; gap: 16px; padding: 0 76px 15px 60px;
+  /* ═══ NEON  (window 700×100) ════════════════════════════════════
+     A capsule with a fine line in the accent all around and one tube of
+     light at its lower edge. Every syllable runs along that tube: it is
+     painted once, per frame only a mask moves over it. */
+  .nn-pill {
+    position: relative; width: 660px; height: 58px; border-radius: 29px;
+    display: flex; align-items: center; gap: 15px; padding: 0 24px 0 15px;
+    --rim: inset 0 0 0 1px rgba(var(--glow), 0.62);
     animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  body[data-world="petrol"] .nn-plate {
-    --glow: 96, 232, 216;
-    background: radial-gradient(120% 160% at 50% 0%, #0f5957 0%, #0a4442 66%);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--lift);
-  }
-  #nnCv { position: absolute; inset: 0; width: 688px; height: 72px; border-radius: inherit; }
-  .nn-plate .txt, .nn-plate .time {
-    position: relative; font-family: 'Quicksand', 'Segoe UI', system-ui, sans-serif; font-weight: 600;
-  }
-  /* room for the glow: the line clips what overflows it */
-  .nn-plate .txt { flex: 1 1 auto; font-size: 17px; letter-spacing: 0.012em; line-height: 24px; padding: 14px 14px; margin: -14px 0; }
-  .nn-plate .txt > span, .nn-plate .txt > span.shimmer {
-    animation: none; background: none;
-    color: color-mix(in srgb, rgb(var(--glow)) 12%, #fff);
-    text-shadow: 0 0 2px rgba(var(--glow), 0.8), 0 0 9px rgba(var(--glow), 0.7), 0 0 20px rgba(var(--glow), 0.42);
-  }
-  body[data-state="failed"] .nn-plate { --glow: 255, 90, 78; }
-  body.processing-dim .nn-plate .txt > span { opacity: 0.62; transition: opacity 0.3s; }
-  .nn-plate .time {
-    flex: 0 0 auto; font-size: 15px; letter-spacing: 0.04em;
-    color: color-mix(in srgb, rgb(var(--glow)) 45%, #fff); text-shadow: 0 0 9px rgba(var(--glow), 0.6);
-  }
+  body[data-world="frosted"] .nn-pill { --rim: inset 0 0 0 1px rgba(var(--glow), 0.7), 0 0 0 1px rgba(255, 255, 255, 0.5); }
+  body[data-state="failed"] .nn-pill { --glow: 255, 107, 102; }
+  #nnCv { position: absolute; left: 0; bottom: -16px; width: 660px; height: 40px; pointer-events: none; }
+  .nn-pill .txt { flex: 1 1 auto; }
+  .nn-pill .bars { width: 30px; height: 20px; }
 
-  /* ═══ 11. RADIO  (window 732×112) ═════════════════════════════════
-     The case is a rendered picture (tools/overlay_art/radio.py), the eye,
-     the dial and the digits are drawn over it. All positions are measured
-     in that picture. */
+  /* ═══ RADIO  (window 712×116) ═══════════════════════════════════
+     A plain set: one knob, a dark display with level, words and time, a
+     scale from 0 to 10 with a red hand and the recording LED. */
   .ra-set {
-    position: relative; width: 704px; height: 83px;
-    background: center / 100% 100% no-repeat;
+    --case: linear-gradient(180deg, #0c0c0d, #000); --edge: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --mark: #9aa0a7; --glass: #000; --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    position: relative; width: 672px; height: 78px; border-radius: 18px;
+    display: flex; align-items: center; gap: 15px; padding: 0 18px 0 17px;
+    background: var(--case); box-shadow: var(--edge), var(--lift);
     animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .ra-set::before {      /* stands off the desktop a little */
-    content: ''; position: absolute; inset: 14px 12px 3px; border-radius: 26px; z-index: -1;
-    box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.42);
+  body[data-radio="white"] .ra-set { --case: linear-gradient(180deg, #f4f2ed, #e4e1da); --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(20, 20, 22, 0.12); --mark: #6f6c66; }
+  body[data-radio="walnut"] .ra-set {
+    --case: repeating-linear-gradient(91deg, rgba(40, 20, 8, 0.2) 0 1px, transparent 1px 7px, rgba(255, 220, 180, 0.05) 7px 8px, transparent 8px 19px), linear-gradient(180deg, #8a5f3d, #67432a);
+    --edge: inset 0 1px 0 rgba(255, 226, 196, 0.35), inset 0 0 0 1px rgba(30, 14, 5, 0.45); --mark: #f0dcc6;
   }
-  body[data-radio="walnut"] .ra-set { background-image: url('assets/overlay/radio-walnut.webp'); }
-  body[data-radio="white"]  .ra-set { background-image: url('assets/overlay/radio-white.webp'); }
-  body[data-radio="petrol"] .ra-set { background-image: url('assets/overlay/radio-petrol.webp'); }
-  #raCv { position: absolute; inset: 0; width: 704px; height: 83px; }
-  .ra-set .txt { position: absolute; left: 119px; top: 26px; width: 374px; font-size: 14.5px; line-height: 20px; }
-  .ra-set .txt > span { color: #fff3df; }
-  .ra-set .txt > span.shimmer { color: transparent; }
+  body:is([data-radio="white"], [data-radio="walnut"]) .ra-set { --glass: #101113; --glass-edge: inset 0 2px 4px rgba(0, 0, 0, 0.6); }
+  .ra-knob {
+    position: relative; width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto;
+    background: radial-gradient(circle at 35% 28%, #3a3c40, #17181a 72%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+  .ra-knob i { position: absolute; left: 20px; top: 5px; width: 2px; height: 11px; border-radius: 2px; background: #f3f1ec; transform-origin: 50% 16px; will-change: transform; }
+  .ra-disp {
+    --ink: 255, 255, 255; --t1: #f4f4f2; --t2: #8b929a; --t3: #9a9d9f; --t-busy: #9a9d9f; --shim: 0.55; --err: #ff6b66;
+    flex: 1 1 auto; min-width: 0; height: 50px; border-radius: 9px; background: var(--glass); box-shadow: var(--glass-edge);
+    display: flex; align-items: center; gap: 13px; padding: 0 16px;
+  }
+  .ra-disp .bars { width: 53px; height: 22px; }
+  .ra-disp .txt { flex: 1 1 auto; }
+  .ra-scale { flex: 0 0 auto; width: 58px; }
+  #raCv { display: block; width: 58px; height: 18px; }
+  .ra-scale div { display: flex; justify-content: space-between; margin-top: 5px; font: 400 9px/1 'Geist Mono', ui-monospace, Consolas, monospace; color: var(--mark); }
+  .ra-led { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--rec); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec) 20%, transparent); }
+  body[data-state="listening"] .ra-led { animation: recPulse 1.5s ease-in-out infinite; }
+  body[data-state="processing"] .ra-led { animation: recPulse 0.6s ease-in-out infinite; }
+  body[data-state="done"] .ra-led { background: var(--a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 22%, transparent); }
 
-  /* ═══ 12. POLLY  (window 640×130) ═════════════════════════════════
-     Stands free like the other characters, a little taller. */
-  .s-polly .ch-row { gap: 4px; }
-  #poCv { width: 100px; height: 122px; transform-origin: 50% 100%; animation: popIn 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both; }
-  .s-polly .bubble { margin-bottom: 23px; }
+  /* ═══ CHARACTERS ════════════════════════════════════════════════
+     Buddy, Slime, Dragon and Mimic (window 584×112): every one lives in the
+     same tile, next to it the same bubble with level, words and timer. */
+  .ch-row { display: flex; align-items: center; gap: 14px; }
+  .tile {
+    position: relative; width: 76px; height: 76px; border-radius: 20px; flex: 0 0 auto;
+    animation: popIn 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+  }
+  .tile canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .bd-screen { position: absolute; inset: 8px 7px; border-radius: 14px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  #bdFace { width: 56px; height: 47.5px; }
+  #slCv { width: 104px; height: 92px; transform: translate(-50%, -57%) scale(0.86); }
+  .s-dragon .tile { overflow: hidden; }
+  .bubble {
+    position: relative; width: 446px; height: 52px; border-radius: 15px;
+    display: flex; align-items: center; gap: 13px; padding: 0 19px 0 19px;
+    animation: fadeUp 0.36s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* The tail: its two outer edges carry the hairline. */
+  .bubble > .tail { position: absolute; left: -8px; top: 50%; width: 9px; height: 16px; margin-top: -8px; }
+  .bubble > .tail path:first-child { fill: var(--surf); }
+  .bubble > .tail path:last-child { fill: none; stroke: var(--hair); stroke-width: 1; }
+  .bubble .txt { flex: 1 1 auto; }
+  .bubble .bars { width: 24px; height: 16px; }
+
+  /* ═══ POLLY  (window 612×136) ═══════════════════════════════════
+     Stands free, half in front of her bubble. */
+  .s-polly .ch-row { gap: 0; align-items: flex-end; }
+  #poCv { position: relative; z-index: 1; width: 100px; height: 122px; margin-right: -10px; transform-origin: 50% 100%; animation: popIn 0.46s cubic-bezier(0.2, 1.25, 0.35, 1) both; }
+  .s-polly .bubble { width: 474px; height: 58px; border-radius: 18px; margin-bottom: 14px; padding: 0 22px 0 26px; }
 
   /* ═══ AI CONTEXT CHIPS ════════════════════════════════════════════
      What goes along with the dictation (screenshot, image, copied text).
@@ -398,172 +458,264 @@
        (the Island sets it per frame while it grows). */
     transform: translateY(var(--chip-pull, 0px));
   }
-  body[data-style="amoled"], body[data-style="matrix"], body[data-style="buddy"] { --chip-pull: 6px; }
+  body[data-style="pill"] { --chip-pull: 15px; }
+  body[data-style="chip"] { --chip-pull: 8px; }
+  body[data-style="chip"] .chips { justify-content: flex-end; padding-right: 16px; }
+  body:is([data-style="pulseline"], [data-style="cursor"], [data-style="vu"]) { --chip-pull: 11px; }
+  body[data-style="amoled"] { --chip-pull: 8px; }
+  body[data-style="matrix"] { --chip-pull: 6px; }
   body[data-style="halo"] { --chip-pull: 18px; }   /* the rim glow needs a little room */
-  body[data-style="slime"], body[data-style="dragon"], body[data-style="mimic"], body[data-style="polly"] { --chip-pull: 2px; }
-  body[data-style="neon"], body[data-style="radio"] { --chip-pull: 6px; }
-  body[data-style="line"] { --chip-pull: 10px; }
+  body:is([data-style="buddy"], [data-style="slime"], [data-style="dragon"], [data-style="mimic"]) { --chip-pull: 9px; }
+  body[data-style="polly"] { --chip-pull: 2px; }
+  body:is([data-style="neon"], [data-style="radio"], [data-style="line"]) { --chip-pull: 11px; }
   body.strip .chips { display: flex; }
   body[data-pos="top"] .chips {
     top: auto; bottom: 0; align-items: flex-start; padding: 2px 24px 0;
     transform: translateY(calc(-1 * var(--chip-pull, 0px)));
   }
   .chip {
-    flex: 0 1 auto; min-width: 0; max-width: 210px; height: 30px; border-radius: 15px;
-    display: flex; align-items: center; gap: 7px; padding: 0 13px 0 4px;
-    background: var(--surf); box-shadow: inset 0 0 0 1px rgba(var(--ink), 0.11);
-    font-size: 12.5px; line-height: 1; white-space: nowrap; color: rgba(var(--ink), 0.9);
+    flex: 0 1 auto; min-width: 0; max-width: 210px; height: 30px; border-radius: 10px;
+    display: flex; align-items: center; gap: 7px; padding: 0 12px 0 4px;
+    background: var(--surf); box-shadow: var(--rim);
+    font-size: 12.5px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--t1);
     transform-origin: 50% 100%;
     animation: popIn 0.42s cubic-bezier(0.2, 1.25, 0.35, 1) both;
   }
   body[data-pos="top"] .chip { transform-origin: 50% 0; }
   /* image chips keep their label; long text previews give way first */
   .chip.img { flex-shrink: 0; }
-  /* a small card, not a stadium: fully rounded it read like a switch */
   .chip-thumb {
     height: 22px; width: auto; max-width: 36px; min-width: 22px; flex: 0 0 auto;
-    border-radius: 6px; object-fit: cover;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+    border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px var(--hair);
   }
   .chip-ico {
-    width: 22px; height: 22px; border-radius: 11px; flex: 0 0 auto;
-    display: grid; place-items: center; background: rgba(var(--glow), 0.16);
+    width: 22px; height: 22px; border-radius: 6px; flex: 0 0 auto;
+    display: grid; place-items: center; background: color-mix(in srgb, var(--a) 16%, transparent);
   }
-  .chip-ico svg { width: 12px; height: 12px; fill: none; stroke: var(--a1); stroke-width: 1.6; stroke-linecap: round; }
+  .chip-ico svg { width: 12px; height: 12px; fill: none; stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; }
   .chip-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .chip-sub { flex: 0 0 auto; color: rgba(var(--ink), 0.5); font-variant-numeric: tabular-nums; }
-  /* Petrol: light chips with a small lift, like the shapes below them */
-  body[data-world="petrol"] .chip {
-    color: var(--t1);
-    box-shadow: inset 0 0 0 1px var(--hair), 0 3px 8px -3px rgba(12, 32, 32, 0.3);
-  }
-  body[data-world="petrol"] .chip-thumb { box-shadow: 0 0 0 1px rgba(20, 70, 70, 0.2); }
-  body[data-world="petrol"] .chip-ico { background: rgba(111, 179, 174, 0.3); }
-  body[data-world="petrol"] .chip-sub { color: var(--t3); }
+  .chip-sub { flex: 0 0 auto; color: var(--t3); font-variant-numeric: tabular-nums; }
   body.leaving .chip { animation: leaveOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
   body.leaving.cancelled .chip { animation: cancelOut 0.2s cubic-bezier(0.55, 0, 0.8, 0.2) forwards !important; }
+
+  /* ═══ PREVIEW ═══════════════════════════════════════════════════
+     Only for the settings and the setup (?scene): a window of some other
+     app behind the overlay, dark for AMOLED and light for Frosted, and the
+     overlay where it would sit on the screen. */
+  .desk { display: none; }
+  body.scene .desk {
+    display: block; position: fixed; inset: 0; overflow: hidden;
+    --d0: #000; --d1: #15181c; --d2: #101216; --d3: rgba(255, 255, 255, 0.1); --d4: rgba(255, 255, 255, 0.06);
+    background: var(--d0);
+  }
+  body.scene[data-world="frosted"] .desk { --d0: #dfe2e6; --d1: #eceef1; --d2: #f8f9fa; --d3: rgba(17, 18, 20, 0.16); --d4: rgba(17, 18, 20, 0.09); }
+  .desk .win { position: absolute; inset: 10px 7% -24px; border-radius: 12px; background: var(--d1); box-shadow: 0 0 0 1px var(--d4); }
+  .desk .bar { height: 30px; border-radius: 12px 12px 0 0; background: var(--d2); display: flex; align-items: center; gap: 6px; padding: 0 13px; box-shadow: 0 1px 0 var(--d4); }
+  .desk .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--d3); }
+  .desk .doc { padding: 24px 32px; display: flex; flex-direction: column; gap: 13px; }
+  .desk .doc i { height: 8px; border-radius: 4px; background: var(--d4); }
+  .desk .doc i:first-child { height: 13px; width: 34%; background: var(--d3); margin-bottom: 3px; }
+  body.scene .style { padding: 22px 28px 24px; }
+  body.scene[data-pos="bottom"] .style { align-items: flex-end; }
+  body.scene[data-pos="top"] .style { align-items: flex-start; }
+  body.scene[data-style="halo"] .style { padding-block: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .dot, .mx-rec, .vu .rec i, .ra-led, .lt .caret { animation: none !important; }
+    .fit { transition: none; }
+  }
 </style>
 </head>
-<body data-style="amoled" data-accent="mint" data-world="dark" data-pos="bottom" data-state="idle">
+<body data-style="pill" data-world="dark" data-pos="bottom" data-state="idle">
+
+  <!-- Preview only: something for the glass to lie on -->
+  <div class="desk" aria-hidden="true"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="doc"><i></i><i style="width:92%"></i><i style="width:84%"></i><i style="width:88%"></i><i style="width:70%"></i><i style="width:90%"></i><i style="width:62%"></i><i style="width:78%"></i></div></div></div>
 
   <!-- AI context: what goes along with the dictation -->
   <div class="chips" id="chips"></div>
 
-  <!-- 1. AMOLED BAR -->
-  <section class="style s-amoled">
-    <div class="am-pill shape">
-      <div class="am-glow" id="amGlow"></div>
-      <canvas class="am-viz" id="amViz"></canvas>
-      <div class="am-sep"></div>
-      <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
+  <!-- DYNAMIC PILL -->
+  <section class="style s-pill">
+    <div class="dp fit glass shape">
+      <i class="dot"></i>
+      <canvas class="bars" data-bars="6"></canvas>
+      <span class="ok-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></span>
+      <div class="txt" data-done="count"><span class="shimmer">Ich höre zu…</span></div>
+      <div class="time" data-timer="mss">0:00</div>
+      <button class="stop" id="stopBtn" type="button" tabindex="-1"><i></i></button>
+    </div>
+  </section>
+
+  <!-- CORNER CHIP -->
+  <section class="style s-chip">
+    <div class="cc fit glass shape">
+      <span class="tile-ico"><canvas class="bars" data-bars="5"></canvas><span class="ok-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></span></span>
+      <div class="txt" data-done="short"><span class="shimmer">Ich höre zu…</span></div>
       <div class="time" data-timer="mss">0:00</div>
     </div>
   </section>
 
-  <!-- 2. DOT MATRIX -->
+  <!-- PULSE LINE -->
+  <section class="style s-pulseline">
+    <div class="pl fit glass shape">
+      <i class="dot"></i>
+      <span class="ok-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></span>
+      <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+      <div class="time" data-timer="mss">0:00</div>
+      <i class="pl-light" id="plLight"></i>
+    </div>
+  </section>
+
+  <!-- LIVE TYPE CURSOR -->
+  <section class="style s-cursor">
+    <div class="lt fit glass shape">
+      <span class="mic-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <span class="ok-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></span>
+      <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+      <i class="caret"></i>
+      <div class="time" data-timer="mss">0:00</div>
+    </div>
+  </section>
+
+  <!-- PRECISION VU -->
+  <section class="style s-vu">
+    <div class="vu glass shape">
+      <div class="meter">
+        <canvas id="vuCv"></canvas>
+        <div class="scale" aria-hidden="true"><span>−40</span><span>−20</span><span>−10</span><span>−6</span><span>−3</span><span>0</span></div>
+      </div>
+      <div class="txt"><span></span></div>
+      <div class="side"><div class="time" data-timer="mss">0:00</div><div class="rec"><i></i><span id="vuLabel">REC</span></div></div>
+    </div>
+  </section>
+
+  <!-- AMOLED BAR -->
+  <section class="style s-amoled">
+    <div class="am-pill glass shape">
+      <div class="am-glow" id="amGlow"></div>
+      <canvas class="am-viz" id="amViz"></canvas>
+      <div class="am-sep"></div>
+      <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+      <div class="time" data-timer="mss">0:00</div>
+    </div>
+  </section>
+
+  <!-- DOT MATRIX -->
   <section class="style s-matrix">
-    <div class="mx-card shape">
+    <div class="mx-card glass shape">
       <canvas class="mx-grid" id="mxGrid"></canvas>
       <div class="mx-sep"></div>
       <div class="mx-body">
         <div class="mx-head"><i class="mx-rec"></i><span id="mxLabel">Aufnahme</span></div>
-        <div class="txt" data-line="1"><span class="dim">Ich höre zu…</span></div>
+        <div class="txt"><span class="dim">Ich höre zu…</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 3. ISLAND -->
+  <!-- ISLAND -->
   <section class="style s-island">
-    <div class="is-shape shape" id="isShape">
+    <div class="is-shape glass shape" id="isShape">
       <canvas class="is-glyph" id="isGlyph"></canvas>
       <div class="is-text" id="isText"><span class="dim"></span></div>
-      <div class="is-time time" data-timer="mss">0:00</div>
+      <div class="time" data-timer="mss">0:00</div>
     </div>
   </section>
 
-  <!-- 4. HALO -->
+  <!-- HALO -->
   <section class="style s-halo">
     <div class="shape">
       <canvas class="ha-rim" id="haRim"></canvas>
-      <div class="ha-body"><div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div></div>
+      <div class="ha-body"><div class="txt"><span class="shimmer">Ich höre zu…</span></div></div>
     </div>
   </section>
 
-  <!-- 5. BUDDY -->
-  <section class="style s-buddy">
-    <div class="bd-face shape"><canvas class="bd-cv" id="bdFace"></canvas></div>
-    <div class="bubble shape">
-      <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
-      <div class="time" data-timer="mss">0:00</div>
-    </div>
-  </section>
-
-  <!-- 6. SLIME -->
-  <section class="style s-slime">
-    <div class="ch-row">
-      <canvas class="ch-fig shape" id="slCv"></canvas>
-      <div class="bubble shape">
-        <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
-        <div class="time" data-timer="mss">0:00</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. DRAGON -->
-  <section class="style s-dragon">
-    <div class="ch-row">
-      <canvas class="ch-fig shape" id="drCv"></canvas>
-      <div class="bubble shape">
-        <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
-        <div class="time" data-timer="mss">0:00</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. MIMIC -->
-  <section class="style s-mimic">
-    <div class="ch-row">
-      <canvas class="ch-fig shape" id="mmCv"></canvas>
-      <div class="bubble shape">
-        <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
-        <div class="time" data-timer="mss">0:00</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 9. LINE -->
+  <!-- LINE -->
   <section class="style s-line">
-    <div class="ln-pill shape">
+    <div class="ln-pill glass shape">
       <canvas class="ln-wave" id="lnWave"></canvas>
       <div class="ln-sep"></div>
-      <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
+      <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
       <div class="time" data-timer="mss">0:00</div>
     </div>
   </section>
 
-  <!-- 10. NEON -->
+  <!-- NEON -->
   <section class="style s-neon">
-    <div class="nn-plate shape">
+    <div class="nn-pill glass shape">
       <canvas id="nnCv"></canvas>
-      <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
+      <span class="mic-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+      <canvas class="bars" data-bars="6"></canvas>
       <div class="time" data-timer="mss">0:00</div>
     </div>
   </section>
 
-  <!-- 11. RADIO -->
+  <!-- RADIO -->
   <section class="style s-radio">
     <div class="ra-set shape">
-      <canvas id="raCv"></canvas>
-      <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
+      <div class="ra-knob" aria-hidden="true"><i id="raKnob"></i></div>
+      <div class="ra-disp">
+        <canvas class="bars" data-bars="8" data-foot="1"></canvas>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+        <div class="time" data-timer="mss">0:00</div>
+      </div>
+      <div class="ra-scale" aria-hidden="true"><canvas id="raCv"></canvas><div><span>0</span><span>10</span></div></div>
+      <i class="ra-led"></i>
     </div>
   </section>
 
-  <!-- 12. POLLY -->
+  <!-- POLLY -->
   <section class="style s-polly">
     <div class="ch-row">
-      <canvas class="ch-fig shape" id="poCv"></canvas>
-      <div class="bubble shape">
-        <div class="txt" data-line="1"><span class="shimmer">Ich höre zu…</span></div>
+      <canvas class="shape" id="poCv"></canvas>
+      <div class="bubble glass shape">
+        <i class="dot"></i>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+        <div class="time" data-timer="mss">0:00</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDDY · SLIME · DRAGON · MIMIC -->
+  <section class="style s-buddy">
+    <div class="ch-row">
+      <div class="tile glass shape"><div class="bd-screen"></div><canvas id="bdFace"></canvas></div>
+      <div class="bubble glass shape">
+        <svg class="tail" viewBox="0 0 9 16" aria-hidden="true"><path d="M9 0 1.4 6.6a1.8 1.8 0 0 0 0 2.8L9 16z"/><path d="M9 .4 1.5 6.8a1.6 1.6 0 0 0 0 2.4L9 15.6"/></svg>
+        <canvas class="bars" data-bars="5"></canvas>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+        <div class="time" data-timer="mss">0:00</div>
+      </div>
+    </div>
+  </section>
+  <section class="style s-slime">
+    <div class="ch-row">
+      <div class="tile glass shape"><canvas id="slCv"></canvas></div>
+      <div class="bubble glass shape">
+        <svg class="tail" viewBox="0 0 9 16" aria-hidden="true"><path d="M9 0 1.4 6.6a1.8 1.8 0 0 0 0 2.8L9 16z"/><path d="M9 .4 1.5 6.8a1.6 1.6 0 0 0 0 2.4L9 15.6"/></svg>
+        <canvas class="bars" data-bars="5"></canvas>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+        <div class="time" data-timer="mss">0:00</div>
+      </div>
+    </div>
+  </section>
+  <section class="style s-dragon">
+    <div class="ch-row">
+      <div class="tile glass shape"><canvas id="drCv"></canvas></div>
+      <div class="bubble glass shape">
+        <svg class="tail" viewBox="0 0 9 16" aria-hidden="true"><path d="M9 0 1.4 6.6a1.8 1.8 0 0 0 0 2.8L9 16z"/><path d="M9 .4 1.5 6.8a1.6 1.6 0 0 0 0 2.4L9 15.6"/></svg>
+        <canvas class="bars" data-bars="5"></canvas>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
+        <div class="time" data-timer="mss">0:00</div>
+      </div>
+    </div>
+  </section>
+  <section class="style s-mimic">
+    <div class="ch-row">
+      <div class="tile glass shape"><canvas id="mmCv"></canvas></div>
+      <div class="bubble glass shape">
+        <svg class="tail" viewBox="0 0 9 16" aria-hidden="true"><path d="M9 0 1.4 6.6a1.8 1.8 0 0 0 0 2.8L9 16z"/><path d="M9 .4 1.5 6.8a1.6 1.6 0 0 0 0 2.4L9 15.6"/></svg>
+        <canvas class="bars" data-bars="5"></canvas>
+        <div class="txt"><span class="shimmer">Ich höre zu…</span></div>
         <div class="time" data-timer="mss">0:00</div>
       </div>
     </div>
@@ -579,41 +731,23 @@
 // overlay runs a self-contained loop with synthetic speech.
 const DEMO = !window.notype || new URLSearchParams(location.search).has('demo');
 const NB = 20;   // spectrum bands (matches audio_recorder.N_BANDS)
-const STYLES = ['amoled', 'matrix', 'island', 'halo', 'buddy', 'slime', 'dragon', 'mimic', 'line', 'neon', 'radio', 'polly'];
+const STYLES = Object.keys(window.NoTypeLook.STYLES);
 // Ids of styles that no longer exist → their closest successor.
 const LEGACY_STYLES = {
   wave: 'amoled', wave_classic: 'amoled', ribbon: 'amoled', particles: 'amoled', spectrum: 'amoled',
   aurora: 'halo', pulse: 'halo', orb: 'halo', sage: 'line',
   amoled_card: 'amoled', amoled_top: 'amoled', amoled_bottom: 'amoled', amoled_center: 'amoled',
 };
-const ACCENTS = {
-  mint:   { bar: ['#00d4aa', '#2ee9c6', '#4dd0ff'], ring: ['#00e0b0', '#36c9ff', '#7f7bff', '#2ee9c6'], glow: '0,212,170',   hi: '#b6fff0' },
-  mono:   { bar: ['#ffffff', '#f2f2f2', '#d4d4d4'], ring: ['#ffffff', '#8a8a8a', '#ffffff', '#5a5a5a'], glow: '255,255,255', hi: '#ffffff' },
-  aurora: { bar: ['#ff7a45', '#ff4fb4', '#8f7bff', '#3fd0ff'], ring: ['#ff7a45', '#ff4fb4', '#8f7bff', '#3fd0ff'], glow: '170,120,255', hi: '#ffe1f3' },
-  blue:   { bar: ['#0a84ff', '#409cff', '#64d2ff'], ring: ['#0a84ff', '#5e5ce6', '#64d2ff', '#0a84ff'], glow: '10,132,255',  hi: '#cfe6ff' },
-  violet: { bar: ['#bf5af2', '#a472ff', '#7d7aff'], ring: ['#bf5af2', '#ff4f8b', '#5e5ce6', '#bf5af2'], glow: '191,90,242',  hi: '#f0d9ff' },
-  red:    { bar: ['#ff453a', '#ff5e6c', '#ff8a80'], ring: ['#ff453a', '#ff9f0a', '#ff375f', '#ff453a'], glow: '255,69,58',   hi: '#ffd9d6' },
-  amber:  { bar: ['#ffb340', '#ffa21a', '#ffd60a'], ring: ['#ff9f0a', '#ff6a3d', '#ffd60a', '#ff9f0a'], glow: '255,170,40',  hi: '#fff0cc' },
-};
-// Petrol brings its own palette instead of an accent. The extra keys are
-// for pieces that need more contrast on the light ground than the bar colors give:
-// LED peaks (pop), the slime's jelly, the mimic's eyes, the line's echo and
-// a real fire for the dragon.
-const PETROL_PAL = {
-  bar: ['#0e6e6b', '#1b8a85', '#3a9e98'], ring: ['#0e6e6b', '#6fb3ae', '#a8d5d0', '#2f8f89'], glow: '14,110,107', hi: '#cfe6e3',
-  pop: '#14807b', blob: '#4fa7a1', eye: '#a8dcd6', echo: '#6fb3ae',
-  fire: ['#fff6dc', '#f3d98f', '#e0a443', '#c06a35', '#8c4a32'],
-};
 // What a long transcription is doing right now. Short ones never show this.
 const I18N_STAGE = {
   de: { working: 'Transkribiere…', restarting: 'Spracherkennung startet…' },
   en: { working: 'Transcribing…',  restarting: 'Speech engine starting…' },
 };
-// Surface and ink per world (mirrors the CSS tokens).
-const WORLDS = { dark: { surf: '#000000', ink: '#ffffff' }, petrol: { surf: '#f1f5f4', ink: '#1a2624' } };
+// Ink per world, and how strong an unlit dot or segment is (mirrors the CSS tokens).
+const WORLDS = { dark: { ink: '#ffffff', off: 0.13 }, frosted: { ink: '#111214', off: 0.13 } };
 const I18N = {
-  de: { prep: 'Einen Moment…', listen: 'Ich höre zu…', proc: 'Verarbeite…', done: 'Eingefügt', rec: 'Aufnahme', procL: 'Verarbeite', doneL: 'Eingefügt' },
-  en: { prep: 'One moment…', listen: 'Listening…',   proc: 'Processing…', done: 'Inserted',  rec: 'Recording', procL: 'Processing', doneL: 'Inserted' },
+  de: { prep: 'Einen Moment…', listen: 'Ich höre zu…', proc: 'Verarbeite…', done: 'Eingefügt', rec: 'Aufnahme', procL: 'Verarbeite', doneL: 'Eingefügt', words: ['Wort', 'Wörter'], stop: 'Aufnahme beenden' },
+  en: { prep: 'One moment…', listen: 'Listening…',   proc: 'Processing…', done: 'Inserted',  rec: 'Recording', procL: 'Processing', doneL: 'Inserted', words: ['word', 'words'], stop: 'Stop recording' },
 };
 // Command mode (second hotkey): the spoken words are an instruction for the
 // selected text, not dictation.
@@ -644,18 +778,21 @@ const I18N_AGENT = {
 };
 
 const S = {
-  style: 'amoled', accent: 'mint', color: '', radio: 'auto', world: 'dark', pos: 'bottom', lang: 'de', sounds: true, preview: true,
-  state: 'idle', stateAt: 0, recAt: 0, recEnd: 0,
+  style: 'pill', accent: 'mint', color: '', radio: 'auto', size: 'normal', world: 'dark', pos: 'bottom', lang: 'de', sounds: true, preview: true,
+  state: 'idle', stateAt: 0, recAt: 0, recEnd: 0, words: 0, heard: false,
   text: '', hasText: false, leaving: false, command: false, agent: false,
 };
 const $ = (id) => document.getElementById(id);
 const LSET = () => (S.command ? I18N_CMD : S.agent ? I18N_AGENT : I18N);
 const L = () => LSET()[S.lang] || LSET().de;
 const Look = window.NoTypeLook;
-let ownPal = null;                                   // the user's own color (accent 'custom')
-const ACC = () => (S.world === 'petrol' ? PETROL_PAL : S.accent === 'custom' && ownPal ? ownPal : ACCENTS[S.accent] || ACCENTS.mint);
+// The accent as the user picked it, for figures and everything filled …
+let FIG = Look.ACCENTS.mint;
+// … and for lines, bars and rims: on white a step darker, so they still read.
+let UI = FIG;
+const ACC = () => UI;
 // What a picture painted ahead depends on.
-const accKey = () => (S.world === 'petrol' ? 'petrol' : S.accent === 'custom' ? S.color : S.accent);
+const accKey = () => `${S.world} ${S.accent === 'custom' ? S.color : S.accent}`;
 let Z = 1;                                           // the overlay's size (CSS zoom)
 const WD = () => WORLDS[S.world] || WORLDS.dark;
 const now = () => performance.now();
@@ -753,6 +890,26 @@ function drawCheck(ctx, cx, cy, s, p, color, width) {
   ctx.stroke();
   ctx.restore();
 }
+// The small level some styles carry: a few bars that follow the voice, roll
+// while it processes and never stand quite still while it listens.
+function drawBars(cv, t) {
+  if (!cv.clientWidth) return;
+  const [ctx, W, H] = prep(cv), N = +cv.dataset.bars, foot = !!cv.dataset.foot;
+  const bw = foot ? 4 : N > 5 ? 2.6 : 2.4, gap = (W - bw) / (N - 1), c = (N - 1) / 2, ps = mix.processing;
+  ctx.fillStyle = cv.closest('.ra-disp') ? FIG.bar[0] : ACC().bar[0];
+  for (let j = 0; j < N; j++) {
+    const d = foot ? j / (N - 1) : Math.abs(j - c) / c;
+    const v = Math.pow(band(foot ? 0.04 + d * 0.8 : 0.06 + d * 0.62 + (j % 2) * 0.07), 0.72) * (foot ? 1 : 1 - 0.22 * d);
+    const idle = (0.3 + 0.32 * Math.abs(Math.sin(j * 2.1 + 0.9))) * (0.72 + 0.28 * Math.sin(t * 2.6 - j * 0.9));
+    const roll = 0.18 + 0.5 * Math.pow(Math.max(0, Math.sin(t * 6 - j * 0.9)), 4);
+    const h = Math.max(bw, H * Math.min(1, Math.max(v, idle) * (1 - ps) + roll * ps) * (1 - mix.done));
+    ctx.beginPath(); ctx.roundRect(j * gap, foot ? H - h : (H - h) / 2, bw, h, foot ? 1 : bw / 2); ctx.fill();
+  }
+}
+// Shared by every style that has one of them.
+function renderBars(t) {
+  for (const cv of document.querySelectorAll(`.s-${S.style} .bars`)) drawBars(cv, t);
+}
 const doneProgress = () => (S.state === 'done' ? ease(sinceState() / 0.36) : 0);
 
 // ── Character helpers (Buddy, Slime, Dragon, Mimic) ───────────────
@@ -790,7 +947,7 @@ function blinker() {
 // Pixel art: a character paints into a tiny canvas, one canvas pixel per
 // art pixel, which is then scaled up without smoothing. An art pixel is PX
 // css px rounded to whole device pixels, so edges stay crisp at any scale.
-const PX = 4;
+const PX = 2.7;
 function pixLayer(cols, rows) {
   const c = document.createElement('canvas');
   c.width = cols; c.height = rows;
@@ -846,7 +1003,61 @@ function stepParticles(list, dt, gravity, drag) {
   list.length = n;
 }
 
-// ═══ 1. AMOLED BAR ════════════════════════════════════════════════
+// ═══ DYNAMIC PILL · CORNER CHIP · PULSE LINE · CURSOR ═════════════
+// All four are HTML; what moves in them are the bars and their width.
+function renderPulseLine() {
+  const e = energy(), ps = mix.processing;
+  const a = S.state === 'done' ? 1 : (0.35 + 0.65 * e) * (1 - ps) + (0.45 + 0.35 * Math.sin(T * 7)) * ps;
+  $('plLight').style.opacity = clamp01(a).toFixed(3);
+}
+// The width a shape wants is what its content takes; the CSS runs it there.
+// Only text that is too long at that width gets the fade at its start.
+function fitShapes(now_) {
+  for (const el of document.querySelectorAll(`.s-${S.style} .fit`)) {
+    const from = el.offsetWidth;
+    if (!from) continue;                         // not on screen
+    el.style.transition = 'none'; el.style.width = 'auto';
+    const to = el.offsetWidth;
+    for (const box of el.querySelectorAll('.txt')) box.classList.toggle('clip', overflows(box));
+    if (now_ || Math.abs(to - from) < 1) { el.style.width = to + 'px'; void el.offsetWidth; el.style.transition = ''; continue; }
+    el.style.width = from + 'px'; void el.offsetWidth;
+    el.style.transition = ''; el.style.width = to + 'px';
+  }
+}
+
+// ═══ PRECISION VU ═════════════════════════════════════════════════
+// 36 segments on a scale from −40 to 0 dB. Lit up to the level, their height
+// is the grain of the voice; the red pair holds the last peak for a moment.
+const VU = { N: 36, pos: 0, peak: 0, peakAt: 0, h: new Float32Array(36), next: 0 };
+function renderVu(dt, t) {
+  const cv = $('vuCv');
+  if (!cv.clientWidth) return;
+  const [ctx, W, H] = prep(cv), { N } = VU, e = energy(), ps = mix.processing, ds = mix.done, ms = now();
+  const want = S.state === 'listening' ? clamp01(0.03 + e * 1.12) : 0;
+  VU.pos += (want - VU.pos) * (1 - Math.exp(-dt / (want > VU.pos ? 0.05 : 0.28)));
+  if (VU.pos > VU.peak) { VU.peak = VU.pos; VU.peakAt = ms; }
+  else if (ms - VU.peakAt > 700) VU.peak = Math.max(VU.pos, VU.peak - dt * 0.7);
+  if (ms > VU.next) {                            // the grain changes a few times a second
+    VU.next = ms + 90;
+    for (let i = 0; i < N; i++) VU.h[i] = clamp01(0.34 + 0.72 * band((i * 0.37) % 1) + 0.3 * Math.sin(i * 1.35 + t * 1.6));
+  }
+  const gap = 3, w = (W - gap * (N - 1)) / N, ink = hexRGB(WD().ink).join();
+  const lit = Math.round(VU.pos * N), pk = Math.min(N - 1, Math.round(VU.peak * N) - 1);
+  const scan = ps > 0.01 ? (t * 26) % (N + 8) - 4 : 0;
+  for (let i = 0; i < N; i++) {
+    const x = i * (w + gap), on = i < lit, hot = lit > 1 && (i === pk || i === pk - 1);
+    ctx.globalAlpha = 1;
+    if (ds > 0.5) { ctx.fillStyle = ACC().bar[0]; ctx.globalAlpha = i / N <= ease(sinceState() / 0.4) ? 1 : 0.15; }
+    else if (hot) ctx.fillStyle = '#ff4d4f';
+    else if (on) ctx.fillStyle = ACC().bar[0];
+    else { ctx.fillStyle = `rgba(${ink},${WD().off})`; if (ps > 0.5) { const d = Math.abs(i - scan); if (d < 4) ctx.fillStyle = `rgba(${ink},${(0.55 * (1 - d / 4) + WD().off).toFixed(3)})`; } }
+    const h = ds > 0.5 ? H * 0.5 : (on || hot) ? Math.max(6, H * VU.h[i]) : H;
+    ctx.beginPath(); ctx.roundRect(x, H - h, w, h, 1); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ═══ AMOLED BAR ══════════════════════════════════════════════════
 function renderAmoled(dt, t) {
   const [ctx, W, H] = prep($('amViz'));
   const pal = ACC().bar, ps = mix.processing, ds = mix.done;
@@ -870,15 +1081,15 @@ function renderAmoled(dt, t) {
   ctx.globalAlpha = 1;
   // done: the dots dim and a check draws itself across the centre
   if (ds > 0.01) {
-    ctx.fillStyle = WD().surf; ctx.globalAlpha = ds * 0.85;
-    ctx.fillRect(W / 2 - 18, 0, 36, H); ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = ds * 0.85;
+    ctx.fillRect(W / 2 - 18, 0, 36, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     drawCheck(ctx, W / 2, mid, 11, doneProgress(), pal[0], 2.6);
   }
   const flash = S.state === 'done' ? Math.max(0.55, 1 - sinceState() * 0.8) : 0;
   $('amGlow').style.opacity = Math.max((0.12 + energy() * 0.88) * (1 - ps * 0.75) * (1 - ds), flash).toFixed(3);
 }
 
-// ═══ 2. DOT MATRIX ════════════════════════════════════════════════
+// ═══ DOT MATRIX ════════════════════════════════════════════════
 // 44 × 7 LED grid at 5.5 px pitch: a 3×5 dot-font timer on the left,
 // a mirrored spectrum on the right, unlit dots faintly visible.
 const MX = { C: 44, R: 7, P: 5.5, specFrom: 16 };
@@ -938,7 +1149,7 @@ function renderMatrix(dt, t) {
   }
   // boot-up: the grid switches on column by column after a recording starts
   const boot = S.state === 'listening' ? clamp01((now() - S.recAt) / 360) : 1;
-  const acc = ACC().pop || ACC().bar[0], ink = WD().ink;
+  const acc = ACC().bar[0], ink = WD().ink;
   for (let r = 0; r < R; r++) {
     for (let c = 0; c < C; c++) {
       if (c / C > boot) continue;
@@ -958,7 +1169,7 @@ function renderMatrix(dt, t) {
   ctx.globalAlpha = 1;
 }
 
-// ═══ 3. ISLAND ═══════════════════════════════════════════════════
+// ═══ ISLAND ═══════════════════════════════════════════════════
 // Critically-damped-ish springs on width/height; children are pinned to
 // the edges. Compact: glyph + timer. With text: grows to fit, max 2 lines.
 const IS = { w: 40, h: 40, vw: 0, vh: 0, COMPACT_W: 176, H1: 40, MAX_W: 600, TEXT_MAX: 476 };
@@ -966,7 +1177,7 @@ const isMeasure = document.createElement('canvas').getContext('2d');
 function islandTarget() {
   if (S.state === 'idle' || S.leaving) return [40, 40];
   if (!S.hasText && !S.stageText) return [IS.COMPACT_W, IS.H1];
-  isMeasure.font = "14.5px 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif";
+  isMeasure.font = "500 15px 'Geist', 'Segoe UI', system-ui, sans-serif";
   // The canvas measures a little narrower than the page renders.
   const tw = isMeasure.measureText(S.text).width * 1.08;
   if (tw <= IS.TEXT_MAX) return [Math.max(IS.COMPACT_W + 60, 56 + tw + 72), 52];
@@ -980,6 +1191,9 @@ function renderIsland(dt, t) {
     IS.vw += (k * (tw - IS.w) - c * IS.vw) * h; IS.w += IS.vw * h;
     IS.vh += (k * (th - IS.h) - c * IS.vh) * h; IS.h += IS.vh * h;
   }
+  const still = Math.abs(tw - IS.w) < 1 && Math.abs(th - IS.h) < 1;
+  if (still && !IS.still) updateClip();                      // measured while it grew, the lines broke elsewhere
+  IS.still = still;
   const shape = $('isShape');
   shape.style.width = IS.w.toFixed(1) + 'px';
   shape.style.height = IS.h.toFixed(1) + 'px';
@@ -994,7 +1208,7 @@ function renderIsland(dt, t) {
   isText.style.opacity = (S.hasText || S.stageText ? open : 0).toFixed(3);
   if (isText.classList.contains('one') !== (th < 60)) isText.classList.toggle('one', th < 60);
   const inner = clamp01((IS.w - 60) / 70);                  // glyph/timer fade in as it opens
-  const glyph = $('isGlyph'), time = shape.querySelector('.is-time');
+  const glyph = $('isGlyph'), time = shape.querySelector('.time');
   glyph.style.opacity = inner.toFixed(3);
   time.style.opacity = (inner * (S.state === 'done' || S.state === 'failed' ? 0 : 1)).toFixed(3);
 
@@ -1015,7 +1229,7 @@ function renderIsland(dt, t) {
   if (ds > 0.01) drawCheck(ctx, W / 2, mid, 9.5, doneProgress(), pal[0], 2.6);
 }
 
-// ═══ 4. HALO ═════════════════════════════════════════════════════
+// ═══ HALO ═════════════════════════════════════════════════════
 // Rim = stacked strokes of a rotating conic gradient (additive), which
 // reads as bloom without any blur filter. A second, band-driven gradient
 // adds bright spots that dance with the voice.
@@ -1025,8 +1239,8 @@ function renderHalo(dt, t) {
   const [ctx, W, H] = prep($('haRim'));
   const pal = ACC().ring, e = energy(), ps = mix.processing, ds = mix.done;
   // Dark adds light (bloom); on the light ground the rim is a soft colored
-  // shade with petrol spots instead of white ones.
-  const onLight = S.world === 'petrol', add = onLight ? 'source-over' : 'lighter', spot = onLight ? '14,110,107' : '255,255,255';
+  // shade with spots in the accent instead of white ones.
+  const onLight = S.world === 'frosted', add = onLight ? 'source-over' : 'lighter', spot = onLight ? ACC().glow : '255,255,255';
   HA.rot += dt * (0.5 + e * 2.4) * (1 - ps * 0.7);
   HA.rot2 -= dt * (0.35 + e * 1.2);
   const cx = W / 2, cy = H / 2;
@@ -1053,16 +1267,18 @@ function renderHalo(dt, t) {
     ctx.lineWidth = lw; ctx.strokeStyle = g2; ctx.globalAlpha = a * (1 - ps); ctx.stroke();
   }
   ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = 1; ctx.fillStyle = WD().surf; ctx.fill();
+  // the capsule itself: cut out first, the milky one lets the desktop through
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fill();
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--surf'); ctx.fill();
   // light bleeding into the glass: soft falloff, not a second border
   ctx.save(); ctx.clip();
   ctx.strokeStyle = g;
   for (const [lw, a] of [[22, 0.03], [12, 0.045], [5, 0.07]]) {
-    ctx.lineWidth = lw; ctx.globalAlpha = a * Math.min(1.4, I); ctx.stroke();
+    ctx.lineWidth = lw; ctx.globalAlpha = a * Math.min(1.4, I) * (onLight ? 0.45 : 1); ctx.stroke();
   }
   ctx.restore();
   ctx.lineWidth = 1.4; ctx.strokeStyle = g; ctx.globalAlpha = Math.min(1, 0.5 + 0.5 * I); ctx.stroke();
-  // processing: a comet circling the rim (white on black, petrol on the light ground)
+  // processing: a comet circling the rim (white on black, the accent on the light ground)
   if (ps > 0.01) {
     const cg = ctx.createConicGradient(t * 5.5, cx, cy);
     cg.addColorStop(0, `rgba(${spot},0)`); cg.addColorStop(0.78, `rgba(${spot},0)`);
@@ -1074,11 +1290,11 @@ function renderHalo(dt, t) {
   ctx.globalAlpha = 1;
 }
 
-// ═══ 5. BUDDY ════════════════════════════════════════════════════
+// ═══ BUDDY ════════════════════════════════════════════════════
 // 13 × 11 LED face at the Dot Matrix pitch. The mouth opens with your
 // voice, the eyes blink and now and then glance at the bubble; while
 // processing it looks up and "thinks" (bouncing dots), when done it grins.
-const BD = { C: 13, R: 11, P: 5.5, mouth: 0, mouthAt: 0, blinkAt: 0, glanceAt: 0, glanceEnd: 0 };
+const BD = { C: 13, R: 11, P: 56 / 13, mouth: 0, mouthAt: 0, blinkAt: 0, glanceAt: 0, glanceEnd: 0 };
 // Mouth frames for rows 6-9, columns 3-9: 1 = lip (white), 2 = inside (accent).
 const BD_MOUTH = [
   ['1000001', '0111110', '0000000', '0000000'],   // resting smile
@@ -1141,13 +1357,13 @@ function renderBuddy(dt, t) {
 
   // boot-up: the face switches on column by column, like the Dot Matrix
   const boot = S.state === 'listening' ? clamp01((ms - S.recAt) / 360) : 1;
-  const acc = ACC().pop || ACC().bar[0], ink = WD().ink;
+  const acc = FIG.bar[0], ink = '#ffffff';                // a screen: black in both worlds
   for (let r = 0; r < R; r++) {
     for (let c = 0; c < C; c++) {
       if (c / C > boot) continue;
       const idx = r * C + c, v = bdLit[idx];
       ctx.beginPath();
-      ctx.arc((c + 0.5) * P, (r + 0.5) * (H / R), v > 0.05 ? 1.45 : 1.2, 0, Math.PI * 2);
+      ctx.arc((c + 0.5) * P, (r + 0.5) * (H / R), v > 0.05 ? 1.25 : 0.95, 0, Math.PI * 2);
       if (v > 0.05) {
         ctx.fillStyle = bdAcc[idx] ? acc : ink;
         ctx.globalAlpha = 0.25 + 0.75 * v;
@@ -1160,7 +1376,7 @@ function renderBuddy(dt, t) {
   ctx.globalAlpha = 1;
 }
 
-// ═══ 6. SLIME ════════════════════════════════════════════════════
+// ═══ SLIME ════════════════════════════════════════════════════
 // A jelly blob drawn as a smooth curve. Squash and stretch run on an
 // underdamped spring and every syllable kicks a few surface wobble modes,
 // so it jiggles along with your voice. Processing: it hops while thinking.
@@ -1180,7 +1396,7 @@ function slSparkle(ctx, x, y, s) {
 }
 function renderSlime(dt, t) {
   const [ctx, W, H] = prep($('slCv'));
-  const acc = ACC(), a1 = acc.blob || acc.bar[0], ms = now();
+  const a1 = FIG.bar[0], ms = now();
   if (S.recAt !== SL.recAt) {                       // entry: rises out of a puddle
     SL.recAt = S.recAt; SL.sy = 0.14; SL.vs = 0; SL.hop = SL.vh = 0; SL.sparks.length = 0;
   }
@@ -1330,12 +1546,12 @@ function renderSlime(dt, t) {
   ctx.globalAlpha = 1;
 }
 
-// ═══ 7. DRAGON ═══════════════════════════════════════════════════
+// ═══ DRAGON ═══════════════════════════════════════════════════
 // Pixel dragon (sprites.js). It breathes fire while you speak: how far and
 // how dense the flames go follows your voice, so the fire is the
 // visualizer. Processing: mouth shut, smoke curls from its nostril while it
 // looks up. Done: happy eyes, wings beat, a burst of sparks.
-const DR = { L: pixLayer(34, 20), fire: [], spawn: 0, open: 0, openAt: 0, flap: 0, smokeAt: 0, recAt: -1, blink: blinker() };
+const DR = { L: pixLayer(26, 23), x0: 1, y0: 2, fire: [], spawn: 0, open: 0, openAt: 0, flap: 0, smokeAt: 0, recAt: -1, blink: blinker() };
 function drFlame(x, y, e) {
   const a = (Math.random() - 0.5) * 0.7, sp = 22 + 26 * e + Math.random() * 8;
   DR.fire.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, age: 0,
@@ -1352,7 +1568,7 @@ function pixRing(L, cx, cy, r, color) {
   }
 }
 function renderDragon(dt, t) {
-  const SP = NoTypeSprites.dragon, L = DR.L, ms = now(), acc = ACC(), bar = acc.bar;
+  const SP = NoTypeSprites.dragon, L = DR.L, ms = now(), acc = FIG, bar = acc.bar;
   const pal = pixPalette(L, accKey(), () => ({
     K: mixHex(bar[0], '#07070c', 0.76), B: bar[0], D: mixHex(bar[0], '#000000', 0.3),
     L: mixHex(bar[0], '#fff3d6', 0.62), H: '#fff1cf', W: mixHex(bar[1], '#000000', 0.16),
@@ -1388,7 +1604,9 @@ function renderDragon(dt, t) {
   const wing = SP.wing[DR.flap < 0.55 ? 0 : 1];
 
   const x = L.x;
+  x.setTransform(1, 0, 0, 1, 0, 0);
   x.clearRect(0, 0, L.c.width, L.c.height);
+  x.translate(DR.x0, DR.y0);                          // centred in its tile
   pixDraw(L, wing.rows, wing.at[0], wing.at[1] + bob);
   pixDraw(L, SP.tail.rows, SP.tail.at[0], SP.tail.at[1]);
   pixDraw(L, SP.body.rows, SP.body.at[0], SP.body.at[1]);
@@ -1410,8 +1628,9 @@ function renderDragon(dt, t) {
     pixDraw(L, DR.blink() ? E.blink : st === 'processing' ? E.up : E.open, E.at[0], E.at[1] + bob);
   }
 
-  // flames: white-hot core cooling through the accent colours (Petrol: real fire)
-  const ramp = acc.fire || ['#ffffff', acc.hi, bar[1], bar[0], (acc.ring[2] || bar[0])];
+  // flames: white-hot core cooling through the accent colours; they end at the
+  // tile's edge, the bubble next to it stays clean
+  const ramp = ['#ffffff', acc.hi, bar[1], bar[0], (acc.ring[2] || bar[0])];
   for (const p of DR.fire) {
     const f = p.age / p.life;
     if (p.smoke) {
@@ -1419,7 +1638,7 @@ function renderDragon(dt, t) {
       x.fillStyle = '#a3a3ad';
     } else {
       // fade with age and toward the canvas edge (no hard cut over the bubble)
-      x.globalAlpha = (f < 0.65 ? 1 : 1 - (f - 0.65) / 0.35) * clamp01((L.c.width - 0.5 - p.x) / 6);
+      x.globalAlpha = (f < 0.65 ? 1 : 1 - (f - 0.65) / 0.35) * clamp01((L.c.width - DR.x0 - 0.5 - p.x) / 3);
       x.fillStyle = ramp[f < 0.1 ? 0 : f < 0.25 ? 1 : f < 0.5 ? 2 : f < 0.75 ? 3 : 4];
     }
     const sz = p.smoke ? (p.big && f < 0.6 ? 2 : 1) : f < 0.12 ? 1 : p.big && f < 0.7 ? (f > 0.25 && f < 0.5 ? 3 : 2) : 1;
@@ -1429,13 +1648,13 @@ function renderDragon(dt, t) {
   if (st === 'done' && since < 1.1) {
     const f = since / 1.1;
     x.globalAlpha = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
-    pixRing(L, Math.round(mouth.x + 3 + f * 7), mouth.y - Math.round(f * 2), Math.round(1 + f * 3.2), f < 0.25 ? ramp[0] : acc.fire ? ramp[2] : acc.hi);
+    pixRing(L, Math.round(mouth.x + 3 + f * 7), mouth.y - Math.round(f * 2), Math.round(1 + f * 3.2), f < 0.25 ? ramp[0] : S.world === 'frosted' ? bar[0] : acc.hi);
   }
   x.globalAlpha = 1;
   pixBlit($('drCv'), L);
 }
 
-// ═══ 8. MIMIC ════════════════════════════════════════════════════
+// ═══ MIMIC ════════════════════════════════════════════════════
 // A treasure chest that is secretly alive: the lid is its mouth and opens
 // with your voice, glowing eyes peek out of the gap. Processing: it chews.
 // Done: jaw wide, tongue out, a few gold coins hop out.
@@ -1443,7 +1662,7 @@ const MM = { L: pixLayer(32, 24), gap: 0, gapAt: 0, oy: 0, vy: 0, coins: [], rec
 const MM_PAL = { K: '#2a160c', w: '#b37b47', W: '#8a5a35', d: '#6b4226', G: '#e0a93a', g: '#9a6a1c', O: '#2a160c' };
 const MM_TOOTH = '#f5efe2', MM_MOUTH = '#16080d';
 function renderMimic(dt, t) {
-  const SP = NoTypeSprites.mimic, L = MM.L, ms = now(), acc = ACC();
+  const SP = NoTypeSprites.mimic, L = MM.L, ms = now(), acc = FIG;
   pixPalette(L, 'wood', () => MM_PAL);
   const st = S.state, since = sinceState(), x0 = 6;
   if (S.recAt !== MM.recAt) { MM.recAt = S.recAt; MM.oy = -7; MM.vy = 0; MM.gap = 0; MM.coins.length = 0; }
@@ -1480,7 +1699,7 @@ function renderMimic(dt, t) {
   if (g > 0) {
     pixRect(L, x0 + 1, y0, 18, g, MM_MOUTH);
     pixRect(L, x0, y0, 1, g, MM_PAL.K); pixRect(L, x0 + 19, y0, 1, g, MM_PAL.K);
-    const eyeH = g >= 3 ? 2 : 1, eye = acc.eye || acc.bar[0];
+    const eyeH = g >= 3 ? 2 : 1, eye = acc.bar[0];
     if (st === 'done') {
       for (const ex of [4, 13]) {
         pixRect(L, x0 + ex + 1, y0, 1, 1, eye);
@@ -1527,16 +1746,15 @@ function renderMimic(dt, t) {
   pixBlit($('mmCv'), L);
 }
 
-// ═══ 9. LINE ══════════════════════════════════════════════════════
+// ═══ LINE ══════════════════════════════════════════════════════
 // One stroke with a softer echo behind it, pinned at both ends so it reads
 // as a line, not a chart. Low bands swell it, high bands ripple it; while
 // it processes it breathes slowly, when the text is in it lies flat and a
-// check draws itself in its middle. Petrol tones on the light ground, the accent's
-// first and last color on black.
+// check draws itself in its middle. The accent's first and last color.
 const LN = { amp: 0, ph: 0 };
 function renderLine(dt, t) {
   const [ctx, W, H] = prep($('lnWave'));
-  const acc = ACC(), main = acc.bar[0], echo = acc.echo || acc.bar[acc.bar.length - 1];
+  const acc = ACC(), main = acc.bar[0], echo = acc.bar[acc.bar.length - 1];
   const ps = mix.processing, ds = mix.done, mid = H / 2, e = energy();
   const live = 0.07 + e * 0.93;                      // never quite still while listening
   const breath = 0.16 + 0.07 * Math.sin(t * 2.1);
@@ -1567,7 +1785,7 @@ function renderLine(dt, t) {
   if (ds > 0.01) drawCheck(ctx, W / 2, mid, 10, doneProgress(), main, 2.4);
 }
 
-// ── Pictures painted ahead (Neon, Radio, Polly) ───────────────────
+// ── Pictures painted ahead (Neon, Polly) ──────────────────────────
 // A layer is a canvas in the page's css units at the screen's resolution d.
 function layer(w, h, d, paint) {
   const c = document.createElement('canvas');
@@ -1583,77 +1801,38 @@ function art(name) {
   if (!ART[name]) { ART[name] = new Image(); ART[name].src = `assets/overlay/${name}.webp`; }
   return ART[name].complete && ART[name].naturalWidth ? ART[name] : null;
 }
-// Gas catching fire: dark, a few flashes, on. s = seconds since power.
-const ignition = (s) => (s < 0.05 ? 0 : s < 0.1 ? 0.85 : s < 0.16 ? 0.12 : s < 0.23 ? 1 : s < 0.29 ? 0.4 : 1);
-
-// ═══ 10. NEON ════════════════════════════════════════════════════
-// Real tubes don't bend with the voice, their light changes: the loudness
-// enters at the microphone and runs along the tube, so every syllable
-// travels under the words. Processing: one packet of light shuttles back and
-// forth. Done: the whole sign burns and the check at its end catches fire.
-const NN = {
-  W: 688, H: 72, from: 30, to: 616, key: '', hist: new Float32Array(64), head: 0, step: 0, tmp: null, on: -1,
-  tube: new Path2D('M37.5 38.5V47Q37.5 57.5 48 57.5H616'),
-  mic: new Path2D('M31.6 19.4a5.9 5.9 0 0 1 11.8 0v7.4a5.9 5.9 0 0 1-11.8 0zM25.8 26a11.7 12.2 0 0 0 23.4 0'),
-  check: new Path2D('M633.5 37.5L643.2 47L663 24.5'),
-};
+// ═══ NEON ════════════════════════════════════════════════════════
+// One tube along the lower edge. Real tubes don't bend with the voice, their
+// light changes: the loudness enters at the microphone and runs along the
+// tube, so every syllable travels under the words. Processing: one packet of
+// light shuttles back and forth. Done: all of it burns for a moment.
+const NN = { W: 660, H: 40, from: 30, to: 630, y: 23.5, key: '', hist: new Float32Array(64), head: 0, step: 0 };
 function nnPaint(d) {
-  const petrol = S.world === 'petrol', failed = S.state === 'failed';
-  const key = [accKey(), failed, d].join();
+  const failed = S.state === 'failed', key = [accKey(), failed, d].join();
   if (NN.key === key) return;
   NN.key = key;
-  const acc = ACC(), W = NN.W, H = NN.H;
-  const cols = failed ? ['#ff5a4e', '#ff5a4e'] : petrol ? ['#7df0df', '#b9fff2', '#7fd6ff'] : acc.bar;
-  const hot = failed ? '#ffe1dc' : petrol ? '#f2fffc' : acc.hi;
-  const parts = [NN.tube, NN.mic];
-  const glass = (x) => {
-    x.lineCap = 'round'; x.lineJoin = 'round';
-    for (const p of [...parts, NN.check]) {
-      x.strokeStyle = petrol ? 'rgba(180,255,245,0.24)' : 'rgba(255,248,238,0.23)'; x.lineWidth = 4.4; x.stroke(p);
-      x.strokeStyle = petrol ? '#0a3b3a' : '#141211'; x.lineWidth = 2.7; x.stroke(p);
-      x.save(); x.translate(-0.7, -0.9);
-      x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 0.8; x.stroke(p); x.restore();
-    }
-  };
-  const caps = (x) => {                               // the electrodes: where the gas is sealed in
-    for (const [cx, cy, a] of [[616, 57.5, 0], [663, 24.5, -0.85], [633.5, 37.5, 0.78]]) {
-      x.save(); x.translate(cx, cy); x.rotate(a);
-      x.fillStyle = petrol ? '#07312f' : '#1d1a18';
-      x.beginPath(); x.roundRect(-4.5, -3.1, 9, 6.2, 1.8); x.fill();
-      x.fillStyle = 'rgba(255,255,255,0.26)'; x.fillRect(-3, -2.1, 6, 0.8);
-      x.restore();
-    }
-  };
-  const burn = (paths) => (x) => {
-    x.lineCap = 'round'; x.lineJoin = 'round';
-    x.strokeStyle = lineGrad(x, 20, W - 20, cols);
-    const pass = (width, alpha, blur) => {
-      x.filter = blur ? `blur(${blur * d}px)` : 'none';      // once per color, never per frame
+  const { W, H, from, to, y } = NN, cols = failed ? ['#ff6b66', '#ff6b66'] : [ACC().bar[0], ACC().bar[1]];
+  NN.lit = layer(W, H, d, (x) => {
+    x.lineCap = 'round'; x.strokeStyle = lineGrad(x, from, to, cols);
+    const pass = (width, alpha, blur) => {             // blurred once per color, never per frame
+      x.filter = blur ? `blur(${blur * d}px)` : 'none';
       x.lineWidth = width; x.globalAlpha = alpha;
-      for (const p of paths) x.stroke(p);
+      x.beginPath(); x.moveTo(from, y); x.lineTo(to, y); x.stroke();
     };
-    pass(20, 0.34, 13); pass(9, 0.55, 5); pass(5, 0.8, 1.8); pass(3.6, 1, 0);
-    x.strokeStyle = hot; pass(2, 0.95, 0.35);
-    x.strokeStyle = '#ffffff'; pass(1, 0.85, 0.2);
-  };
-  NN.cold = layer(W, H, d, glass);
-  NN.lit = layer(W, H, d, burn(parts));
-  NN.ok = layer(W, H, d, burn([NN.check]));
-  NN.caps = layer(W, H, d, caps);
+    pass(9, 0.4, 5.5); pass(4, 0.6, 2.2); pass(1.6, 1, 0);
+  });
   NN.tmp = layer(W, H, d);
 }
 function renderNeon(dt, t) {
   const cv = $('nnCv'), [ctx, W, H] = prep(cv), d = cv.width / W;
+  if (!W) return;                                     // in a preview that is hidden right now
   nnPaint(d);
-  const e = energy(), ps = mix.processing, ds = mix.done, since = sinceState(), failed = S.state === 'failed';
+  const e = energy(), ps = mix.processing, ds = mix.done, failed = S.state === 'failed';
   for (NN.step += dt; NN.step >= 1 / 60; NN.step -= 1 / 60) {
     NN.head = (NN.head + 1) % 64;
     NN.hist[NN.head] = clamp01(LIP.o * 0.75 * clamp01(e * 6) + e * 0.45);
   }
-  const span = NN.to - NN.from;
-  const shuttle = NN.from + span * (0.5 - 0.5 * Math.cos(t * 3.1));
-  const on = S.state === 'listening' ? ignition(since) : 1;
-  const sick = failed ? (since < 0.9 && Math.sin(since * 61) * Math.sin(since * 23) > 0.2 ? 0.18 : 0.78) : 0;
+  const shuttle = NN.from + (NN.to - NN.from) * (0.5 - 0.5 * Math.cos(t * 3.1));
   const x = NN.tmp.getContext('2d');
   x.setTransform(d, 0, 0, d, 0, 0);
   x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
@@ -1661,171 +1840,34 @@ function renderNeon(dt, t) {
   x.drawImage(NN.lit, 0, 0, W, H);
   const mask = x.createLinearGradient(0, 0, W, 0);
   for (let i = 0; i <= 40; i++) {
-    const px = i / 40 * W, back = Math.max(0, px - 52) / 1050 * 60, i0 = Math.floor(back), f = back - i0;
+    const px = i / 40 * W, back = Math.max(0, px - 40) / 1050 * 60, i0 = Math.floor(back), f = back - i0;
     const v = NN.hist[(NN.head - i0 + 128) % 64] * (1 - f) + NN.hist[(NN.head - i0 + 127) % 64] * f;
-    const voice = 0.4 + 0.05 * Math.sin(t * 2.2 - px * 0.012) + 0.6 * v;
-    const packet = 0.14 + 0.9 * Math.exp(-(((px - shuttle) / 74) ** 2));
-    let a = voice * (1 - ps) + packet * ps;
-    a = a * (1 - ds) + (px < 56 ? 0.55 : 0.92) * ds;
-    if (failed) a = sick;
-    mask.addColorStop(i / 40, `rgba(0,0,0,${clamp01(a * on).toFixed(3)})`);
+    let a = (0.34 + 0.66 * v) * (1 - ps) + (0.14 + 0.9 * Math.exp(-(((px - shuttle) / 74) ** 2))) * ps;
+    a = failed ? 0.8 : a * (1 - ds) + 0.95 * ds;
+    a *= Math.sin(Math.PI * clamp01(px / W)) ** 0.45;   // it fades out toward its ends
+    mask.addColorStop(i / 40, `rgba(0,0,0,${clamp01(a).toFixed(3)})`);
   }
   x.globalCompositeOperation = 'destination-in';
   x.fillStyle = mask; x.fillRect(0, 0, W, H);
-  ctx.drawImage(NN.cold, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'lighter';
   ctx.drawImage(NN.tmp, 0, 0, W, H);
-  if (S.state === 'done') { ctx.globalAlpha = ignition(since - 0.06); ctx.drawImage(NN.ok, 0, 0, W, H); }
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  ctx.drawImage(NN.caps, 0, 0, W, H);
-  if (on !== NN.on) {                                // the words are tubes too
-    NN.on = on;
-    for (const el of document.querySelectorAll('.nn-plate .txt, .nn-plate .time')) el.style.opacity = 0.25 + 0.75 * on;
-  }
 }
 
-// ═══ 11. RADIO ═══════════════════════════════════════════════════
-// A tube radio seen from the front. The magic eye is what such sets had for
-// tuning in: a glowing ring whose shadow closes as the signal gets stronger,
-// here your voice. The words stand in the dial, a needle swings below them,
-// the time sits in nixie tubes. Processing: the needle looks for a station.
-const RA = {
-  W: 704, H: 83, eye: { x: 61.3, y: 41, r: 18.4 }, tubes: [550, 582, 619.3, 651.3], ty: 47.4, colon: 600.7,
-  dial: [103.6, 508.5, 23, 60], scale: [122, 490],
-  key: '', close: 0, needle: 0, digits: ['', '', '', ''], from: ['', '', '', ''], at: [0, 0, 0, 0],
-};
-const RA_NEON = { glow: '#ff6a1c', wire: '#ff9a52', core: '#ffe6c9' };
-function raPaint(d) {
-  const key = [accKey(), d, document.fonts.check("500 28px 'Quicksand'")].join();
-  if (RA.key === key) return;
-  RA.key = key;
-  document.fonts.load("500 28px 'Quicksand'").catch(() => {});
-  const acc = ACC(), petrol = S.world === 'petrol', R = RA.eye.r;
-  RA.col = petrol ? '#5fe0d0' : acc.bar[0];
-  RA.col2 = petrol ? '#b9fff2' : acc.hi;
-  const eye = (main, hi) => layer(R * 4, R * 4, d, (x) => {
-    x.translate(R * 2, R * 2);
-    const g = x.createRadialGradient(0, 0, R * 0.32, 0, 0, R * 0.94);
-    g.addColorStop(0, mixHex(main, hi, 0.75)); g.addColorStop(0.35, mixHex(main, hi, 0.2));
-    g.addColorStop(0.85, main); g.addColorStop(1, mixHex(main, '#000000', 0.35));
-    x.fillStyle = g; x.beginPath(); x.arc(0, 0, R * 0.94, 0, Math.PI * 2); x.fill();
-    // the phosphor cone: fine rays toward the cathode
-    x.globalAlpha = 0.1; x.strokeStyle = '#000000'; x.lineWidth = 0.5;
-    for (let i = 0; i < 72; i++) {
-      const a = i / 72 * Math.PI * 2;
-      x.beginPath(); x.moveTo(Math.cos(a) * R * 0.34, Math.sin(a) * R * 0.34); x.lineTo(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92); x.stroke();
-    }
-  });
-  RA.lit = eye(RA.col, RA.col2);
-  RA.bad = eye('#ff4d3d', '#ffd9d2');
-  RA.halo = layer(R * 4, R * 4, d, (x) => {
-    const g = x.createRadialGradient(R * 2, R * 2, R * 0.7, R * 2, R * 2, R * 1.95), c = hexRGB(RA.col).join();
-    g.addColorStop(0, `rgba(${c},0.55)`); g.addColorStop(0.4, `rgba(${c},0.16)`); g.addColorStop(1, `rgba(${c},0)`);
-    x.fillStyle = g; x.fillRect(0, 0, R * 4, R * 4);
-  });
-  RA.glass = layer(R * 4, R * 4, d, (x) => {           // over the light: cap and reflections
-    x.translate(R * 2, R * 2);
-    const c = x.createRadialGradient(-1.6, -2, 0.4, 0, 0, R * 0.34);
-    c.addColorStop(0, '#55504a'); c.addColorStop(0.5, '#211e1b'); c.addColorStop(1, '#0c0a09');
-    x.fillStyle = c; x.beginPath(); x.arc(0, 0, R * 0.32, 0, Math.PI * 2); x.fill();
-    const v = x.createRadialGradient(0, 0, R * 0.62, 0, 0, R);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
-    x.fillStyle = v; x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.ellipse(-R * 0.1, -R * 0.56, R * 0.6, R * 0.27, -0.12, 0, Math.PI * 2);
-    const s = x.createLinearGradient(0, -R * 0.85, 0, -R * 0.28);
-    s.addColorStop(0, 'rgba(255,255,255,0.42)'); s.addColorStop(1, 'rgba(255,255,255,0.02)');
-    x.fillStyle = s; x.fill();
-  });
-  // digits: bent wire with a halo, the stack of unlit ones behind them
-  const digit = (ch, lit) => layer(44, 48, d, (x) => {
-    x.font = "500 28px 'Quicksand', 'Segoe UI', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.translate(22, 25.2); x.scale(0.86, 0.94);
-    if (!lit) { x.fillStyle = 'rgba(255,214,180,0.07)'; x.fillText(ch, 0, 0); return; }
-    const pass = (color, blur, alpha) => { x.filter = blur ? `blur(${blur * d}px)` : 'none'; x.globalAlpha = alpha; x.fillStyle = color; x.fillText(ch, 0, 0); };
-    pass(RA_NEON.glow, 6, 0.9); pass(RA_NEON.glow, 2.6, 0.9); pass(RA_NEON.wire, 0, 1); pass(RA_NEON.core, 0.55, 0.75);
-  });
-  RA.num = {};
-  for (let i = 0; i < 10; i++) RA.num[i] = digit(String(i), true);
-  RA.idle = layer(44, 48, d, (x) => { for (const ch of '832') x.drawImage(digit(ch, false), 0, 0, 44, 48); });
-  RA.marks = layer(RA.W, RA.H, d, (x) => {
-    const [a, b] = RA.scale;
-    for (let i = 0; i <= 50; i++) {
-      const big = i % 10 === 0, mid = i % 5 === 0;
-      x.fillStyle = `rgba(255,236,208,${big ? 0.62 : mid ? 0.42 : 0.24})`;
-      x.fillRect(a + (b - a) * i / 50 - 0.4, 57 - (big ? 5.5 : mid ? 4 : 2.6), 0.8, big ? 5.5 : mid ? 4 : 2.6);
-    }
-  });
-}
+// ═══ RADIO ═══════════════════════════════════════════════════════
+// The set itself is CSS. The red hand on the scale is the level, the knob
+// turns a little with it; processing: the hand looks for a station.
+const RA = { at: 0 };
 function renderRadio(dt, t) {
-  const cv = $('raCv'), [ctx, W, H] = prep(cv), d = cv.width / W;
-  raPaint(d);
-  const e = energy(), ps = mix.processing, ds = mix.done, since = sinceState(), ms = now(), failed = S.state === 'failed';
-  const warm = S.state === 'listening' ? ease(since / 0.5) : 1;      // tubes need a moment
-  const { x: ex, y: ey, r: R } = RA.eye;
-
-  // dial: light behind the glass, scale, needle
-  const [x0, x1, y0, y1] = RA.dial;
-  const target = (0.04 + 0.92 * clamp01(e * 1.15)) * (1 - ps) + (0.5 - 0.46 * Math.cos(t * 2.3)) * ps;
-  RA.needle += ((ds > 0.5 ? 0.5 : failed ? 0 : target) - RA.needle) * (1 - Math.exp(-dt / (ps > 0.5 ? 0.05 : 0.09)));
-  const nx = RA.scale[0] + (RA.scale[1] - RA.scale[0]) * RA.needle, rgb = hexRGB(failed ? '#ff4d3d' : RA.col).join();
-  ctx.save();
-  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 7); ctx.clip();
-  const back = ctx.createLinearGradient(0, y1, 0, y0);
-  const glow = (0.1 + 0.2 * e + 0.12 * ds) * warm;
-  back.addColorStop(0, `rgba(${rgb},${glow.toFixed(3)})`); back.addColorStop(1, `rgba(${rgb},${(glow * 0.12).toFixed(3)})`);
-  ctx.fillStyle = back; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-  ctx.globalAlpha = warm; ctx.drawImage(RA.marks, 0, 0, W, H);
-  const spot = ctx.createRadialGradient(nx, y1 - 5, 0, nx, y1 - 5, 26);
-  spot.addColorStop(0, `rgba(${rgb},0.55)`); spot.addColorStop(1, `rgba(${rgb},0)`);
-  ctx.fillStyle = spot; ctx.fillRect(nx - 26, y0, 52, y1 - y0);
-  ctx.fillStyle = failed ? '#ffb4aa' : RA.col2; ctx.fillRect(nx - 0.8, y1 - 11, 1.6, 9.5);
-  ctx.restore();
-
-  // the eye: its shadow closes with the voice, overlaps when you get loud
-  const want = failed ? 0 : S.state === 'done' ? 1.02 : S.state === 'processing' ? 0.6 : 0.12 + LIP.o * 0.62 * clamp01(e * 6) + e * 0.36;
-  RA.close += (want - RA.close) * (1 - Math.exp(-dt / (want > RA.close ? 0.045 : 0.11)));
-  const c = Math.min(1.08, RA.close), half = Math.PI * 0.42 * Math.max(0, 1 - c), box = R * 4;
-  const mid = Math.PI / 2 + (S.state === 'processing' ? since * 4.4 : 0);
-  ctx.globalAlpha = (0.35 + 0.4 * e + 0.35 * ds) * warm;
-  if (!failed) ctx.drawImage(RA.halo, ex - box / 2, ey - box / 2, box, box);
-  ctx.globalAlpha = warm * (0.86 + 0.14 * Math.sin(t * 40) * 0.12 + 0.14 * e);
-  ctx.drawImage(failed ? RA.bad : RA.lit, ex - box / 2, ey - box / 2, box, box);
-  ctx.globalAlpha = 1;
-  if (half > 0.01) {
-    for (const [grow, a] of [[0.075, 0.35], [0, 0.82]]) {            // soft edge, then the shadow
-      ctx.fillStyle = `rgba(6,8,8,${a})`;
-      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.arc(ex, ey, R * 0.96, mid - half - grow, mid + half + grow); ctx.closePath(); ctx.fill();
-    }
-  } else if (c > 1) {
-    ctx.fillStyle = `rgba(255,255,255,${(0.5 * clamp01((c - 1) * 14)).toFixed(3)})`;
-    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.arc(ex, ey, R * 0.94, mid - 0.09, mid + 0.09); ctx.closePath(); ctx.fill();
-  }
-  ctx.drawImage(RA.glass, ex - box / 2, ey - box / 2, box, box);
-  if (S.state === 'done') {
-    ctx.fillStyle = `rgba(8,10,10,${(0.6 * ds).toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(ex, ey, R * 0.62, 0, Math.PI * 2); ctx.fill();
-    drawCheck(ctx, ex, ey - 0.3, 9, doneProgress(), RA.col2, 2.4);
-  }
-
-  // nixies: one digit fades into the next, the colon is two small lamps
-  const [m, s] = timerText().split(':'), str = (m.length > 1 ? m.slice(-2) : '0' + m) + s;
-  const steady = failed ? 0.35 : 1 - 0.3 * ps;
-  RA.tubes.forEach((tx, i) => {
-    if (str[i] !== RA.digits[i]) { RA.from[i] = RA.digits[i]; RA.digits[i] = str[i]; RA.at[i] = ms; }
-    const f = clamp01((ms - RA.at[i]) / 130), put = (img, a) => { ctx.globalAlpha = a; ctx.drawImage(img, tx - 22, RA.ty - 24, 44, 48); };
-    put(RA.idle, 1);
-    if (f < 1 && RA.num[RA.from[i]]) put(RA.num[RA.from[i]], (1 - f) * steady * warm);
-    put(RA.num[str[i]], f * steady * warm);
-  });
-  for (const cy of [RA.ty - 5, RA.ty + 5]) {
-    const g = ctx.createRadialGradient(RA.colon, cy, 0, RA.colon, cy, 6);
-    g.addColorStop(0, 'rgba(255,214,170,1)'); g.addColorStop(0.24, 'rgba(255,122,40,0.95)'); g.addColorStop(0.4, 'rgba(255,106,28,0.3)'); g.addColorStop(1, 'rgba(255,106,28,0)');
-    ctx.globalAlpha = steady * warm; ctx.fillStyle = g; ctx.fillRect(RA.colon - 6, cy - 6, 12, 12);
-  }
-  ctx.globalAlpha = 1;
+  const [ctx, W, H] = prep($('raCv')), e = energy(), ps = mix.processing;
+  const want = S.state === 'done' ? 1 : S.state === 'failed' ? 0 : clamp01(0.04 + e * 1.1) * (1 - ps) + (0.5 - 0.46 * Math.cos(t * 2.3)) * ps;
+  RA.at += (want - RA.at) * (1 - Math.exp(-dt / 0.09));
+  ctx.fillStyle = getComputedStyle($('raCv')).getPropertyValue('--mark');
+  for (let i = 0; i <= 5; i++) ctx.fillRect(0.5 + (W - 2.5) * i / 5, H - 9, 1.5, 9);
+  ctx.fillStyle = '#e0533d';
+  ctx.beginPath(); ctx.roundRect((W - 2) * RA.at, 0, 2, H, 1); ctx.fill();
+  $('raKnob').style.transform = `rotate(${(-40 + 130 * RA.at).toFixed(1)}deg)`;
 }
 
-// ═══ 12. POLLY ═══════════════════════════════════════════════════
+// ═══ POLLY ═══════════════════════════════════════════════════
 // A cockatoo from three short video clips. The voice picks the frames: the
 // beak follows the syllables, the crest goes up when you get into it.
 // Processing: it tilts its head. Done: it cheers. The crest takes the accent.
@@ -1844,7 +1886,7 @@ function poCell(i) {
   if (PO.key !== key) { PO.key = key; PO.cells.clear(); }
   let c = PO.cells.get(i);
   if (c) return c;
-  c = Look.pollyFrame(base, tint, i, { accent: S.accent, world: S.world, bar: ACC().bar });
+  c = Look.pollyFrame(base, tint, i, { accent: S.accent, bar: FIG.bar });
   PO.cells.set(i, c);
   return c;
 }
@@ -1900,9 +1942,10 @@ function renderPolly(dt, t) {
 }
 
 const RENDER = {
-  amoled: renderAmoled, matrix: renderMatrix, island: renderIsland, halo: renderHalo, buddy: renderBuddy,
-  slime: renderSlime, dragon: renderDragon, mimic: renderMimic, line: renderLine,
+  pulseline: renderPulseLine, vu: renderVu,
+  amoled: renderAmoled, matrix: renderMatrix, island: renderIsland, halo: renderHalo, line: renderLine,
   neon: renderNeon, radio: renderRadio, polly: renderPolly,
+  buddy: renderBuddy, slime: renderSlime, dragon: renderDragon, mimic: renderMimic,
 };
 
 // ── Text + timer ──────────────────────────────────────────────────
@@ -1914,16 +1957,51 @@ function setText(text, kind) {
   S.stageText = kind === 'stage';         // a status worth reading: the island opens for it
   for (const box of document.querySelectorAll('.txt, .is-text')) {
     const span = box.firstElementChild;
-    span.textContent = text;
+    // Done: the pill and the chip only say that it worked, their words are gone.
+    const own = S.state === 'done' && !S.agent && box.dataset.done;
+    if (own) span.textContent = doneLabel(own);
+    else if (kind === 'live') span.replaceChildren(...liveParts(text));
+    else span.textContent = text;
     const island = box.classList.contains('is-text');
     // status: shimmer while working, dim on the matrix (its header already animates)
     span.className = !status || S.state === 'done' ? ''
       : island || box.closest('.s-matrix') ? 'dim' : 'shimmer';
   }
+  document.body.classList.toggle('has-text', S.hasText);
+  document.body.classList.toggle('must-read', S.state === 'failed' || (S.agent && S.state === 'done'));
+  syncSpeaking();
   requestAnimationFrame(updateClip);
 }
+// The newest word is still on the move, the ones before it are what the
+// speaker is at, everything older steps back. Each style picks what it shows.
+function liveParts(text) {
+  const words = text.split(/(?<=\s)/), part = (cls, list) => {
+    const el = document.createElement('span');
+    el.className = cls; el.textContent = list.join('');
+    return el;
+  };
+  return [part('w-old', words.slice(0, -4)), part('w-now', words.slice(-4, -1)), part('w-last', words.slice(-1))];
+}
+function doneLabel(kind) {
+  const n = S.words, [one, many] = I18N[S.lang].words;
+  return kind === 'count' && n && !S.command ? `${L().done} · ${n} ${n === 1 ? one : many}` : L().done;
+}
+// From the first words on (or, without the live preview, from the first
+// sound) the pill and the chip show the timer, the pill also its stop button.
+function syncSpeaking() {
+  const on = S.state === 'listening' && !!S.recAt && (S.hasText || S.heard);
+  if (document.body.classList.contains('speaking') !== on) {
+    document.body.classList.toggle('speaking', on);
+    document.body.classList.toggle('opening', on);
+    clearTimeout(openTimer);
+    if (on) openTimer = setTimeout(() => document.body.classList.remove('opening'), 300);
+  }
+  fitShapes();
+}
+let openTimer = null;
+function overflows(box) { return box.scrollWidth > box.clientWidth + 1; }
 function updateClip() {
-  for (const box of document.querySelectorAll('.txt')) box.classList.toggle('clip', box.scrollWidth > box.clientWidth + 1);
+  for (const box of document.querySelectorAll('.txt')) if (!box.closest('.fit')) box.classList.toggle('clip', overflows(box));
   // bottom-anchored flex column: overflow goes upward and isn't in scrollHeight
   const it = $('isText');
   it.classList.toggle('clip', it.firstElementChild.offsetHeight > it.clientHeight + 1);
@@ -1933,17 +2011,21 @@ function timerText() {
   const s = Math.max(0, Math.floor(((S.recEnd || now()) - S.recAt) / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
-let lastTimer = '';
+let lastTimer = '', timerLen = 4;
 function tickTimer() {
   const txt = timerText();
   if (txt === lastTimer) return;
   lastTimer = txt;
   for (const el of document.querySelectorAll('[data-timer]')) el.textContent = txt;
+  if (txt.length !== timerLen) { timerLen = txt.length; fitShapes(); }
 }
 function setLabel() {
   const lab = S.state === 'processing' ? L().procL : S.state === 'done' ? L().doneL
     : S.state === 'failed' ? L().failL || L().rec : L().rec;
   $('mxLabel').textContent = lab;
+  $('vuLabel').textContent = S.state === 'listening' ? 'REC' : S.state === 'processing' ? '···' : S.state === 'done' ? 'OK' : '!';
+  $('stopBtn').title = I18N[S.lang].stop;
+  $('stopBtn').setAttribute('aria-label', I18N[S.lang].stop);
 }
 
 // ── State transitions ────────────────────────────────────────────
@@ -1952,6 +2034,7 @@ function setState(st) {
   document.body.dataset.state = st;
   document.body.classList.toggle('processing-dim', st === 'processing');
   setLabel();
+  syncSpeaking();
 }
 function replayEntry() {
   for (const el of document.querySelectorAll('.shape')) {
@@ -1969,12 +2052,14 @@ function recordingStarted(opts) {
   document.body.classList.remove('leaving', 'busy', 'cancelled');
   S.leaving = false;
   S.recAt = live ? now() : 0; S.recEnd = 0;
-  S.stageText = false;
+  S.stageText = S.heard = S.hasText = false; S.words = 0;
+  VU.pos = VU.peak = 0;
   bandsIn.fill(0); bandsSm.fill(0); levelIn = levelSm = 0;
   IS.w = IS.h = 40; IS.vw = IS.vh = 0;
   $('chips').replaceChildren();
   setState('listening');
   setText(live ? L().listen : '', 'status');
+  fitShapes(true);
   replayEntry();
   clearTimeout(prepTimer);
   // Mostly it takes 40 ms, then a text for it would only flicker.
@@ -2008,6 +2093,7 @@ function transcribeStatus(data) {
 function transcriptionDone(data) {
   if (!data || !data.ok) return;          // error: main.js hides us right away
   setState('done');
+  S.words = data.words || (data.text ? String(data.text).trim().split(/\s+/).length : 0);
   if (data.text) setText(String(data.text), 'final');
   else setText(L().done, 'status');
 }
@@ -2098,37 +2184,47 @@ function busy() {
 }
 function applyStyle(style, opts) {
   style = LEGACY_STYLES[style] || style;
-  S.style = STYLES.includes(style) ? style : 'amoled';
+  S.style = STYLES.includes(style) ? style : STYLES[0];
   document.body.dataset.style = S.style;
   if (S.style !== 'island') { document.body.style.removeProperty('--chip-pull'); IS.pull = ''; }
   if (opts) {
-    if (Look.isColor(opts.color) && opts.color !== S.color) { S.color = opts.color; ownPal = Look.palette(S.color); }
-    if (opts.accent) S.accent = ACCENTS[opts.accent] || (opts.accent === 'custom' && ownPal) ? opts.accent : 'mint';
+    if (Look.isColor(opts.color)) S.color = opts.color;
+    if (opts.accent) S.accent = Object.hasOwn(Look.ACCENTS, opts.accent) || (opts.accent === 'custom' && S.color) ? opts.accent : 'mint';
     if (opts.radio) S.radio = opts.radio;
-    if (opts.size) { Z = Look.sizeOf(opts.size); document.documentElement.style.zoom = Z; }
+    if (opts.size) S.size = opts.size;
     if (opts.position) S.pos = ['top', 'bottom', 'center'].includes(opts.position) ? opts.position : 'bottom';
     if (typeof opts.sounds === 'boolean') S.sounds = opts.sounds;
     if (typeof opts.strip === 'boolean') document.body.classList.toggle('strip', opts.strip && !DEMO);
   }
-  document.body.dataset.accent = S.accent;
   document.body.dataset.pos = S.pos;
+  fitPage();
   syncLook();
+  fitShapes(true);
   requestAnimationFrame(updateClip);
 }
-// main.js sends the resolved theme, 'dark' or 'light'; light is Petrol.
+// The size, as zoom on the page. The preview has the width it gets: the style
+// at its largest fits, so that S, M and L still look different there.
+function fitPage() {
+  const scene = document.body.classList.contains('scene');
+  Z = Look.sizeOf(S.size) * (scene ? Math.min(1, window.innerWidth / (Look.STYLES[S.style].w * 1.2)) : 1);
+  document.documentElement.style.zoom = Z;
+}
+// main.js sends the resolved theme, 'dark' or 'light'; light is Frosted.
 function applyWorld(theme) {
-  S.world = theme === 'light' || theme === 'petrol' ? 'petrol' : 'dark';
+  S.world = theme === 'light' || theme === 'frosted' ? 'frosted' : 'dark';
   document.body.dataset.world = S.world;
   syncLook();
 }
-// The CSS side of the own color (only in Dark: inline it would beat Petrol's
-// rule) and the radio's case, which can depend on the world.
+// The accent for both sides, canvases and CSS, and the radio's case, which can
+// depend on the world. The accent stays the user's in Frosted too.
 function syncLook() {
-  const own = S.world === 'dark' && S.accent === 'custom' && ownPal, st = document.body.style;
-  const vars = own ? { a1: own.bar[0], a2: own.bar[1], a3: own.bar[2], glow: own.glow, rec: own.bar[0] } : {};
-  for (const k of ['a1', 'a2', 'a3', 'glow', 'rec']) {
-    if (vars[k]) st.setProperty('--' + k, vars[k]); else st.removeProperty('--' + k);
-  }
+  FIG = Look.accentOf(S.accent, S.color);
+  UI = S.world === 'frosted' ? Look.onLight(FIG) : FIG;
+  const st = document.body.style;
+  st.setProperty('--a', FIG.bar[0]);
+  st.setProperty('--on-a', mixHex(FIG.bar[0], '#000000', 0.82));
+  st.setProperty('--line', UI.bar[0]);
+  st.setProperty('--glow', UI.glow);
   document.body.dataset.radio = Look.radioCase(S.radio, S.world);
 }
 function applyLang(lang) {
@@ -2242,6 +2338,8 @@ function frame(ts) {
   stepLip(dt);
   stepMix(dt);
   tickTimer();
+  if (!S.heard && S.state === 'listening' && talking() && energy() > 0.12) { S.heard = true; syncSpeaking(); }
+  renderBars(T);
   const r = RENDER[S.style];
   if (r) r(dt, T);
 }
@@ -2273,37 +2371,72 @@ if (!DEMO) {
   }
 }
 
+// ── The stop button ──────────────────────────────────────────────
+// Clicks go through the overlay to whatever is behind it. Only while the
+// pointer is on the button main.js lets the window take them.
+if (!DEMO && window.notype.overlayPointer) {
+  const btn = $('stopBtn');
+  let over = false;
+  const set = (on) => { if (on !== over) { over = on; window.notype.overlayPointer(on); } };
+  document.addEventListener('mousemove', (e) => set(!!(e.target.closest && e.target.closest('.stop'))));
+  document.addEventListener('mouseleave', () => set(false));
+  new MutationObserver(() => { if (over && !btn.offsetWidth) set(false); }).observe(document.body, { attributeFilter: ['class', 'data-state', 'data-style'] });
+  btn.addEventListener('click', () => { if (S.state === 'listening') window.notype.stopRecording(); });
+}
+
 // ── Demo (settings preview) ──────────────────────────────────────
 // A scripted dictation on repeat: listen (words appear) → process → done.
 const DEMO_TEXT = {
   de: 'Kurzes Update zum Projekt: Das neue Design ist fertig, ich schicke dir die Links heute Nachmittag.',
   en: 'Quick project update: the new design is done, I will send you the links this afternoon.',
 };
-const D = { t: 0, phase: 'gap', words: 0, syl: 0, paused: false };
+// `hold` keeps one state on screen (listening, speaking or done); without it the
+// whole dictation plays over and over.
+const D = { t: 0, phase: 'gap', words: 0, syl: 0, paused: false, hold: '' };
+function demoVoice(dt, loud) {
+  // speech-like spectrum: syllables at ~4.5 Hz, formant humps, word gaps
+  const speaking = (D.t % 1.9) < 1.62 && D.t > 0.35;
+  D.syl += dt * (4.1 + Math.sin(D.t * 0.9) * 0.8);
+  const env = speaking ? loud * Math.pow(Math.abs(Math.sin(D.syl * Math.PI)), 1.4) * (0.75 + 0.25 * Math.sin(D.t * 2.3)) : 0;
+  const f1 = 4 + 1.5 * Math.sin(D.t * 1.7), f2 = 9 + 2 * Math.sin(D.t * 1.1 + 1);
+  for (let i = 0; i < NB; i++) {
+    const shape = 0.95 * Math.exp(-((i - f1) ** 2) / 6) + 0.7 * Math.exp(-((i - f2) ** 2) / 8)
+      + 0.25 * Math.exp(-((i - 14) ** 2) / 10) + 0.12;
+    bandsIn[i] = clamp01(env * shape * (0.85 + 0.3 * Math.random()));
+  }
+  haveBands = true; levelIn = env * 0.4;
+}
+function demoHold(state) {
+  D.hold = state; D.t = 0;
+  if (!state) { D.phase = 'gap'; D.t = 0.45; return; }
+  recordingStarted();
+  if (state === 'speaking') {
+    S.recAt = now() - 4200;
+    if (S.preview) setText(DEMO_TEXT[S.lang].split(' ').slice(0, 5).join(' '), 'live');
+    else { S.heard = true; syncSpeaking(); }
+  }
+  if (state === 'done') { S.recAt = now() - 6400; recordingStopped(); transcriptionDone({ ok: true, text: S.preview ? DEMO_TEXT[S.lang] : '', words: 16 }); }
+  fitShapes(true);
+}
 function demoTick(dt) {
   D.t += dt;
+  if (D.hold) {
+    if (D.hold === 'speaking') demoVoice(dt, 1);
+    else { bandsIn.fill(0); levelIn = 0; }
+    return;
+  }
   if (D.phase === 'gap' && D.t > 0.5) {
     D.phase = 'listen'; D.t = 0; D.words = 0;
     recordingStarted();
   } else if (D.phase === 'listen') {
-    // speech-like spectrum: syllables at ~4.5 Hz, formant humps, word gaps
     const words = DEMO_TEXT[S.lang].split(' ');
-    const speaking = (D.t % 1.9) < 1.62 && D.t > 0.35;
-    D.syl += dt * (4.1 + Math.sin(D.t * 0.9) * 0.8);
-    const env = speaking ? Math.pow(Math.abs(Math.sin(D.syl * Math.PI)), 1.4) * (0.75 + 0.25 * Math.sin(D.t * 2.3)) : 0;
-    const f1 = 4 + 1.5 * Math.sin(D.t * 1.7), f2 = 9 + 2 * Math.sin(D.t * 1.1 + 1);
-    for (let i = 0; i < NB; i++) {
-      const shape = 0.95 * Math.exp(-((i - f1) ** 2) / 6) + 0.7 * Math.exp(-((i - f2) ** 2) / 8)
-        + 0.25 * Math.exp(-((i - 14) ** 2) / 10) + 0.12;
-      bandsIn[i] = clamp01(env * shape * (0.85 + 0.3 * Math.random()));
-    }
-    haveBands = true; levelIn = env * 0.4;
+    demoVoice(dt, 1);
     const n = Math.min(words.length, Math.floor(Math.max(0, D.t - 0.9) / 0.36));
     if (n !== D.words && S.preview) { D.words = n; if (n > 0) setText(words.slice(0, n).join(' '), 'live'); }
     if (D.t > 0.9 + words.length * 0.36 + 0.5) { D.phase = 'proc'; D.t = 0; recordingStopped(); }
   } else if (D.phase === 'proc' && D.t > 1.1) {
     D.phase = 'done'; D.t = 0;
-    transcriptionDone({ ok: true, text: S.preview ? DEMO_TEXT[S.lang] : '' });
+    transcriptionDone({ ok: true, text: S.preview ? DEMO_TEXT[S.lang] : '', words: DEMO_TEXT[S.lang].split(' ').length });
   } else if (D.phase === 'done' && D.t > 1.7) {
     D.phase = 'leave'; D.t = 0; leaving();
   } else if (D.phase === 'leave' && D.t > 0.3) {
@@ -2311,23 +2444,29 @@ function demoTick(dt) {
   }
 }
 if (DEMO) {
-  const q = new URLSearchParams(location.search);
+  const q = new URLSearchParams(location.search), scene = q.has('scene');
+  document.body.classList.toggle('scene', scene);
   applyWorld(q.get('world'));
-  const look = (o) => ({ accent: o.accent, color: o.color, size: o.size, radio: o.radio, position: 'center', sounds: false });
-  applyStyle(q.get('style') || 'amoled', look({
-    accent: q.get('accent') || 'mint', color: q.get('color'), size: q.get('size'), radio: q.get('radio'),
+  const look = (o) => ({ accent: o.accent, color: o.color, size: o.size, radio: o.radio, position: scene ? o.position : 'center', sounds: false });
+  applyStyle(q.get('style') || STYLES[0], look({
+    accent: q.get('accent') || 'mint', color: q.get('color'), size: q.get('size'), radio: q.get('radio'), position: q.get('position') || 'bottom',
   }));
   applyLang(q.get('lang') || 'de');
+  if (scene) window.addEventListener('resize', () => { fitPage(); syncLook(); fitShapes(true); });
+  const start = () => { if (q.get('state')) demoHold(q.get('state')); };
+  start();
+  document.fonts.ready.then(() => fitShapes(true));
   window.addEventListener('message', (e) => {
     const m = e.data;
     if (!m || m.type !== 'notype-demo') return;
+    const before = [S.style, S.lang, S.preview, D.hold].join();
     if (m.world) applyWorld(m.world);
     if (m.lang) applyLang(m.lang);
     if (typeof m.preview === 'boolean') S.preview = m.preview;
     if (typeof m.paused === 'boolean') D.paused = m.paused;
-    const restart = m.style && m.style !== S.style;
     applyStyle(m.style || S.style, look(m));
-    if (restart) { D.phase = 'gap'; D.t = 0.45; }
+    const hold = typeof m.state === 'string' ? m.state : D.hold;
+    if (m.replay || [S.style, S.lang, S.preview, hold].join() !== before) demoHold(hold);
   });
 }
 </script>

@@ -6,10 +6,10 @@
 
   addTexts({
     de: {
-      afTitle: 'Audiodateien', afPick: 'Dateien auswählen', afHint: 'Oder einfach hierher ziehen.',
+      afTitle: 'Audiodateien', afSub: 'Aus Aufnahmen und Videos wird Text, auf diesem PC', afPick: 'Dateien auswählen', afHint: 'Weitere Dateien hierher ziehen',
       afEmpty: 'Zieh eine Aufnahme hierher',
       afEmptyDesc: 'Sprachnachricht, Interview oder Video: NoType schreibt auf, was gesagt wird. Alles bleibt auf diesem PC, und diktieren kannst du währenddessen weiter.',
-      afDrop: 'Loslassen zum Verschriften',
+      afDrop: 'Loslassen zum Verschriften', afFormats: 'MP3, WAV, M4A, OGG, FLAC, MP4 und andere',
       afWaiting: 'Wartet', afStarting: 'Fängt an', afNothing: 'Keine Sprache gefunden',
       afAudio: 'In dieser Datei ist kein Ton, den NoType lesen kann.',
       afGone: 'Die Datei liegt nicht mehr dort, wo sie war.',
@@ -18,10 +18,10 @@
       afAskTitle: 'Text löschen?', afAskDesc: 'Der Text zu „{name}“ ist danach weg. Die Datei selbst bleibt, wo sie ist.',
     },
     en: {
-      afTitle: 'Audio files', afPick: 'Choose files', afHint: 'Or just drop them here.',
+      afTitle: 'Audio files', afSub: 'Turns recordings and videos into text, on this PC', afPick: 'Choose files', afHint: 'Drop more files here',
       afEmpty: 'Drop a recording here',
       afEmptyDesc: 'A voice message, an interview or a video: NoType writes down what is said. Everything stays on this PC, and you can keep dictating meanwhile.',
-      afDrop: 'Let go to transcribe',
+      afDrop: 'Let go to transcribe', afFormats: 'MP3, WAV, M4A, OGG, FLAC, MP4 and others',
       afWaiting: 'Waiting', afStarting: 'Starting', afNothing: 'No speech found',
       afAudio: 'There is no sound in this file that NoType can read.',
       afGone: 'The file is no longer where it was.',
@@ -34,20 +34,27 @@
   const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg>';
   const SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>';
 
+  const WAVES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7.5v9M20 10v4"/></svg>';
+
+  // Two sizes of the same place to drop files: the whole view while there are
+  // none, a bar above the list afterwards.
   const section = addView({
-    name: 'audio-files', title: 'afTitle',
+    name: 'audio-files', title: 'afTitle', sub: 'afSub',
     markup: `
-      <div class="dk-bar" id="afBar">
+      <div class="af-bar" id="afBar">
+        <span class="af-mark">${WAVES}</span>
+        <div class="af-words"><strong data-t="afHint"></strong><span data-t="afFormats"></span></div>
         <button class="btn-sm" type="button" data-af="pick" data-t="afPick"></button>
-        <span class="af-hint" data-t="afHint"></span>
       </div>
       <div class="af-list" id="afList"></div>
       <div class="af-empty" id="afEmpty">
+        <span class="af-mark">${WAVES}</span>
         <h3 data-t="afEmpty"></h3>
         <p data-t="afEmptyDesc"></p>
-        <button class="btn-primary idle" type="button" data-af="pick" data-t="afPick"></button>
+        <button class="btn-primary" type="button" data-af="pick" data-t="afPick"></button>
+        <span class="af-formats" data-t="afFormats"></span>
       </div>
-      <div class="af-drop" data-t="afDrop" aria-hidden="true"></div>`,
+      <div class="af-drop" aria-hidden="true"><span class="af-mark">${WAVES}</span><span data-t="afDrop"></span></div>`,
   });
   section.classList.add('af');
   const [bar, list, empty] = ['#afBar', '#afList', '#afEmpty'].map((id) => section.querySelector(id));

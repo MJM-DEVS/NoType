@@ -595,6 +595,12 @@ class Backend:
                 return []
         return vks
 
+    @staticmethod
+    def _any_key_down(vks) -> bool:
+        user32 = ctypes.windll.user32
+        codes = (x for v in vks for x in (v if isinstance(v, tuple) else (v,)))
+        return any(user32.GetAsyncKeyState(x) & 0x8000 for x in codes)
+
     def handle_watch_hotkey_release(self, hotkey: str):
         vks = self._hotkey_vks(hotkey)
         if not vks or not sys.platform.startswith("win"):
@@ -602,12 +608,6 @@ class Backend:
             return
         self.send("hotkey_watch", {"ok": True})
         rec = self.recorder
-        user32 = ctypes.windll.user32
-
-        def down(v):
-            if isinstance(v, tuple):
-                return any(user32.GetAsyncKeyState(x) & 0x8000 for x in v)
-            return bool(user32.GetAsyncKeyState(v) & 0x8000)
 
         def loop():
             # Ends with the recording at the latest (see _watch_take).
@@ -615,8 +615,24 @@ class Backend:
                 # Recording ended some other way (toggle, error, new session)?
                 if rec is None or rec is not self.recorder or not rec.is_recording:
                     return
-                if not any(down(v) for v in vks):
+                if not self._any_key_down(vks):
                     self.send("hotkey_released")
+                    return
+                time.sleep(0.015)
+
+        threading.Thread(target=loop, daemon=True).start()
+
+    def handle_watch_hotkey_up(self, hotkey: str):
+        """The take was ended with the button in the overlay while the hotkey was
+        held. Says when it is let go, so the next press counts right away."""
+        vks = self._hotkey_vks(hotkey)
+        if not vks or not sys.platform.startswith("win"):
+            return  # the UI waits until the key repeats have stopped
+
+        def loop():
+            while self._running:
+                if not self._any_key_down(vks):
+                    self.send("hotkey_up")
                     return
                 time.sleep(0.015)
 
@@ -1264,6 +1280,8 @@ class Backend:
                     self.handle_retry_model()
                 elif cmd == "watch_hotkey_release":
                     self.handle_watch_hotkey_release((msg.get("data") or {}).get("hotkey", ""))
+                elif cmd == "watch_hotkey_up":
+                    self.handle_watch_hotkey_up((msg.get("data") or {}).get("hotkey", ""))
                 elif cmd == "ping":
                     self.send("pong")
                 elif cmd == "quit":

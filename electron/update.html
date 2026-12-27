@@ -5,144 +5,12 @@
 <!-- Local page only: no remote code, no network. Inline scripts and styles need 'unsafe-inline'. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NoType Update</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pop.css">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --gas: #00d4aa;   /* the overlay colour; main.js sends the user's pick */
-    --bg: rgba(241, 245, 244, 0.96);
-    --fg: #1a2624;
-    --sub: rgba(26, 38, 36, 0.72);
-    --shadow: rgba(12, 32, 32, 0.22);
-    --border: rgba(20, 70, 70, 0.16);
-    --accent: #0e6e6b;
-    --on-accent: #f7f9f8;
-    --warn: #8f5418;
-    --ghost-hover: rgba(14, 110, 107, 0.1);
-  }
-  /* Dark: Neon-Werkstatt. A soot pill with a glass rim; the update button
-     is the lit tube, the icon lights while the update runs. */
-  [data-theme="dark"] {
-    --bg: #171513;
-    --fg: #f1ebe1;
-    --sub: #a39a8c;
-    --shadow: rgba(0, 0, 0, 0.5);
-    --border: rgba(241, 235, 225, 0.28);
-    --accent: var(--gas);
-    --on-accent: #0f0e0d;
-    --warn: #ffb547;
-    --ghost-hover: rgba(241, 235, 225, 0.08);
-    --glass: rgba(241, 235, 225, 0.42);
-    --core: color-mix(in srgb, var(--gas) 45%, #fff);
-    --halo: 0 0 2px color-mix(in srgb, var(--gas) 90%, transparent), 0 0 9px color-mix(in srgb, var(--gas) 55%, transparent), 0 0 22px color-mix(in srgb, var(--gas) 22%, transparent);
-    --halo-text: 0 0 6px color-mix(in srgb, var(--gas) 70%, transparent),
-                 0 0 16px color-mix(in srgb, var(--gas) 30%, transparent);
-  }
-
-  html, body { background: transparent; }
-  body {
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-  }
-
-  .pill {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--bg);
-    color: var(--fg);
-    backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 8px 8px 8px 14px;
-    box-shadow: 0 6px 24px var(--shadow);
-    max-width: 580px;
-    animation: pillIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .pill.leaving { animation: pillOut 0.25s ease-in forwards; }
-  @keyframes pillIn {
-    from { opacity: 0; transform: translateY(12px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes pillOut {
-    to { opacity: 0; transform: translateY(-8px); }
-  }
-
-  .icon {
-    width: 24px; height: 24px; border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.2s, color 0.2s;
-  }
-  .icon svg { width: 13px; height: 13px; }
-  .busy .icon { background: var(--accent); color: var(--on-accent); }
-  .error .icon { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
-
-  .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .title {
-    font-size: 12.5px; font-weight: 600; line-height: 1.25;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .sub {
-    font-size: 11px; color: var(--sub); font-weight: 500;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: 4px; }
-  button {
-    font: inherit; border: none; cursor: pointer; border-radius: 999px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .go {
-    font-size: 12px; font-weight: 600; padding: 7px 14px;
-    background: var(--accent); color: var(--on-accent);
-    transition: filter 0.15s, transform 0.1s;
-  }
-  .go:hover { filter: brightness(1.08); }
-  .go:active { transform: scale(0.97); }
-  .dismiss {
-    width: 28px; height: 28px; background: transparent; color: var(--sub);
-    transition: background 0.15s, color 0.15s;
-  }
-  .dismiss:hover { background: var(--ghost-hover); color: var(--fg); }
-  .dismiss svg { width: 10px; height: 10px; }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .busy { padding-right: 20px; }
   .busy .actions { display: none; }
-  .busy { padding-right: 18px; }
-
-  /* ── Dark: unlit glass until something is on ── */
-  [data-theme="dark"] .pill { backdrop-filter: none; }
-  [data-theme="dark"] .icon { background: transparent; color: var(--sub); box-shadow: inset 0 0 0 1.5px var(--glass); }
-  [data-theme="dark"] .busy .icon { color: var(--core); box-shadow: inset 0 0 0 1.5px var(--gas), var(--halo); }
-  /* A failed update is a cracked tube: dashed amber, no glow. */
-  [data-theme="dark"] .error .icon { color: var(--warn); box-shadow: none; border: 1.5px dashed var(--warn); }
-  [data-theme="dark"] .go {
-    background: transparent; color: var(--core); text-shadow: var(--halo-text);
-    box-shadow: inset 0 0 0 1.5px var(--gas), inset 0 0 10px color-mix(in srgb, var(--gas) 20%, transparent), var(--halo);
-  }
-  [data-theme="dark"] .go:hover {
-    filter: none;
-    box-shadow: inset 0 0 0 1.5px var(--gas), inset 0 0 14px color-mix(in srgb, var(--gas) 32%, transparent), var(--halo);
-  }
-
-  /* Ignition: the update button flickers on as the pill arrives, the icon when the update starts. */
-  @keyframes ignite {
-    0% { opacity: 0.35; } 18% { opacity: 1; } 30% { opacity: 0.45; }
-    46% { opacity: 1; } 58% { opacity: 0.8; } 100% { opacity: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-theme="dark"] .go { animation: ignite 0.3s steps(1, end) 140ms both; }
-    [data-theme="dark"] .busy .icon { animation: ignite 0.3s steps(1, end); }
-  }
+  .error .icon { border-radius: 9px; background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
 </style>
 </head>
 <body>
@@ -156,8 +24,8 @@
     <div class="sub" id="sub"></div>
   </div>
   <div class="actions">
-    <button class="go" id="go"></button>
-    <button class="dismiss" id="dismiss">
+    <button class="go" id="go" type="button"></button>
+    <button class="dismiss" id="dismiss" type="button">
       <svg viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -182,7 +50,7 @@
       installing: 'NoType wird aktualisiert',
       installingSub: 'Startet in ein paar Sekunden neu',
       error: 'Update fehlgeschlagen',
-      errorSub: 'Der Download wurde abgebrochen. Prüfe die Internetverbindung.',
+      errorSub: 'Download abgebrochen. Prüfe die Internetverbindung.',
       retry: 'Erneut versuchen', later: 'Später', dec: ',',
     },
     en: {
@@ -211,7 +79,7 @@
 
   function render(kind, data) {
     const pill = $('pill');
-    pill.className = 'pill' + (kind === 'loading' || kind === 'installing' ? ' busy' : kind === 'error' ? ' error' : '');
+    pill.className = 'pill' + (kind === 'loading' || kind === 'installing' ? ' busy lit' : kind === 'error' ? ' error' : '');
     $('iconSvg').innerHTML = kind === 'installing' ? ICONS.restart : kind === 'error' ? ICONS.warn : ICONS.download;
     if (kind === 'offer') {
       $('title').textContent = L.offer.replace('{v}', data.version);
